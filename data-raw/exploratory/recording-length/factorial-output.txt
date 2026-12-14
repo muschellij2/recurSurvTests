@@ -1,0 +1,15 @@
+  drift   windows      analysis reject        mcse
+1     0      same          full  0.068 0.007960904
+2     2      same          full  0.065 0.007795832
+3     0 different          full  0.063 0.007683163
+4     2 different          full  0.086 0.008865890
+5     0      same truncated_360  0.067 0.007906390
+6     2      same truncated_360  0.070 0.008068457
+7     0 different truncated_360  0.066 0.007851369
+8     2 different truncated_360  0.078 0.008480330
+
+Large-sample WC S(t) at t = 2, 4, 8, 16 minutes
+drift 0 window 360-420: 0.573  0.299  0.094  0.013
+drift 0 window 440-500: 0.578  0.306  0.099  0.015
+drift 2 window 360-420: 0.748  0.488  0.233  0.064
+drift 2 window 440-500: 0.768  0.515  0.255  0.077

@@ -1,0 +1,17 @@
+   frail_sd drift   windows      analysis reject
+1      0.00     0      same          full  0.053
+2      0.55     0      same          full  0.068
+3      0.00     2      same          full  0.053
+4      0.55     2      same          full  0.066
+5      0.00     0 different          full  0.062
+6      0.55     0 different          full  0.065
+7      0.00     2 different          full  0.428
+8      0.55     2 different          full  0.081
+9      0.00     0      same truncated_360  0.059
+10     0.55     0      same truncated_360  0.072
+11     0.00     2      same truncated_360  0.047
+12     0.55     2      same truncated_360  0.060
+13     0.00     0 different truncated_360  0.065
+14     0.55     0 different truncated_360  0.063
+15     0.00     2 different truncated_360  0.052
+16     0.55     2 different truncated_360  0.070
