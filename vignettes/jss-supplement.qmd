@@ -1,0 +1,307 @@
+---
+title: "Technical supplement for recurSurvTests"
+author:
+  - name: John Muschelli
+bibliography: references.bib
+format:
+  pdf:
+    pdf-engine: xelatex
+    cite-method: natbib
+    biblio-style: plainnat
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+here::i_am("vignettes/jss-manuscript.qmd")
+repo_root <- here::here()
+source(here::here("vignettes", "manuscript-helpers.R"))
+if (!requireNamespace("pkgload", quietly = TRUE)) stop("Install pkgload to render the checkout")
+pkgload::load_all(repo_root, quiet = TRUE)
+options(width = 100)
+```
+
+
+## Validation against prior implementations
+
+Each row compares the same event-time grid and
+survival values with the indicated installed package [@survrec;
+@newtestsurvrec]. 
+
+```{r}
+#| label: tbl-reference-checks
+#| tbl-cap: "Numerical comparisons for Wang–Chang and PSH estimators. Missing differences indicate an unavailable reference package."
+reference_checks <- manuscript_reference_checks()
+reference_display <- reference_checks
+reference_display$Max_absolute_difference <- ifelse(
+  is.na(reference_checks$Max_absolute_difference), "Not run",
+  formatC(reference_checks$Max_absolute_difference, format = "e", digits = 3))
+knitr::kable(reference_display)
+```
+
+These are software comparisons for the estimators of @wang1999 and @pena2001.
+They are not reproductions of the simulation tables in those papers. In
+particular, `newTestSurvRec`'s `LRrec` pathway is associated with PSH-style
+estimation and is not a numerical reference for the Luo-Huang rank test.
+
+**Scope of the reference checks.**
+The curve in the main article example figure, the independent pooled-KM check, and
+@tbl-reference-checks provide reproducible estimator checks. Direct numerical
+reproduction of the original Wang-Chang and Luo-Huang simulation tables
+[@wang1999; @luo2011] remains a separate validation task requiring a matched
+design and transcribed published benchmarks. Zhao's results below assess a
+different rank-test construction and cannot fill that role. The existing
+K-group polysomnography (PSG) simulation is an application-specific extension check, not a
+reproduction of Luo-Huang's two-group study.
+
+
+### Zhao published-table comparison {#sec-zhao-validation}
+
+This section compares completed runs with the "**New method**" columns of
+Tables 1--3 in @zhao2020. Table 1 reports the SD of the standardized null
+statistic; Table 2 reports one-sided type-I error at $\alpha=0.025$; Table 3
+reports power. LR, PP, and GB denote log-rank, Peto-Prentice, and
+Gehan-Breslow weights. OLR and Jung-Jeong columns are not used as benchmarks
+for this implementation because the manuscript evaluates the three Zhao
+extended tests, not the ordinary unadjusted log-rank or the separate
+Jung-Jeong clustered statistic. Those columns remain useful contextual
+comparators in the source paper but would answer a different validation
+question; they are not being claimed as reproduced by `zhao_rank_test()`.
+
+`data-raw/zhao-2020-table-simulations.R` defines 120 cells with four baseline
+distributions, three heterogeneity ranges, 100 subjects per arm, study end
+180 days, and entry uniform on $(0,180)$. Subject gap multipliers follow
+$Z\sim U(0.5,1.5)$, $U(0.1,1.9)$, or $U(0.01,1.99)$, labeled low, medium,
+and high heterogeneity. The intended numbers of simulated datasets are
+100,000 per null cell and 10,000 per power cell. Treatment gaps in Table 3
+are multiplied by $\exp(0.25)$ or $\exp(0.5)$; for Weibull shape 2 these
+correspond to changes of 0.5 and 1 in $-\log(\lambda)$.
+
+The baselines in the corrected generator match Table 1: exponential rate
+$\exp(-4)$, Weibull shape 2 and scale $\exp(4)$, log-normal parameters
+$(\mu,\sigma)=(4,0.5)$, and log-logistic survival
+$S(t)=\{1+[\exp(-4)t]^2\}^{-1}$. The study-specific generator uses administrative
+censoring. Zhao used `survsim::rec.ev.surv()` [@survsim] and discussed an
+additional noninformative censoring mechanism without full parameter details
+in Section 3. Thus matching baseline distributions does not establish identical
+simulation designs.
+
+The apparent Weibull parameter difference is only a parameterization issue:
+Zhao's Table 1 writes $S(t)=\exp(-\lambda t^p)$ with $p=2$ and
+$\lambda=\exp(-8)$. Since an R Weibull distribution uses
+$S(t)=\exp\{-(t/\text{scale})^p\}$, the corresponding scale is
+$\lambda^{-1/p}=\exp(4)$, exactly the value used by the generator. The
+exponential implementation uses rate $\exp(-4)$, so its mean is $\exp(4)$;
+the log-normal uses `meanlog = 4`, and the corrected log-logistic inverse draw
+uses scale $\exp(4)$ and shape parameter $0.5$. A 200,000-draw source-level
+sanity check gives means approximately 54.6, 48.4, 61.9, and 85.5 days for
+the four distributions, respectively, consistent with the paper's stated
+approximate means 55, 48, 62, and 86. The remaining differences from Zhao's
+published simulations are therefore design differences (notably the
+`survsim` generator and incompletely specified censoring mechanism), not an
+unintended `exp(4)`/`exp(-4)` scale inversion.
+
+The reference CSV, `data-raw/zhao-2020-published-tables.csv`, was transcribed
+from pages 93--95 of the publisher PDF. **Table 2 has a scale ambiguity:** its
+caption says "(*100)" but prints integers such as 27 and 25. We interpret these
+as 0.027 and 0.025, consistent with Section 3.2's nominal 0.025 level and
+interpretation. This is an explicit, unconfirmed correction; both raw printed
+values and interpreted probabilities are retained. Table 2 comparisons are
+conditional on this interpretation.
+
+```{r}
+#| label: zhao-import
+zhao <- manuscript_zhao(repo_root)
+zhao_status <- manuscript_zhao_status(zhao)
+zhao_available <- sum(zhao$available)
+zhao_comparable <- sum(zhao$available & zhao$design_eligible)
+zhao_discrepant <- sum(zhao$comparison == "discrepant")
+zhao_method <- if (zhao_available) unique(zhao$variance_method) else "not available"
+```
+
+In the stored pooled-risk run, **`r zhao_available` of 120 cells** are available, of which
+`r zhao_comparable` satisfy the recorded design-eligibility checks.
+The variance convention recorded in these files is **`r zhao_method`**.
+Availability is assessed from files, not scheduler status. Missing files are
+shown as unavailable; they do not contribute zero rejection rates or enter
+comparison summaries. `pooled_risk` and the printed Equation 6 group-risk
+convention (`zhao_eq6`) remain distinct; the importer rejects mixtures of
+variance conventions and inconsistent settings. The `zhao_eq6` comparison
+requires a separate aggregation and report.
+
+The cell-availability and design-eligibility counts are retained in the
+reproducibility artifacts, but are not presented as a scientific table in the
+manuscript. They are execution metadata rather than results for readers.
+
+
+#### Monte Carlo uncertainty and current findings
+
+For a rejection proportion $\hat p$ based on $B$ replicates, the Monte Carlo
+standard error is $\{\hat p(1-\hat p)/B\}^{1/2}$. Rejection-rate intervals use
+the Wilson score interval: with $z=z_{1-\alpha/2}$, center
+$(\hat p+z^2/(2B))/(1+z^2/B)$ and half-width
+$z\{\hat p(1-\hat p)/B+z^2/(4B^2)\}^{1/2}/(1+z^2/B)$. For empirical SDs in Table 1 we use the
+normal-theory approximation $\operatorname{MCSE}(s)=s/\sqrt{2(B-1)}$;
+replicate-level fourth moments are unavailable, so this is approximate.
+A cell receives an asterisk when
+
+$$
+|\widehat\theta_{\mathrm{local}}-\widehat\theta_{\mathrm{paper}}|
+>1.96\sqrt{\operatorname{MCSE}_{\mathrm{local}}^2+
+             \operatorname{MCSE}_{\mathrm{paper}}^2}+0.0005.
+$$
+
+The last term allows half a unit of rounding in the published tables. The
+calculation assumes independent simulation runs and uses the paper's replicate
+counts. It is an exploratory cellwise discrepancy screen, not an equivalence
+test or a multiplicity-adjusted global validation rule. A cell without an
+asterisk is not proven equivalent. Nominal calibration is assessed separately
+in the exported CSV by exact binomial tests against 0.025, with Holm adjustment
+across the 36 planned Table 2 cells.
+
+```{r}
+#| label: zhao-current-findings
+#| results: asis
+#| echo: false
+if (!zhao_comparable) {
+  cat("**Results unavailable.** No design-eligible completed cells are available. ",
+      "The tables retain all published benchmarks and will populate on rerender.\n\n")
+} else {
+  cat(sprintf("Among the %d comparable completed cells, **%d are discrepant** under the criterion above.\n\n",
+              zhao_comparable, zhao_discrepant))
+  power <- subset(zhao, table == "table3" & available & design_eligible)
+  if (nrow(power)) {
+    cat(sprintf("Across %d available power cells, present minus published power ranges from **%+.2f to %+.2f percentage points**. ",
+                nrow(power), 100 * min(power$difference), 100 * max(power$difference)))
+    cat("These results require investigation of the generator/censoring design and variance convention before claiming published-table reproduction.\n\n")
+  }
+  type1 <- subset(zhao, table == "table2" & available & design_eligible)
+  if (nrow(type1)) {
+    nominal_reject <- sum(type1$nominal_p_holm < 0.05, na.rm = TRUE)
+    published_compatible <- sum(type1$comparison == "compatible")
+    logrank <- subset(type1, test == "logrank")
+    cat(sprintf("Under the stated, unconfirmed Table 2 scale interpretation, **%d of %d** local rejection rates are compatible with Zhao's printed values, while **%d of %d** differ from nominal one-sided $\\alpha=0.025$ after Holm adjustment. All %d available LR cells reject more often than 2.5%%. Agreement with the published empirical rates and calibration to the nominal level are distinct checks.\n\n",
+                published_compatible, nrow(type1), nominal_reject, nrow(type1),
+                sum(logrank$empirical_rejection > 0.025)))
+  }
+}
+```
+
+The original RDS files retain summary moments, not individual simulated
+statistics or failed-p-value counts. Consequently, the null histogram in
+Zhao's Figure 1 cannot be reconstructed from this batch. No histogram is
+inferred from a mean and SD. The figure below instead compares the reported
+quantities directly, while the following three tables retain the distribution,
+heterogeneity, alternative, and LR/PP/GB arrangement of Zhao's tables.
+
+```{r}
+#| label: fig-zhao-comparison
+#| fig-cap: "Published versus study simulation summaries. The dashed line is equality. Bars show simulation 95% Monte Carlo intervals (normal approximation for SDs, Wilson intervals for rejection rates). Paper uncertainty and rounding also enter the discrepancy screen. Only available, design-eligible cells are plotted."
+#| fig-width: 12
+#| fig-height: 4.2
+manuscript_zhao_plot(zhao)
+```
+
+```{r}
+#| label: tbl-zhao-null-sd
+#| tbl-cap: "Comparison with Zhao Table 1: empirical SD of the standardized null statistic at medium heterogeneity. LR = log-rank, PP = Peto-Prentice, and GB = Gehan-Breslow. Parentheses contain simulation Monte Carlo SEs; an asterisk marks a discrepancy."
+knitr::kable(manuscript_zhao_table(zhao, "table1"), booktabs = TRUE,
+             align = c("l", "l", rep("r", 6)))
+```
+
+```{r}
+#| label: tbl-zhao-type1
+#| tbl-cap: "Comparison with Zhao Table 2: one-sided type-I error probabilities. LR = log-rank, PP = Peto-Prentice, and GB = Gehan-Breslow. Published integers are divided by 1000 as explained in the text. Parentheses contain simulation Monte Carlo SEs; an asterisk marks a discrepancy."
+knitr::kable(manuscript_zhao_table(zhao, "table2"), booktabs = TRUE,
+             align = c("l", "l", rep("r", 6)))
+```
+
+```{r}
+#| label: tbl-zhao-power
+#| tbl-cap: "Comparison with Zhao Table 3: one-sided power probabilities. LR = log-rank, PP = Peto-Prentice, and GB = Gehan-Breslow. Parentheses contain simulation Monte Carlo SEs; an asterisk marks a discrepancy. The log-time shift is 0.25 or 0.5 for all four distributions."
+knitr::kable(manuscript_zhao_table(zhao, "table3"), booktabs = TRUE,
+             align = c("l", "l", "r", rep("r", 6)))
+```
+
+The complete pooled-risk run supplies all 120 published-table cells. Rendering
+uses these stored summaries and does not start simulations. The separate
+`zhao_eq6` variance convention should be rendered from its own result directory
+so the two implementations are not pooled. Published-table reproduction
+remains unresolved because all Table 3 power cells differ from the reported
+values and the local recurrence/censoring generator is not identical to the
+paper's incompletely specified design.
+
+
+### What must be run before a complete manuscript render
+
+The ordinary examples, estimator/reference checks, table formatting, and
+manuscript rendering are local and do not launch simulations. The remaining
+optional outputs have different costs:
+
+| Output | Driver | Recommended execution | Input needed by render |
+|---|---|---|---|
+| Zhao Tables 1--3, pooled risk | `data-raw/zhao-2020-table-simulations.R` via `zhao-2020-table-simulations.sbatch` | Complete: 120 tasks; report aggregates locally. | `data-raw/zhao-2020-table-simulations/`; `docs/zhao-validation/report.md`. |
+| Zhao Tables 1--3, printed Equation 6 | Same driver with `ZHAO_VARIANCE_METHOD=zhao_eq6` | The 120 task files exist; generate their separate report and variance comparison. | `data-raw/zhao-2020-table-simulations-zhao_eq6/`. |
+| PSG-bout study | `data-raw/psg-validation-simulations.R` via its Slurm array | Complete: 10,000 replicates per cell and 999 paired permutations. | `data-raw/psg-validation-results.rds`. |
+| K-group size/power study | `data-raw/wc-logrank-k-validation-simulation.R` via its Slurm array | Complete: 20,000 replicates per scenario; null size was 6.775%, so calibration follow-up is required. | `data-raw/wc-logrank-k-validation-results/`. |
+| Two-group power grid | `data-raw/wc-logrank-power/simulate.R` via its Slurm array | Designed: 5,000 replicates per cell across N and effect size. | `data-raw/wc-logrank-power/`. |
+| Curve-interval coverage | `data-raw/curve-ci-coverage-simulation.R` | HPC recommended: 25,000-subject truth plus 1,000 data sets and 999 bootstraps. Verify task partitioning/aggregation before submitting the current array wrapper. | `data-raw/curve-ci-coverage-results.rds` (not currently available). |
+| Zhao report aggregation | `data-raw/zhao-2020-validation-report.R` | Local; it reads completed task outputs and does not simulate. | Existing task RDS files. |
+| Final manuscript artifacts | `data-raw/reproduce-manuscript.R` | Local; runs Quarto and writes public tables plus internal metadata. | Any optional combined outputs supplied above. |
+
+The pooled-risk Zhao task directory is complete. The report retains all 120
+cells and source checksums; the task RDS summaries do not retain individual
+simulated statistics. The Equation 6 array is a separate run requiring aggregation and
+must not be mixed with the pooled-risk files.
+
+```{r}
+#| label: export-reproducibility
+#| include: false
+psg_file <- file.path(repo_root, 'data-raw/psg-validation-results.rds')
+k_file <- file.path(repo_root, 'data-raw/wc-logrank-k-validation-results/wc-logrank-k-validation-results.csv')
+artifact_dir <- Sys.getenv("MANUSCRIPT_OUTPUT_DIR", file.path(repo_root, "docs/jss-manuscript"))
+if (!grepl("^(/|[A-Za-z]:)", artifact_dir)) artifact_dir <- file.path(repo_root, artifact_dir)
+dir.create(artifact_dir, recursive = TRUE, showWarnings = FALSE)
+internal_dir <- file.path(artifact_dir, "_internal")
+dir.create(internal_dir, recursive = TRUE, showWarnings = FALSE)
+write.csv(zhao, file.path(internal_dir, "zhao-comparison.csv"), row.names = FALSE, na = "")
+write.csv(zhao_status, file.path(internal_dir, "zhao-completeness.csv"), row.names = FALSE)
+write.csv(reference_checks, file.path(artifact_dir, "reference-checks.csv"), row.names = FALSE, na = "")
+for (nm in c("table1", "table2", "table3")) {
+  write.csv(manuscript_zhao_table(zhao, nm),
+            file.path(artifact_dir, paste0("zhao-", nm, ".csv")), row.names = FALSE)
+}
+write.csv(attr(zhao, "input_manifest"), file.path(internal_dir, "zhao-input-manifest.csv"), row.names = FALSE)
+supplement_files <- c(psg_file, k_file)
+supplement_files <- supplement_files[file.exists(supplement_files)]
+write.csv(data.frame(file = basename(supplement_files),
+  md5 = unname(tools::md5sum(supplement_files))),
+  file.path(artifact_dir, "supplement-input-manifest.csv"), row.names = FALSE)
+source_files <- c("DESCRIPTION", "vignettes/jss-manuscript.qmd", "vignettes/manuscript-helpers.R",
+  "vignettes/references.bib", "data-raw/zhao-2020-validation-report.R",
+  "data-raw/zhao-2020-published-tables.csv", "data-raw/zhao-2020-published-tables.md",
+  "data-raw/zhao-2020-table-simulations.R", "data-raw/zhao-2020-table-simulations.sbatch",
+  "data-raw/psg-validation-simulations.R", "data-raw/wc-logrank-k-validation-simulation.R",
+  "data-raw/check-manuscript-inputs.R",
+  paste0("R/", list.files(file.path(repo_root, "R"), pattern = "[.]R$", full.names = FALSE)))
+write.csv(data.frame(file = source_files,
+  md5 = unname(tools::md5sum(file.path(repo_root, source_files)))),
+  file.path(artifact_dir, "source-manifest.csv"), row.names = FALSE)
+png(file.path(artifact_dir, "zhao-comparison.png"), width = 2400, height = 840, res = 200)
+manuscript_zhao_plot(zhao)
+dev.off()
+pdf(file.path(artifact_dir, "zhao-comparison.pdf"), width = 12, height = 4.2)
+manuscript_zhao_plot(zhao)
+dev.off()
+capture.output(sessionInfo(), file = file.path(artifact_dir, "session-info.txt"))
+```
+
+
+## References {.unnumbered}
+
+::: {#refs}
+:::

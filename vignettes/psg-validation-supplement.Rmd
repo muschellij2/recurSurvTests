@@ -12,10 +12,10 @@ vignette: >
 `data-raw/psg-validation-simulations.R` simulates high-frequency recurrent
 gap records with participant frailty, visit effects, and persistent
 burst/recovery states. It therefore has clustered bouts and unequal event
-counts. Recording duration is 360--480 minutes; its final incomplete gap is
-terminally censored. Independent-arm scenarios use unequal groups (30 control,
-45 treatment), while paired-visit scenarios share participant frailty across
-the two labels.
+counts. Recording duration is bounded at 420--800 minutes; its final incomplete
+gap is terminally censored. Independent-arm scenarios use unequal groups
+(7 control, 21 treatment). The separate paired-visit scenarios have 14
+subjects with two visits each and share subject frailty across visits.
 
 The null has equal gap distributions. Longer and shorter treatment-bout
 alternatives multiply treatment gaps by 1.25 and 0.80. The output evaluates
