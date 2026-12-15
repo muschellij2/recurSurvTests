@@ -68,9 +68,12 @@ subject-level contributions \code{psi} of \code{\link[=wc_logrank]{wc_logrank()}
 \details{
 Rows and their reading:
 \itemize{
-\item \code{wc_vs_psh}: significance indicates informative cluster size or frailty;
-it supports using WC rather than pooled Kaplan-Meier and is not by itself
-a violation of WC.
+\item \code{frailty} and \code{wc_vs_psh}: the overdispersion and Wang-Chang-minus-pooled
+area statistics of \code{\link[=gap_frailty_test]{gap_frailty_test()}}, both referred to its renewal-null
+simulation. Significance indicates between-subject heterogeneity or
+informative cluster size; it supports using WC rather than pooled
+Kaplan-Meier and is not by itself a violation of WC (but see the caveat
+in \code{\link[=gap_frailty_test]{gap_frailty_test()}} about other departures from renewal).
 \item \code{gap_order}, \code{serial_association}, \code{elapsed_drift}: significance
 indicates a violation of within-subject exchangeability, the key WC
 assumption. All use the exact within-subject permutation null described

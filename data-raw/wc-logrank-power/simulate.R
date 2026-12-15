@@ -64,8 +64,13 @@ for (cell_index in seq_len(nrow(cells))) {
       staggered_entry = TRUE,
       treatment_time_multiplier = exp(cell$log_time_shift)
     )
-    p0 <- wc_logrank(dat, group = "group", episode = "episode", rho = 0)$p.value
-    p1 <- wc_logrank(dat, group = "group", episode = "episode", rho = 1)$p.value
+    p0 <- wc_logrank(dat, group = "group", episode = "episode", rho = 0, inference = "asymptotic")$p.value
+    p1 <- wc_logrank(dat, group = "group", episode = "episode", rho = 1, inference = "asymptotic")$p.value
+    # Package default since 0.0.2: jackknife covariance + effective-df F.
+    jk <- function(rho) suppressWarnings(wc_logrank(dat, group = "group",
+      episode = "episode", rho = rho, inference = "jackknife_df"))$p.value
+    p0_jk <- jk(0)
+    p1_jk <- jk(1)
     raw[[counter]] <- data.frame(
       cell_id = cell$cell_id,
       distribution = cell$distribution,
@@ -75,7 +80,9 @@ for (cell_index in seq_len(nrow(cells))) {
       multiplier = exp(cell$log_time_shift),
       replicate = replicate_id,
       p_rho0 = p0,
-      p_rho1 = p1
+      p_rho1 = p1,
+      p_rho0_jackknife = p0_jk,
+      p_rho1_jackknife = p1_jk
     )
     utils::setTxtProgressBar(progress, counter)
     if (counter == 1L || counter %% report_every == 0L ||

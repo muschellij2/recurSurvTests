@@ -36,7 +36,10 @@ The first group (by first appearance) is the reference.}
 permutation; default), \code{"jackknife_df"} (delete-one-subject jackknife
 variance with an effective-degrees-of-freedom \code{t} reference), or
 \code{"asymptotic"} (HC0 subject-sandwich normal reference, identical to
-\code{\link[=wc_logrank]{wc_logrank()}}).}
+\code{wc_logrank(inference = "asymptotic")}).
+Analytic references warn when the smallest group has fewer than 15
+subjects, and permutation warns above 2000 subjects; see the
+\emph{Small-sample inference} section of \code{\link[=wc_logrank]{wc_logrank()}}.}
 
 \item{B}{Number of permutations.}
 

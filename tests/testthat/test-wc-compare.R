@@ -28,7 +28,8 @@ test_that("wc_fh_test with gamma = 0 reproduces wc_logrank exactly", {
   d <- sim_gap_data()
   for (r in c(0, 0.5, 1)) {
     for (tau in c(Inf, 8)) {
-      a <- wc_logrank(d, "arm", episode = "episode", rho = r, tau = tau)
+      a <- wc_logrank(d, "arm", episode = "episode", rho = r, tau = tau,
+                      inference = "asymptotic")
       b <- wc_fh_test(d, "arm", episode = "episode", rho = r, gamma = 0,
                       tau = tau, inference = "asymptotic")
       expect_equal(b$G, a$G, tolerance = 1e-12)
@@ -53,12 +54,12 @@ test_that("FH weights follow S(t-)^rho (1 - S(t-))^gamma", {
 test_that("stratified and trend tests reduce to existing tests", {
   d <- sim_gap_data()
   d$one <- "s"
-  k <- wc_logrank_k(d, "arm", episode = "episode")
+  k <- wc_logrank_k(d, "arm", episode = "episode", inference = "asymptotic")
   s <- wc_stratified_test(d, "arm", "one", episode = "episode",
                           inference = "asymptotic")
   expect_equal(s$chisq, k$chisq, tolerance = 1e-10)
   expect_equal(s$df, 1L)
-  a <- wc_logrank(d, "arm", episode = "episode")
+  a <- wc_logrank(d, "arm", episode = "episode", inference = "asymptotic")
   tr <- wc_trend_test(d, "arm", scores = c(A = 0, B = 1), episode = "episode",
                       inference = "asymptotic")
   expect_equal(tr$z, a$z, tolerance = 1e-10)
@@ -226,6 +227,7 @@ test_that("input checks", {
   k <- wc_stratified_test(transform(d, s = 1), "arm", "s", episode = "episode",
                           inference = "asymptotic")
   expect_equal(k$df, 2L)
-  expect_equal(k$chisq, wc_logrank_k(d, "arm", episode = "episode")$chisq,
+  expect_equal(k$chisq, wc_logrank_k(d, "arm", episode = "episode",
+                                     inference = "asymptotic")$chisq,
                tolerance = 1e-10)
 })

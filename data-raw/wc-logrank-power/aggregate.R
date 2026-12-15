@@ -30,10 +30,19 @@ expected_cells <- 80L
 if (!setequal(unique(raw$cell_id), seq_len(expected_cells))) {
   stop("Expected all 80 design cells")
 }
+methods <- c("rho0", "rho1")
+if (all(c("p_rho0_jackknife", "p_rho1_jackknife") %in% names(raw))) {
+  methods <- c(methods, "rho0_jackknife", "rho1_jackknife")
+}
+for (method in methods) {
+  raw[[paste0("reject_", method)]] <-
+    as.integer(raw[[paste0("p_", method)]] < settings$alpha)
+}
 counts <- aggregate(
-  cbind(reject_rho0 = as.integer(raw$p_rho0 < settings$alpha),
-        reject_rho1 = as.integer(raw$p_rho1 < settings$alpha)) ~
-    cell_id + distribution + heterogeneity + n_per_group + log_time_shift + multiplier,
+  stats::as.formula(paste0(
+    "cbind(", paste0("reject_", methods, collapse = ", "), ") ~ ",
+    "cell_id + distribution + heterogeneity + n_per_group + log_time_shift + multiplier"
+  )),
   data = raw,
   FUN = sum
 )
@@ -42,7 +51,7 @@ counts$n_sim <- as.integer(cell_n$p_rho0[match(counts$cell_id, cell_n$cell_id)])
 if (any(counts$n_sim != settings$n_sim_per_cell)) {
   stop("At least one cell has an unexpected replicate count")
 }
-for (method in c("rho0", "rho1")) {
+for (method in methods) {
   reject_col <- paste0("reject_", method)
   counts[[paste0("power_", method)]] <- counts[[reject_col]] / counts$n_sim
   counts[[paste0("mc_se_", method)]] <- sqrt(

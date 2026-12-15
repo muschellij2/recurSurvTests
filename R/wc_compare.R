@@ -422,7 +422,10 @@ print.wc_compare_test <- function(x, ...) {
 #'   permutation; default), `"jackknife_df"` (delete-one-subject jackknife
 #'   variance with an effective-degrees-of-freedom `t` reference), or
 #'   `"asymptotic"` (HC0 subject-sandwich normal reference, identical to
-#'   [wc_logrank()]).
+#'   `wc_logrank(inference = "asymptotic")`).
+#'   Analytic references warn when the smallest group has fewer than 15
+#'   subjects, and permutation warns above 2000 subjects; see the
+#'   *Small-sample inference* section of [wc_logrank()].
 #' @param B Number of permutations.
 #' @param seed Optional random seed.
 #'
@@ -493,6 +496,7 @@ wc_fh_test <- function(data, group, id = "id", gap = "gap", status = "status",
   .wcc_check_rg(rho, gamma)
   if (length(rho) != 1 || length(gamma) != 1) stop("rho and gamma must be scalars")
   prep <- .wcc_prep(data, group, id, gap, status, episode, tau)
+  .inference_size_check(prep$grp, inference)
   rg <- matrix(c(rho, gamma), 1)
   zfun <- function(lab) matrix(as.numeric(lab == prep$lev[2]), ncol = 1)
   core <- .wcc_core(prep$R, prep$dN, zfun(prep$grp), rg)
@@ -559,6 +563,9 @@ wc_fh_test <- function(data, group, id = "id", gap = "gap", status = "status",
 #'   (jackknife covariance and a multivariate `t` with `floor(nu_hat)` df via
 #'   \pkg{mvtnorm}). If \pkg{mvtnorm} is not installed the analytic options fall
 #'   back to permutation with a warning.
+#'   Analytic references warn when the smallest group has fewer than 15
+#'   subjects, and permutation warns above 2000 subjects; see the
+#'   *Small-sample inference* section of [wc_logrank()].
 #'
 #' @return A `wc_compare_test` list with component `z` statistics, their
 #'   correlation matrix, the max statistic, and the p-value.
@@ -621,6 +628,7 @@ wc_maxcombo_test <- function(data, group, id = "id", gap = "gap",
     inference <- "permutation"
   }
   prep <- .wcc_prep(data, group, id, gap, status, episode, tau)
+  .inference_size_check(prep$grp, inference)
   n <- prep$n
   zfun <- function(lab) matrix(as.numeric(lab == prep$lev[2]), ncol = 1)
   core <- .wcc_core(prep$R, prep$dN, zfun(prep$grp), rg)
@@ -699,6 +707,9 @@ wc_maxcombo_test <- function(data, group, id = "id", gap = "gap",
 #' @param inference `"permutation"` (default; studentized subject-label
 #'   permutation of `(mu_1 - mu_0) / se`), `"jackknife_df"`, or
 #'   `"asymptotic"`.
+#'   Analytic references warn when the smallest group has fewer than 15
+#'   subjects, and permutation warns above 2000 subjects; see the
+#'   *Small-sample inference* section of [wc_logrank()].
 #'
 #' @return A `wc_compare_test` list with `rmst0`, `rmst1`, `estimate`
 #'   (difference), `se`, `statistic`, `p.value`, `conf.int`, `nu`, and
@@ -763,6 +774,7 @@ wc_rmst_test <- function(data, group, tau, id = "id", gap = "gap",
     stop("tau must be one positive finite number")
   }
   prep <- .wcc_prep(data, group, id, gap, status, episode, tau)
+  .inference_size_check(prep$grp, inference)
   geom <- .wcc_geom(prep, tau)
   st <- .wcc_curve_stats(prep, prep$grp, geom$len, geom$dF, geom$t1, "rmst")
   est <- st$rmst
@@ -845,6 +857,9 @@ wc_rmst_test <- function(data, group, tau, id = "id", gap = "gap",
 #'   `"ks"`, the Welch-Satterthwaite chi-square-mixture approximation for
 #'   `"l2"` and `"cvm"`, normal for `"integrated"`), or `"jackknife_df"`
 #'   (`"integrated"` only: `t` reference with effective df).
+#'   Analytic references warn when the smallest group has fewer than 15
+#'   subjects, and permutation warns above 2000 subjects; see the
+#'   *Small-sample inference* section of [wc_logrank()].
 #' @param local Logical; if `TRUE`, return a simultaneous max-t band for
 #'   `Delta(t)` and the intervals where zero lies outside it.
 #' @param conf.level Confidence level of the simultaneous band.
@@ -969,6 +984,7 @@ wc_curve_test <- function(data, group, id = "id", gap = "gap",
   }
   prep <- .wcc_prep(data, group, id, gap, status, episode, tau,
                     min_per_group = 3L)
+  .inference_size_check(prep$grp, inference)
   geom <- .wcc_geom(prep, tau)
   need <- unique(c(statistic, if (local) "ks"))
   st <- .wcc_curve_stats(prep, prep$grp, geom$len, geom$dF, geom$t1, need)
@@ -1185,6 +1201,9 @@ wc_interval_test <- function(data, group, id = "id", gap = "gap",
 #'   strata, Wald statistic recomputed), `"jackknife_df"` (jackknife covariance
 #'   and Hotelling-type `F(q, nu_hat - q + 1)` reference), or `"asymptotic"`
 #'   (HC0 chi-square).
+#'   Analytic references warn when the smallest group has fewer than 15
+#'   subjects, and permutation warns above 2000 subjects; see the
+#'   *Small-sample inference* section of [wc_logrank()].
 #'
 #' @return A `wc_compare_test` list with score vector, covariance, chi-square,
 #'   `df`, `F`/`df2` (for `"jackknife_df"`), `nu`, and `p.value`.
@@ -1224,6 +1243,7 @@ wc_stratified_test <- function(data, group, strata, id = "id", gap = "gap",
   .wcc_check_rg(rho, gamma)
   prep <- .wcc_prep(data, group, id, gap, status, episode, tau,
                     strata = strata, two_groups = FALSE, min_per_group = 1L)
+  .inference_size_check(prep$grp, inference)
   lev <- prep$lev
   zfun <- function(lab) {
     matrix(vapply(lev[-1], function(g) as.numeric(lab == g), numeric(length(lab))),
@@ -1297,6 +1317,7 @@ wc_trend_test <- function(data, group, scores = NULL, strata = NULL, id = "id",
   .wcc_check_rg(rho, gamma)
   prep <- .wcc_prep(data, group, id, gap, status, episode, tau,
                     strata = strata, two_groups = FALSE, min_per_group = 1L)
+  .inference_size_check(prep$grp, inference)
   gcol <- data[[group]]
   ordlev <- if (is.factor(gcol)) levels(droplevels(gcol)) else as.character(sort(unique(gcol)))
   if (is.null(scores)) scores <- seq_along(ordlev)
@@ -1349,6 +1370,9 @@ wc_trend_test <- function(data, group, scores = NULL, strata = NULL, id = "id",
 #' @param inference `"jackknife_df"` (default; `t` reference with group-wise
 #'   effective df) or `"asymptotic"` (normal). Permutation is not offered,
 #'   because the TOST null hypotheses are not exchangeability hypotheses.
+#'   Analytic references warn when the smallest group has fewer than 15
+#'   subjects, and permutation warns above 2000 subjects; see the
+#'   *Small-sample inference* section of [wc_logrank()].
 #'
 #' @return A `wc_compare_test` list with the estimate, `se`, both one-sided
 #'   p-values, the TOST `p.value` (their maximum), the `1 - 2 alpha` interval

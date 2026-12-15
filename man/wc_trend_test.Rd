@@ -44,7 +44,10 @@ the score is summed over strata and permutation is within strata.}
 \item{inference}{\code{"permutation"} (default; group labels permuted within
 strata, Wald statistic recomputed), \code{"jackknife_df"} (jackknife covariance
 and Hotelling-type \code{F(q, nu_hat - q + 1)} reference), or \code{"asymptotic"}
-(HC0 chi-square).}
+(HC0 chi-square).
+Analytic references warn when the smallest group has fewer than 15
+subjects, and permutation warns above 2000 subjects; see the
+\emph{Small-sample inference} section of \code{\link[=wc_logrank]{wc_logrank()}}.}
 
 \item{B}{Number of permutations.}
 

@@ -18,3 +18,6 @@
 ^vignettes/jss-manuscript\.knit\.md$
 ^plan1\.txt$
 ^todo\.txt$
+^aggregate\.R$
+^simulate\.R$
+^simulation\.sbatch$

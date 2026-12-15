@@ -167,6 +167,12 @@
   if (is.unsorted(times, strictly = TRUE)) {
     return(.wrs_components_reference(recs, times))
   }
+  if ((as.numeric(nt) + 1) * n > .Machine$integer.max) {
+    stop("The subject-by-event-time layout (", n, " subjects x ", nt,
+         " distinct event times) is too large. Round gap times to the ",
+         "recording resolution or set `tau` to reduce the number of distinct ",
+         "event times.", call. = FALSE)
+  }
 
   n_used <- vapply(recs, function(r) length(r$used_gaps), integer(1))
   wt <- vapply(recs, function(r) 1 / r$mstar, numeric(1))
@@ -299,4 +305,60 @@
   out[[id]] <- rep.int(seq_len(n), lengths(rows))
   rownames(out) <- NULL
   out
+}
+
+#' Warn when the chosen reference distribution is a poor fit for the sample size
+#'
+#' Two checks, each signalled as a warning of class
+#' `"recurSurvTests_inference_warning"` so internal callers can muffle it:
+#'
+#' * analytic references (`"asymptotic"`, `"jackknife_df"`, `"hc0_df"`) with
+#'   fewer than `getOption("recurSurvTests.min_arm", 15)` subjects in the
+#'   smallest group, where package simulations found over-rejection;
+#' * `"permutation"` with more than `getOption("recurSurvTests.perm_warn_n",
+#'   2000)` subjects, where the permutation reference costs much more and
+#'   agrees with the analytic references.
+#'
+#' @param grp Subject-level group labels.
+#' @param inference The resolved `inference` argument.
+#' @keywords internal
+#' @noRd
+.inference_size_check <- function(grp, inference) {
+  min_arm <- getOption("recurSurvTests.min_arm", 15)
+  perm_n <- getOption("recurSurvTests.perm_warn_n", 2000)
+  sig <- function(msg) {
+    warning(structure(
+      class = c("recurSurvTests_inference_warning", "warning", "condition"),
+      list(message = msg, call = sys.call(-2))
+    ))
+  }
+  n_arm <- min(table(grp))
+  if (inference %in% c("asymptotic", "jackknife_df", "hc0_df") &&
+      n_arm < min_arm) {
+    sig(paste0(
+      "The smallest group has ", n_arm, " subjects (< ", min_arm, "). ",
+      "Analytic references can over-reject with this few subjects, ",
+      "especially with frailty and rho = 0; consider inference = ",
+      "\"permutation\". Set options(recurSurvTests.min_arm = 0) to silence."
+    ))
+  }
+  if (identical(inference, "permutation") && length(grp) > perm_n) {
+    sig(paste0(
+      "Permutation inference with ", length(grp), " subjects (> ", perm_n,
+      "): computing time grows roughly with the square of the number of ",
+      "subjects and the analytic references agree at this size; consider ",
+      "inference = \"jackknife_df\". Set ",
+      "options(recurSurvTests.perm_warn_n = Inf) to silence."
+    ))
+  }
+  invisible(NULL)
+}
+
+#' Evaluate an expression, muffling the package's sample-size warnings
+#' @keywords internal
+#' @noRd
+.quiet_size_check <- function(expr) {
+  withCallingHandlers(expr, recurSurvTests_inference_warning = function(w) {
+    invokeRestart("muffleWarning")
+  })
 }

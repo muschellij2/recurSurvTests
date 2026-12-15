@@ -206,7 +206,7 @@ test_that("wc_diagnostics returns a tidy summary", {
   ))
   expect_false("psi_kurtosis" %in% out$diagnostic)
   expect_true(all(c(
-    "wc_vs_psh", "gap_order", "serial_association", "elapsed_drift",
+    "frailty", "wc_vs_psh", "gap_order", "serial_association", "elapsed_drift",
     "completed_gaps", "m_summary"
   ) %in% out$diagnostic))
   sh <- out$estimate[out$diagnostic == "completed_gaps"]
@@ -219,4 +219,54 @@ test_that("wc_diagnostics returns a tidy summary", {
   k <- with_group$estimate[with_group$diagnostic == "psi_kurtosis"]
   expect_length(k, 1)
   expect_gt(k, 1)
+})
+
+frail_sim <- function(n, sd, seed) {
+  set.seed(seed)
+  do.call(rbind, lapply(seq_len(n), function(i) {
+    z <- exp(stats::rnorm(1, 0, sd))
+    g <- stats::rexp(60, rate = z)
+    k <- sum(cumsum(g) < 10) + 1
+    g <- g[seq_len(k)]
+    g[k] <- 10 - sum(g[-k])
+    data.frame(id = i, gap = g, status = c(rep(1, k - 1), 0))
+  }))
+}
+
+test_that("gap_frailty_test area equals wc_psh_contrast_test and is reproducible", {
+  d <- frail_sim(15, 0.5, 1)
+  a <- gap_frailty_test(d, B = 39, seed = 3)
+  b <- gap_frailty_test(d, B = 39, seed = 3)
+  expect_identical(a$results, b$results)
+  pc <- wc_psh_contrast_test(d, B = 19, seed = 1, tau = a$tau)
+  expect_equal(a$results$estimate[2], pc$results$estimate[1], tolerance = 1e-12)
+  expect_true(all(a$results$p.value > 0 & a$results$p.value <= 1))
+})
+
+test_that("weighted product limit reproduces wc_surv", {
+  d <- frail_sim(12, 0.5, 2)
+  dd <- recurSurvTests:::.validate_gap_data(d, "id", "gap", "status")
+  recs <- recurSurvTests:::.subject_records(dd, "id", "gap", "status")
+  ws <- wc_surv(d)
+  x <- unlist(lapply(recs, `[[`, "used_gaps"))
+  dl <- unlist(lapply(recs, `[[`, "used_status"))
+  w <- unlist(lapply(recs, function(r) rep(1 / r$mstar, r$mstar)))
+  expect_equal(unname(recurSurvTests:::.wkm_grid(x, dl, w, ws$time)), ws$surv,
+               tolerance = 1e-12)
+})
+
+test_that("renewal simulator respects each subject's window", {
+  set.seed(5)
+  win <- c(10, 5.5, 0.5, 3)
+  s <- recurSurvTests:::.renewal_draw(c(1, 2, 3, Inf), c(.3, .3, .3, .1),
+                                      win, 2)
+  expect_equal(as.numeric(tapply(s$x, s$id, sum)), win)
+  expect_equal(as.numeric(tapply(s$d, s$id, function(z) z[length(z)])),
+               rep(0, 4))
+  expect_true(all(s$x > 0))
+})
+
+test_that("gap_frailty_test detects strong frailty", {
+  d <- frail_sim(30, 1, 4)
+  expect_lt(gap_frailty_test(d, B = 99, seed = 1)$results$p.value[1], 0.05)
 })

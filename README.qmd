@@ -113,7 +113,8 @@ gaps <- data.frame(
 )
 
 wc_surv(gaps, episode = "episode")
-wc_logrank(gaps, group = "arm", episode = "episode", rho = 0)$p.value
+wc_logrank(gaps, group = "arm", episode = "episode", rho = 0,
+           inference = "asymptotic")$p.value
 ss_rcif(gaps, episode = "episode")$curve
 ```
 

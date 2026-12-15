@@ -142,6 +142,31 @@ permutation.**
 the test is driven by a few subjects. That is useful information in its own
 right for dense PSG data.
 
+### Decision (2026-12-15)
+
+- `wc_logrank()` and `wc_logrank_k()` now default to `"jackknife_df"`;
+  `"asymptotic"` reproduces the published test.
+- Analytic references warn when the smallest group has fewer than 15
+  subjects and suggest permutation.
+- The comparison tests in `R/wc_compare.R` keep permutation as the default.
+  It warns above 2,000 subjects, where it is slow and agrees with the
+  analytic references.
+- Timing with B = 999 on PSG-shaped data (about 140 gaps per subject):
+
+  | Subjects | Jackknife | `wc_logrank` permutation | `wc_fh_test` | `wc_rmst_test` | `wc_curve_test` |
+  |---|---|---|---|---|---|
+  | 800 | 0.19 s | 1.0 s | 3.1 s | 2.8 s | 10 s |
+  | 1,600 | 0.5 s | 4.4 s | 4.7 s | 4.5 s | 16 s |
+  | 3,200 | 0.8 s | 17 s | 12 s | 8.5 s | 38 s |
+
+  The `wc_logrank` permutation keeps an n-by-n matrix, so its time and
+  memory grow with n squared (82 MB at 3,200 subjects; about 0.8 GB at
+  10,000). For one analysis, permutation becomes prohibitive somewhere
+  between 5,000 and 10,000 subjects. In a 1,000-replicate simulation it is
+  already hours per design above about 1,000 subjects.
+- The HPC runs that confirm or overturn the default are listed in
+  `docs/hpc-next-runs.md`.
+
 ### Follow-up from the Phase 1 implementation (2026-12-14)
 
 The Phase 1 implementation is in the worktree branch

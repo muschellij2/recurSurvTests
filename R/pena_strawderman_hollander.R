@@ -29,7 +29,7 @@
 #' @references
 #' Pena EA, Strawderman RL, Hollander M (2001). Nonparametric estimation with
 #' recurrent event data. *Journal of the American Statistical Association*,
-#' 96, 1299-1315. \doi{10.1198/016214501753381887}.
+#' 96, 1299-1315. \doi{10.1198/016214501753381922}.
 #'
 #' @examples
 #' dat <- data.frame(

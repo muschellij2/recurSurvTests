@@ -89,8 +89,19 @@ with multinomial subject counts applied to per-subject risk-set and event
 matrices on the observed event-time grid, which reproduces the curves of the
 resampled data exactly at those times. The p-values are
 \verb{(1 + #\{|I* - I| >= |I|\}) / (B + 1)} and
-\verb{(1 + #\{sup|D* - D| >= K\}) / (B + 1)}. With few subjects the bootstrap can
-be somewhat liberal; check the size in a design like yours. For the
+\verb{(1 + #\{sup|D* - D| >= K\}) / (B + 1)}.
+
+\strong{Caveat: prefer \code{\link[=gap_frailty_test]{gap_frailty_test()}} for testing.} In a finite window
+the WC curve drops each subject's long-biased censored last gap while the
+pooled curve keeps it, so \code{I} has a small bias even without frailty. The
+centred bootstrap cannot see that bias. With dense data (many gaps per
+subject) the bias is comparable to the standard error and grows relative to
+it with the number of subjects. In package simulations of PSG-shaped null
+data (about 140 gaps per subject), this bootstrap test rejected about 21\\%
+of null samples at the 5\\% level with 20 and with 60 subjects, while
+\code{\link[=gap_frailty_test]{gap_frailty_test()}}, which simulates the null within each subject's
+window, rejected 5-7\\%. Use this function for the curves and their
+difference, and \code{\link[=gap_frailty_test]{gap_frailty_test()}} for the p-value. For the
 integrated statistic a jackknife-\code{t} p-value, \code{I / se_jack} referred to a
 \code{t} distribution with \code{n - 1} degrees of freedom, is also reported; in
 small pilot simulations (20 subjects, stationary renewal, no frailty) it was
@@ -117,7 +128,7 @@ function. \emph{Journal of the American Statistical Association}, 94, 146-153.
 
 Pena EA, Strawderman RL, Hollander M (2001). Nonparametric estimation with
 recurrent event data. \emph{Journal of the American Statistical Association},
-96, 1299-1315. \doi{10.1198/016214501753381887}.
+96, 1299-1315. \doi{10.1198/016214501753381922}.
 
 Williamson JM, Datta S, Satten GA (2003). Marginal analyses of clustered
 data when cluster size is informative. \emph{Biometrics}, 59, 36-42.

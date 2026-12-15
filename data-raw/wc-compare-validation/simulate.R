@@ -15,6 +15,16 @@
 #   prop_7v21, prop_30v90       arm B gap scale x 1.25 (all gaps)
 #   tail_7v21, tail_30v90       arm B gaps above the baseline WC 75th
 #                               percentile stretched by 1.6 (tail only)
+#   bf_7v21, bf_7v21_reversed   Behrens-Fisher nulls as in
+#                               data-raw/wc-logrank-k-diagnostics tasks 5-6:
+#                               frailty SD 0.3 vs 0.9, within-subject SD set
+#                               so the marginal log-gap variance matches, no
+#                               burst state; _reversed puts the large spread
+#                               in the 7-subject arm
+#   bf_28v84_reversed           the reversed design with 4x the subjects
+#
+# HPC: data-raw/wc-compare-validation/simulation.sbatch runs one cell per
+# array task (WC_COMPARE_CELLS) and writes results/<cell>.rds.
 if (Sys.getenv("RUN_WC_COMPARE_VALIDATION") != "true") {
   message("Set RUN_WC_COMPARE_VALIDATION=true to run.")
 } else {
@@ -43,10 +53,20 @@ if (Sys.getenv("RUN_WC_COMPARE_VALIDATION") != "true") {
     prop_7v21 = list(n = c(A = 7, B = 21), mult = c(A = 1, B = 1.25)),
     prop_30v90 = list(n = c(A = 30, B = 90), mult = c(A = 1, B = 1.25)),
     tail_7v21 = list(n = c(A = 7, B = 21), tail = c(A = 1, B = 1.6)),
-    tail_30v90 = list(n = c(A = 30, B = 90), tail = c(A = 1, B = 1.6))
+    tail_30v90 = list(n = c(A = 30, B = 90), tail = c(A = 1, B = 1.6)),
+    bf_7v21 = list(n = c(A = 7, B = 21), frail = c(A = 0.3, B = 0.9),
+                   within = c(A = sqrt(0.9^2 + 0.4^2 - 0.3^2), B = 0.4),
+                   renewal = TRUE),
+    bf_7v21_reversed = list(n = c(A = 7, B = 21), frail = c(A = 0.9, B = 0.3),
+                            within = c(A = 0.4, B = sqrt(0.9^2 + 0.4^2 - 0.3^2)),
+                            renewal = TRUE),
+    bf_28v84_reversed = list(n = c(A = 28, B = 84), frail = c(A = 0.9, B = 0.3),
+                             within = c(A = 0.4, B = sqrt(0.9^2 + 0.4^2 - 0.3^2)),
+                             renewal = TRUE)
   )
   only <- Sys.getenv("WC_COMPARE_CELLS", "")
   if (nzchar(only)) cells <- cells[strsplit(only, ",")[[1]]]
+  tag <- if (nzchar(only)) gsub(",", "+", only) else "smoke"
 
   safe_p <- function(expr) {
     tryCatch(suppressWarnings(expr$p.value), error = function(e) NA_real_)
@@ -56,10 +76,16 @@ if (Sys.getenv("RUN_WC_COMPARE_VALIDATION") != "true") {
     set.seed(seed + 1000L * match(cell, names(cells)) + r)
     cf <- cells[[cell]]
     d <- simulate(n = cf$n, mult = cf$mult, win = cf$win, tail = cf$tail,
-                  tail_q = q75)
+                  frail = cf$frail, within = cf$within,
+                  renewal = isTRUE(cf$renewal), tail_q = q75)
     a <- function(...) list(data = d, group = "arm", episode = "episode", ...)
     pv <- c(
-      lh_hc0 = safe_p(wc_logrank(d, "arm", episode = "episode")),
+      lh_hc0 = safe_p(wc_logrank(d, "arm", episode = "episode",
+                                 inference = "asymptotic")),
+      lh_jk = safe_p(wc_logrank(d, "arm", episode = "episode",
+                                inference = "jackknife_df")),
+      lh_perm = safe_p(wc_logrank(d, "arm", episode = "episode",
+                                  inference = "permutation", B = B)),
       fh00_jk = safe_p(do.call(wc_fh_test, a(inference = "jackknife_df"))),
       fh00_perm = safe_p(do.call(wc_fh_test, a(B = B))),
       fh01_hc0 = safe_p(do.call(wc_fh_test, a(gamma = 1, inference = "asymptotic"))),
@@ -92,7 +118,7 @@ if (Sys.getenv("RUN_WC_COMPARE_VALIDATION") != "true") {
   res <- do.call(rbind, res)
   message("elapsed: ", format(Sys.time() - t0))
   saveRDS(list(res = res, q75 = q75, tau = tau, B = B, n_sim = n_sim),
-          file.path(out_dir, "smoke.rds"))
+          file.path(out_dir, paste0(tag, ".rds")))
 
   summ <- do.call(rbind, lapply(split(res, list(res$cell, res$method), drop = TRUE),
                                 function(z) {
@@ -103,7 +129,7 @@ if (Sys.getenv("RUN_WC_COMPARE_VALIDATION") != "true") {
                mcse_pct = 100 * sqrt(rr * (1 - rr) / max(1, sum(ok))))
   }))
   summ <- summ[order(summ$cell, summ$method), ]
-  utils::write.csv(summ, file.path(out_dir, "smoke-summary.csv"), row.names = FALSE)
+  utils::write.csv(summ, file.path(out_dir, paste0(tag, "-summary.csv")), row.names = FALSE)
   wide <- stats::reshape(summ[, c("cell", "method", "reject_pct")],
                          idvar = "method", timevar = "cell", direction = "wide")
   names(wide) <- sub("reject_pct\\.", "", names(wide))

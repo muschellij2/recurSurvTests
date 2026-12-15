@@ -110,5 +110,9 @@ res <- do.call(rbind, lapply(seq_len(nrow(scenarios)), function(k) {
 print(Sys.time() - t0)
 print(res, digits = 3)
 
-out <- file.path("data-raw", "diagnostics-validation", "results-smoke.csv")
+# The default smoke run keeps its original file name; other settings are
+# written to results-n<n>-reps<nrep>.csv so HPC runs do not overwrite it.
+out <- file.path("data-raw", "diagnostics-validation",
+                 if (nrep == 200L && n_subj == 20L) "results-smoke.csv" else
+                   sprintf("results-n%d-reps%d.csv", n_subj, nrep))
 utils::write.csv(res, out, row.names = FALSE)

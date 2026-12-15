@@ -55,7 +55,8 @@ if (Sys.getenv("RUN_WC_LOGRANK_K_VALIDATION") != "true") {
                     wc_logrank_k(
                       simulate(scenarios[[s]]),
                       group = "arm",
-                      episode = "episode"
+                      episode = "episode",
+                      inference = "asymptotic"
                     )$p.value)
     rate <- mean(pv < .05)
     data.frame(

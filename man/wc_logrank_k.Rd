@@ -13,7 +13,7 @@ wc_logrank_k(
   episode = NULL,
   rho = 0,
   tau = Inf,
-  inference = c("asymptotic", "jackknife_df", "hc0_df", "permutation"),
+  inference = c("jackknife_df", "asymptotic", "hc0_df", "permutation"),
   B = 999,
   seed = NULL
 )
@@ -53,9 +53,11 @@ dat <- data.frame(
   gap = rep(c(1, 2, 4), 9) + rep(0:8, each = 3) / 10,
   status = rep(c(1, 1, 0), 9), arm = rep(c("A", "B", "C"), each = 9)
 )
-wc_logrank_k(dat, group = "arm", episode = "episode")$p.value
+# Default: jackknife covariance with an effective-df F reference. With
+# three subjects per group this warns that permutation is safer.
+suppressWarnings(wc_logrank_k(dat, group = "arm", episode = "episode")$p.value)
 wc_logrank_k(dat, group = "arm", episode = "episode",
-  inference = "jackknife_df")$p.value
+  inference = "permutation", B = 199, seed = 1)$p.value
 }
 \references{
 Luo X, Huang CY (2011). Analysis of recurrent gap time data using the weighted

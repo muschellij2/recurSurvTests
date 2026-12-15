@@ -1,3 +1,42 @@
+# recurSurvTests 0.0.2
+
+## Breaking change
+
+* `wc_logrank()` and `wc_logrank_k()` now default to
+  `inference = "jackknife_df"`: a leave-one-subject-out jackknife covariance
+  with an effective-degrees-of-freedom F reference. Use
+  `inference = "asymptotic"` for Luo and Huang's published chi-square test and
+  to reproduce results from 0.0.1. Other options are `"hc0_df"` and
+  `"permutation"` (studentized subject-label permutation).
+* Analytic references warn when the smallest group has fewer than 15 subjects
+  (`options(recurSurvTests.min_arm = )`). Permutation references warn above
+  2000 subjects (`options(recurSurvTests.perm_warn_n = )`).
+
+## New functions
+
+* Two-group comparison tests (permutation reference by default):
+  `wc_fh_test()`, `wc_maxcombo_test()`, `wc_rmst_test()`, `wc_curve_test()`,
+  `wc_interval_test()`, `wc_stratified_test()`, `wc_trend_test()`, and the
+  equivalence test `wc_tost()`.
+* Assumption diagnostics: `gap_order_test()`, `gap_serial_association()`,
+  `gap_drift_test()`, `wc_psh_contrast_test()`, `gap_frailty_test()`
+  (renewal-null simulation test for between-subject heterogeneity), the
+  summary `wc_diagnostics()`, and `wc_truncate_window()` (not applied by
+  default) to restrict every subject to a common recording window.
+* Regression: `wc_coxph()` (Cox model with 1/m* weights and a robust variance;
+  its robust score test equals `wc_logrank(inference = "asymptotic")`),
+  `wc_ph_test()` for proportional hazards, and `wc_quantreg()`
+  (Peng-Huang censored quantile regression with 1/m* weights and a subject
+  bootstrap; needs `quantreg`).
+
+## Internal
+
+* Sort-based weighted-risk-set engine (about 90 times faster on PSG-sized
+  data) and a faster subject bootstrap that keeps the same draws for a given
+  seed.
+* `survival` moved from Suggests to Imports; `mvtnorm` and `quantreg` added to
+  Suggests.
+
 # recurSurvTests 0.0.1
 
 * Added an explicit related-software scope audit. The documentation now

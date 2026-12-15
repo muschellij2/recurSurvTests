@@ -10,14 +10,18 @@ sim_inf_data <- function(n, K = 2, seed = 1) {
 }
 inference_options <- c("asymptotic", "jackknife_df", "hc0_df", "permutation")
 
-test_that("asymptotic default is unchanged and equals the explicit option", {
+test_that("jackknife_df is the default; asymptotic is the Luo-Huang test", {
   d <- sim_inf_data(24)
-  a <- wc_logrank(d, "arm", episode = "episode")
-  b <- wc_logrank(d, "arm", episode = "episode", inference = "asymptotic")
-  expect_identical(a$p.value, b$p.value)
+  j <- wc_logrank(d, "arm", episode = "episode")
+  jj <- wc_logrank(d, "arm", episode = "episode", inference = "jackknife_df")
+  expect_identical(j$p.value, jj$p.value)
+  expect_equal(j$inference, "jackknife_df")
+  expect_equal(wc_logrank_k(d, "arm", episode = "episode")$inference,
+               "jackknife_df")
+  a <- wc_logrank(d, "arm", episode = "episode", inference = "asymptotic")
   expect_equal(a$p.value, stats::pchisq(a$z^2, 1, lower.tail = FALSE))
   expect_equal(a$se^2, mean(a$subject_influence$psi^2) / a$n_subjects)
-  expect_equal(a$inference, "asymptotic")
+  expect_equal(a$G, j$G)
   expect_true(is.finite(a$nu_hat))
 })
 
@@ -40,7 +44,8 @@ test_that("two-group wc_logrank equals wc_logrank_k under every inference option
 
 test_that("K-group asymptotic matches the earlier loop implementation", {
   d <- sim_inf_data(30, K = 3, seed = 4)
-  fit <- wc_logrank_k(d, "arm", episode = "episode", rho = 1)
+  fit <- wc_logrank_k(d, "arm", episode = "episode", rho = 1,
+                      inference = "asymptotic")
   dd <- recurSurvTests:::.validate_gap_data(d, "id", "gap", "status", "episode")
   recs <- recurSurvTests:::.subject_records(dd, "id", "gap", "status", group = "arm")
   tt <- recurSurvTests:::.event_grid(recs)
@@ -110,7 +115,7 @@ test_that("permutation p-value is reproducible and uses the (1 + count) / (B + 1
 
 test_that("hc0_df uses the HC0 covariance with the effective-df F reference", {
   d <- sim_inf_data(22, seed = 8)
-  a <- wc_logrank(d, "arm", episode = "episode")
+  a <- wc_logrank(d, "arm", episode = "episode", inference = "asymptotic")
   h <- wc_logrank(d, "arm", episode = "episode", inference = "hc0_df")
   expect_equal(h$se, a$se, tolerance = 1e-10)
   expect_equal(h$nu_hat, a$nu_hat)

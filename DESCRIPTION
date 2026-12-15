@@ -1,7 +1,7 @@
 Package: recurSurvTests
 Type: Package
 Title: Reference Methods for Recurrent Gap-Time Survival and Recurrent Competing Risks
-Version: 0.0.1
+Version: 0.0.2
 Authors@R: person(
     given = "John",
     family = "Muschelli",
@@ -33,6 +33,7 @@ Suggests:
     knitr,
     mvtnorm,
     pkgload,
+    quantreg,
     rmarkdown,
     roxygen2,
     testthat (>= 3.0.0)

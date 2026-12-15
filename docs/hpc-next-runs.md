@@ -1,0 +1,110 @@
+# HPC runs needed before the paper makes calibration claims
+
+All commands run from the repository root on the `roadmap-integration`
+branch. Results directories named `results/` are gitignored; copy the
+summary CSVs into the repository once the runs are done.
+
+Priorities: 1 and 2 decide whether the new `jackknife_df` default stands; 3
+decides the defaults of the comparison tests; 4–7 support claims made for new
+functions.
+
+## 1. Calibration of the `wc_logrank_k()` inference options (6 tasks)
+
+```sh
+sbatch data-raw/wc-logrank-k-diagnostics/simulation.sbatch
+# after all six tasks:
+Rscript data-raw/wc-logrank-k-diagnostics/aggregate.R
+```
+
+- Tasks 1–4: the K = 3 PSG null at N = 135 (unbalanced and balanced), 270
+  and 540.
+- Tasks 5–6: Behrens–Fisher nulls, 7 vs 21 subjects with frailty SD 0.3 vs
+  0.9; task 6 puts the large spread in the small arm.
+- 5,000 replicates; B = 999. Every option is recorded: chi-square, HC0-df,
+  jackknife-df, studentized permutation, and plain permutation for tasks 5–6.
+- Cost: about 3 s per replicate for task 1 and 1 s for tasks 5–6, so 1–4 h
+  per task. The 24 h limit is ample.
+- What it settles: whether `jackknife_df` holds size at 5% across N, and how
+  badly every option fails in the reversed Behrens–Fisher design (the local
+  200-replicate smoke run gave 13–16%).
+
+## 2. Power of the published test and the new default (80 cells)
+
+```sh
+sbatch data-raw/wc-logrank-power/simulation.sbatch
+Rscript data-raw/wc-logrank-power/aggregate.R
+```
+
+`simulate.R` now records `p_rho0_jackknife` and `p_rho1_jackknife` next to the
+chi-square p-values, and `aggregate.R` reports power for all four. The
+jackknife adds about 0.05–0.2 s per fit at these sizes. What it settles:
+how much power the default gives up relative to the chi-square test where
+both hold size.
+
+## 3. Comparison tests at scale, including Behrens–Fisher (10 cells)
+
+```sh
+sbatch data-raw/wc-compare-validation/simulation.sbatch
+```
+
+- One array task per cell; 5,000 replicates, B = 999, 8 cores per task.
+- New cells: `bf_7v21`, `bf_7v21_reversed` and `bf_28v84_reversed`. They use
+  the same Behrens–Fisher generator as item 1, so the Phase 3 tests can be
+  compared with `wc_logrank()`. Each replicate now also records `lh_jk` and
+  `lh_perm`.
+- Cost: the local 200-replicate run took roughly 2–4 s per replicate with
+  B = 199, so plan on 10–20 s per replicate with B = 999. With 8 cores that is
+  2–4 h per cell, longer for the 30 vs 90 cells.
+- What it settles: whether permutation should remain the default for the
+  late-weighted, supremum and MaxCombo tests, and whether any of them is
+  usable when the arms differ in frailty spread.
+
+## 4. Frailty test (`gap_frailty_test()`)
+
+```sh
+sbatch --job-name=frailty --cpus-per-task=16 --mem=16G --time=24:00:00 \
+  --wrap 'REPS=2000 BOOT=999 CORES=16 Rscript data-raw/frailty-test-validation/simulate.R'
+```
+
+The local 500-replicate run (B = 199) is in
+`data-raw/frailty-test-validation/results-summary.csv`. The HPC run tightens
+the size estimates to ±1%. The `serial_no_frailty` scenario shows how often
+serial dependence alone triggers the test, which the documentation warns
+about.
+
+## 5. Weighted Cox regression and proportional-hazards checks
+
+```sh
+sbatch --job-name=wc-reg --cpus-per-task=16 --mem=16G --time=24:00:00 \
+  --wrap 'Rscript data-raw/wc-regression-validation/simulate.R 2000 60 999 16'
+sbatch --job-name=wc-reg120 --cpus-per-task=16 --mem=16G --time=24:00:00 \
+  --wrap 'Rscript data-raw/wc-regression-validation/simulate.R 2000 120 999 16'
+```
+
+The arguments are reps, n, B and cores. Output goes to
+`results-<args>-summary.csv`. What it settles: whether the 7–9% size of
+`wc_ph_test()` without frailty is real, which would make a jackknife-type
+correction for the proportional-hazards checks the next piece of work.
+
+## 6. Quantile regression (`wc_quantreg()`)
+
+```sh
+sbatch --job-name=wc-qr --cpus-per-task=16 --mem=16G --time=24:00:00 \
+  --wrap 'REPS=1000 BOOT=500 CORES=16 Rscript data-raw/wc-quantreg-validation/simulate.R'
+```
+
+It reports bias and percentile-bootstrap coverage at tau = 0.25, 0.5 and 0.75
+for 40 and 100 subjects, against unweighted Peng–Huang regression on all gaps.
+
+## 7. Assumption diagnostics at 60 subjects
+
+```sh
+sbatch --job-name=diag60 --cpus-per-task=16 --mem=16G --time=24:00:00 \
+  --wrap 'Rscript data-raw/diagnostics-validation/simulate.R 2000 60 999 16'
+```
+
+## Not needed
+
+- `psg-validation-simulations`, `wc-logrank-k-validation-simulation` and the
+  Zhao tables: those scripts now pin `inference = "asymptotic"`, so their
+  published results stand.

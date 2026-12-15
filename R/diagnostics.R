@@ -328,8 +328,19 @@ wc_truncate_window <- function(data, window = "common", id = "id",
 #' matrices on the observed event-time grid, which reproduces the curves of the
 #' resampled data exactly at those times. The p-values are
 #' `(1 + #{|I* - I| >= |I|}) / (B + 1)` and
-#' `(1 + #{sup|D* - D| >= K}) / (B + 1)`. With few subjects the bootstrap can
-#' be somewhat liberal; check the size in a design like yours. For the
+#' `(1 + #{sup|D* - D| >= K}) / (B + 1)`.
+#'
+#' **Caveat: prefer [gap_frailty_test()] for testing.** In a finite window
+#' the WC curve drops each subject's long-biased censored last gap while the
+#' pooled curve keeps it, so `I` has a small bias even without frailty. The
+#' centred bootstrap cannot see that bias. With dense data (many gaps per
+#' subject) the bias is comparable to the standard error and grows relative to
+#' it with the number of subjects. In package simulations of PSG-shaped null
+#' data (about 140 gaps per subject), this bootstrap test rejected about 21\%
+#' of null samples at the 5\% level with 20 and with 60 subjects, while
+#' [gap_frailty_test()], which simulates the null within each subject's
+#' window, rejected 5-7\%. Use this function for the curves and their
+#' difference, and [gap_frailty_test()] for the p-value. For the
 #' integrated statistic a jackknife-`t` p-value, `I / se_jack` referred to a
 #' `t` distribution with `n - 1` degrees of freedom, is also reported; in
 #' small pilot simulations (20 subjects, stationary renewal, no frailty) it was
@@ -342,7 +353,7 @@ wc_truncate_window <- function(data, window = "common", id = "id",
 #'
 #' Pena EA, Strawderman RL, Hollander M (2001). Nonparametric estimation with
 #' recurrent event data. *Journal of the American Statistical Association*,
-#' 96, 1299-1315. \doi{10.1198/016214501753381887}.
+#' 96, 1299-1315. \doi{10.1198/016214501753381922}.
 #'
 #' Williamson JM, Datta S, Satten GA (2003). Marginal analyses of clustered
 #' data when cluster size is informative. *Biometrics*, 59, 36-42.
@@ -1006,9 +1017,12 @@ gap_drift_test <- function(data, id = "id", gap = "gap", status = "status",
 #'
 #' @details
 #' Rows and their reading:
-#' * `wc_vs_psh`: significance indicates informative cluster size or frailty;
-#'   it supports using WC rather than pooled Kaplan-Meier and is not by itself
-#'   a violation of WC.
+#' * `frailty` and `wc_vs_psh`: the overdispersion and Wang-Chang-minus-pooled
+#'   area statistics of [gap_frailty_test()], both referred to its renewal-null
+#'   simulation. Significance indicates between-subject heterogeneity or
+#'   informative cluster size; it supports using WC rather than pooled
+#'   Kaplan-Meier and is not by itself a violation of WC (but see the caveat
+#'   in [gap_frailty_test()] about other departures from renewal).
 #' * `gap_order`, `serial_association`, `elapsed_drift`: significance
 #'   indicates a violation of within-subject exchangeability, the key WC
 #'   assumption. All use the exact within-subject permutation null described
@@ -1083,8 +1097,12 @@ wc_diagnostics <- function(data, group = NULL, id = "id", gap = "gap",
     )
   }
 
-  ps <- do.call(wc_psh_contrast_test, c(args, list(tau = tau)))
-  add("wc_vs_psh", ps$results,
+  # Both rows use the renewal-null simulation of gap_frailty_test(); the
+  # subject bootstrap of wc_psh_contrast_test() is liberal for dense data.
+  fr <- do.call(gap_frailty_test, c(args, list(tau = tau)))
+  add("frailty", fr$results[1, ],
+      "small p: between-subject heterogeneity (or another departure from renewal)")
+  add("wc_vs_psh", fr$results[2, ],
       "small p: informative cluster size/frailty; favours WC over pooled KM")
 
   go <- do.call(gap_order_test, c(args, list(order = order)))
@@ -1101,8 +1119,9 @@ wc_diagnostics <- function(data, group = NULL, id = "id", gap = "gap",
 
   if (!is.null(group)) {
     lr_tau <- if (is.null(tau)) Inf else tau
-    lr <- wc_logrank(pr$d, group = group, id = id, gap = gap,
-                     status = status, rho = rho, tau = lr_tau)
+    lr <- .quiet_size_check(wc_logrank(pr$d, group = group, id = id,
+                     gap = gap, status = status, rho = rho, tau = lr_tau,
+                     inference = "asymptotic"))
     psi <- lr$subject_influence$psi
     psi <- psi - mean(psi)
     m2 <- mean(psi^2)
@@ -1139,4 +1158,242 @@ print.wc_diagnostic <- function(x, ...) {
   cat(x$method, "\n\n")
   print(x$results, row.names = FALSE)
   invisible(x)
+}
+
+# ---------------------------------------------------------------------------
+# gap_frailty_test()
+# ---------------------------------------------------------------------------
+
+#' Test for between-subject heterogeneity (frailty) in recurrent gap times
+#'
+#' Tests the null hypothesis that every subject's gaps form a renewal process
+#' with one common gap distribution (no frailty and no informative cluster
+#' size) against between-subject heterogeneity. The null distribution is
+#' simulated under that hypothesis: gaps are redrawn from the pooled
+#' Kaplan-Meier estimate of the common gap distribution and laid down inside
+#' each subject's own observation window, so window lengths, censoring of the
+#' last gap and small-sample bias are all reproduced.
+#'
+#' @inheritParams wc_psh_contrast_test
+#' @param B Number of null simulations (at least 19; 999 or more
+#'   recommended).
+#'
+#' @return A list of class `"wc_diagnostic"` with `results`, a data frame with
+#'   one row per statistic:
+#'   * `"overdispersion"`: `D = sum_i (sum_j M_ij)^2 / sum_i N_i`, where
+#'     `M_ij = delta_ij - Lambda(X_ij)` are gap-time martingale residuals from
+#'     the pooled Nelson-Aalen estimate and `N_i` is subject `i`'s number of
+#'     completed gaps. `D` is near 1 without frailty and larger with it;
+#'     one-sided p-value.
+#'   * `"wc_vs_psh"`: the signed area `I = integral_0^tau (S_WC - S_PSH)`, as
+#'     in [wc_psh_contrast_test()]; two-sided p-value.
+#'
+#'   Each row gives the observed value, the mean of the simulated null values
+#'   and the Monte-Carlo p-value `(1 + #{null as or more extreme}) / (B + 1)`.
+#'   Also returned: `tau`, `B`, `n_subjects`.
+#'
+#' @details
+#' **Statistics.** Under the null, each gap's counting-process martingale
+#' `M_ij` has mean zero and the subject sum `sum_j M_ij` has variance
+#' `E(N_i)`, so `E(sum_i (sum_j M_ij)^2) = E(sum_i N_i)`. A shared frailty
+#' makes a subject's gaps all short or all long, so the subject sums are
+#' overdispersed and `D > 1`. This is the score idea of Commenges and Andersen
+#' (1995) for a frailty variance of zero, applied to gap times without
+#' covariates; here it is calibrated by simulation rather than by their
+#' asymptotic variance. The `wc_vs_psh` statistic measures the consequence of
+#' frailty for estimation: in a fixed window, subjects with short gaps
+#' contribute more gaps, so the pooled curve sits below the Wang-Chang curve.
+#'
+#' **Why a null simulation.** The subject bootstrap in
+#' [wc_psh_contrast_test()] resamples the observed (possibly heterogeneous)
+#' subjects and is liberal with about 20 subjects. Simulating from the fitted
+#' null removes that problem. The test is exact up to Monte-Carlo error and
+#' the estimation of the common gap distribution, which is consistent as the
+#' number of gaps grows.
+#'
+#' **What a rejection means.** The null is the whole renewal model, not just
+#' "no frailty". Serial dependence between successive gaps, elapsed-time
+#' drift, or a first gap with a different distribution can also produce
+#' rejections. Check those with [gap_serial_association()],
+#' [gap_drift_test()] and [gap_order_test()] before attributing a rejection
+#' to frailty.
+#'
+#' **Assumptions.** Each subject's window is its total follow-up, the sum of
+#' its gaps, and observation starts at a renewal (an event or the start of
+#' the process). Mass of the pooled Kaplan-Meier curve beyond its largest
+#' event time is placed at infinity, so such draws are censored at the end of
+#' the window.
+#'
+#' @references
+#' Commenges D, Andersen PK (1995). Score test of homogeneity for survival
+#' data. *Lifetime Data Analysis*, 1(2), 145-156. \doi{10.1007/BF00985764}.
+#'
+#' Wang MC, Chang SH (1999). Nonparametric estimation of a recurrent survival
+#' function. *Journal of the American Statistical Association*, 94, 146-153.
+#' \doi{10.1080/01621459.1999.10473831}.
+#'
+#' Pena EA, Strawderman RL, Hollander M (2001). Nonparametric estimation with
+#' recurrent event data. *Journal of the American Statistical Association*,
+#' 96, 1299-1315. \doi{10.1198/016214501753381922}.
+#'
+#' @seealso [wc_psh_contrast_test()], [wc_diagnostics()]
+#'
+#' @examples
+#' set.seed(1)
+#' sim <- do.call(rbind, lapply(1:20, function(i) {
+#'   z <- exp(rnorm(1, 0, 0.7))
+#'   g <- rexp(40, rate = z)
+#'   k <- sum(cumsum(g) < 10) + 1
+#'   g <- g[seq_len(k)]
+#'   g[k] <- 10 - sum(g[-k])
+#'   data.frame(id = i, gap = g, status = c(rep(1, k - 1), 0))
+#' }))
+#' gap_frailty_test(sim, B = 199, seed = 2)$results
+#'
+#' @export
+gap_frailty_test <- function(data, id = "id", gap = "gap", status = "status",
+                             episode = NULL, tau = NULL, B = 999,
+                             seed = NULL) {
+  B <- .diag_check_B(B)
+  pr <- .diag_prepare(data, id, gap, status, episode)
+  recs <- pr$recs
+  n <- length(recs)
+  all_events <- unlist(pr$comp, use.names = FALSE)
+  if (length(all_events) < 2) stop("At least two completed gaps are needed")
+  if (is.null(tau)) {
+    tau <- as.numeric(stats::quantile(all_events, 0.9, type = 7))
+  }
+  times <- sort(unique(all_events[all_events <= tau]))
+  if (!length(times)) stop("No completed recurrent gaps within tau")
+
+  # Observed data as flat vectors; WC uses the package's used gaps (1/m*).
+  sid <- rep.int(seq_len(n), vapply(recs, function(r) r$m, integer(1)))
+  x <- unlist(lapply(recs, function(r) r$gaps), use.names = FALSE)
+  dlt <- unlist(lapply(recs, function(r) r$status), use.names = FALSE)
+  used <- unlist(lapply(recs, function(r) seq_len(r$m) <= r$mstar),
+                 use.names = FALSE)
+  w_wc <- unlist(lapply(recs, function(r) rep(1 / r$mstar, r$m)),
+                 use.names = FALSE)
+  obs <- .frailty_stats(x, dlt, sid, used, w_wc, n, times, tau)
+
+  # Null model: pooled Kaplan-Meier (all gaps, unit weights).
+  ev_t <- sort(unique(x[dlt == 1]))
+  s_pl <- .wkm_grid(x, dlt, rep(1, length(x)), ev_t)
+  mass <- -diff(c(1, s_pl))
+  atoms <- c(ev_t, Inf)
+  prob <- pmax(c(mass, s_pl[length(s_pl)]), 0)
+  win <- vapply(recs, function(r) r$followup, numeric(1))
+
+  if (!is.null(seed)) set.seed(seed)
+  null <- matrix(NA_real_, B, 2)
+  K0 <- max(8L, 2L * max(vapply(recs, function(r) r$m, integer(1))))
+  for (b in seq_len(B)) {
+    sim <- .renewal_draw(atoms, prob, win, K0)
+    null[b, ] <- .frailty_stats(sim$x, sim$d, sim$id, sim$used, sim$w, n,
+                                times, tau)
+  }
+  ok <- stats::complete.cases(null)
+  null <- null[ok, , drop = FALSE]
+  Bv <- nrow(null)
+  tol <- 1e-12
+  p_over <- (1 + sum(null[, 1] >= obs[1] - tol)) / (Bv + 1)
+  ctr <- mean(null[, 2])
+  p_area <- (1 + sum(abs(null[, 2] - ctr) >= abs(obs[2] - ctr) - tol)) /
+    (Bv + 1)
+
+  results <- data.frame(
+    statistic = c("overdispersion", "wc_vs_psh"),
+    estimate = obs,
+    null_mean = c(mean(null[, 1]), ctr),
+    p.value = c(p_over, p_area),
+    alternative = c("greater", "two.sided"),
+    null = "renewal simulation from pooled Kaplan-Meier",
+    stringsAsFactors = FALSE
+  )
+  out <- list(
+    method = "Renewal-null test for between-subject heterogeneity (frailty)",
+    results = results, null_draws = null, tau = tau, B = Bv, n_subjects = n
+  )
+  class(out) <- c("wc_diagnostic", "list")
+  out
+}
+
+#' Weighted product-limit survival evaluated at a time grid
+#'
+#' `S(t) = prod_{t_k <= t} (1 - dN_k / R_k)` with weighted risk
+#' `R(t) = sum w I(x >= t)` and weighted events `dN(t) = sum w d I(x = t)`.
+#' @keywords internal
+#' @noRd
+.wkm_grid <- function(x, d, w, times) {
+  o <- order(x)
+  xs <- x[o]
+  rc <- c(rev(cumsum(rev(w[o]))), 0)
+  risk <- rc[findInterval(times, xs, left.open = TRUE) + 1L]
+  ev <- d == 1
+  k <- match(x[ev], times)
+  keep <- !is.na(k)
+  dN <- numeric(length(times))
+  if (any(keep)) {
+    s <- rowsum(w[ev][keep], k[keep])
+    dN[as.integer(rownames(s))] <- s[, 1]
+  }
+  f <- ifelse(risk > 0, 1 - dN / risk, 1)
+  cumprod(pmax(f, 0))
+}
+
+#' Overdispersion and WC-PSH area statistics for gap_frailty_test()
+#' @keywords internal
+#' @noRd
+.frailty_stats <- function(x, d, sid, used, w_wc, n, times, tau) {
+  # Pooled Nelson-Aalen on the gap scale, all gaps with unit weight.
+  ev_t <- sort(unique(x[d == 1]))
+  o <- order(x)
+  rc <- c(rev(seq_along(x)), 0)
+  risk <- rc[findInterval(ev_t, x[o], left.open = TRUE) + 1L]
+  dN <- tabulate(match(x[d == 1], ev_t), nbins = length(ev_t))
+  cumhaz <- cumsum(dN / risk)
+  Lam <- c(0, cumhaz)[findInterval(x, ev_t) + 1L]
+  Msum <- rowsum(d - Lam, sid)[, 1]
+  Nsum <- rowsum(d, sid)[, 1]
+  over <- if (sum(Nsum) > 0) sum(Msum^2) / sum(Nsum) else NA_real_
+
+  s_wc <- .wkm_grid(x[used], d[used], w_wc[used], times)
+  s_ps <- .wkm_grid(x, d, rep(1, length(x)), times)
+  area <- sum((s_wc - s_ps) * diff(c(times, tau)))
+  c(over, area)
+}
+
+#' Simulate renewal gaps inside fixed observation windows
+#'
+#' Gaps are drawn from the discrete distribution `atoms`/`prob`; a subject's
+#' gaps are recorded until their running sum reaches its window, and the last
+#' gap is censored at the window end.
+#' @keywords internal
+#' @noRd
+.renewal_draw <- function(atoms, prob, win, K0) {
+  n <- length(win)
+  G <- matrix(atoms[sample.int(length(atoms), n * K0, replace = TRUE,
+                               prob = prob)], n, K0)
+  cs <- t(apply(G, 1, cumsum))
+  if (n == 1L) cs <- matrix(cs, 1)
+  while (any(cs[, ncol(cs)] < win)) {
+    G2 <- matrix(atoms[sample.int(length(atoms), n * K0, replace = TRUE,
+                                  prob = prob)], n, K0)
+    G <- cbind(G, G2)
+    cs <- cbind(cs, cs[, ncol(cs)] + t(apply(G2, 1, cumsum)))
+  }
+  done <- cs < win                     # completed gaps (monotone in column)
+  k <- rowSums(done)
+  last_end <- ifelse(k > 0, cs[cbind(seq_len(n), pmax(k, 1L))], 0)
+  ev_id <- row(G)[done]
+  ev_x <- G[done]
+  id <- c(ev_id, seq_len(n))
+  xx <- c(ev_x, win - last_end)
+  dd <- c(rep(1, length(ev_x)), rep(0, n))
+  o <- order(id, -dd)
+  id <- id[o]; xx <- xx[o]; dd <- dd[o]
+  m <- k + 1L
+  mstar <- ifelse(m == 1L, 1L, m - 1L)
+  used <- dd == 1 | m[id] == 1L
+  list(x = xx, d = dd, id = id, used = used, w = 1 / mstar[id])
 }

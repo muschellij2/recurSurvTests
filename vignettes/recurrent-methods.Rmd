@@ -100,8 +100,19 @@ analogue and `rho = 1` is the Peto-Prentice analogue. The variance is formed
 from subject-level martingale-style contributions, retaining within-subject
 dependence.
 
+By default the Wald statistic is referred to an F distribution whose
+denominator degrees of freedom are estimated from a leave-one-subject-out
+jackknife covariance (`inference = "jackknife_df"`), a package extension that
+corrects the over-rejection of the chi-square test with few subjects.
+`inference = "asymptotic"` gives Luo and Huang's published chi-square test,
+and `inference = "permutation"` a studentized subject-label permutation test,
+which is recommended when the smallest group has fewer than about 15 subjects.
+The toy data below have two subjects per group, so the example uses the
+published test.
+
 ```{r rank-test}
-rank_fit <- wc_logrank(gaps, group = "arm", episode = "episode", rho = 0)
+rank_fit <- wc_logrank(gaps, group = "arm", episode = "episode", rho = 0,
+                       inference = "asymptotic")
 rank_fit[c("method", "interpretation", "G", "se", "p.value")]
 ```
 

@@ -34,7 +34,8 @@ test_that("wc_coxph uses the Wang-Chang used gaps with 1/m* weights", {
 test_that("score at beta = 0 equals n * G and robust score test equals wc_logrank chi-square", {
   dat <- sim_wc_reg()
   n <- length(unique(dat$id))
-  lr <- wc_logrank(dat, group = "x", episode = "ep", rho = 0)
+  lr <- wc_logrank(dat, group = "x", episode = "ep", rho = 0,
+                   inference = "asymptotic")
   fit <- wc_coxph(~x, dat, episode = "ep", ties = "breslow")
 
   eng0 <- recurSurvTests:::.wc_cox_engine(fit, beta = 0)

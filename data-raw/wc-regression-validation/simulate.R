@@ -217,5 +217,8 @@ if (any(!is.na(raw$error))) {
   print(table(raw$error))
 }
 
-saveRDS(raw, file.path(out_dir, "smoke-results-raw.rds"))
-utils::write.csv(tab, file.path(out_dir, "smoke-results-summary.csv"), row.names = FALSE)
+# Default smoke settings keep the original file names.
+stem <- if (identical(args, character(0))) "smoke-results" else
+  paste0("results-", paste(args, collapse = "-"))
+saveRDS(raw, file.path(out_dir, paste0(stem, "-raw.rds")))
+utils::write.csv(tab, file.path(out_dir, paste0(stem, "-summary.csv")), row.names = FALSE)

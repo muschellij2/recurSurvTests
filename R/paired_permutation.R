@@ -51,16 +51,20 @@ wc_paired_permutation <- function(data, pair, group, id = "id", gap = "gap",
     stop("each pair must have exactly two ids, one in each group")
   }
 
-  observed <- wc_logrank(d, group = group, id = id, gap = gap, status = status,
-    episode = episode, rho = rho, tau = tau)
+  # The permutation supplies the reference distribution, so only the HC0
+  # studentized statistic is needed ("asymptotic" avoids a jackknife per draw).
+  observed <- .quiet_size_check(wc_logrank(d, group = group, id = id,
+    gap = gap, status = status, episode = episode, rho = rho, tau = tau,
+    inference = "asymptotic"))
   perm_z <- numeric(B)
   for (b in seq_len(B)) {
     perm_group <- as.character(visit[[group]])
     for (ii in by_pair) if (stats::runif(1) < 0.5) perm_group[ii] <- rev(perm_group[ii])
     dd <- d
     dd$.paired_group_internal <- perm_group[match(dd[[id]], visit[[id]])]
-    perm_z[b] <- wc_logrank(dd, group = ".paired_group_internal", id = id,
-      gap = gap, status = status, episode = episode, rho = rho, tau = tau)$z
+    perm_z[b] <- .quiet_size_check(wc_logrank(dd,
+      group = ".paired_group_internal", id = id, gap = gap, status = status,
+      episode = episode, rho = rho, tau = tau, inference = "asymptotic"))$z
   }
   list(
     method = "paired within-pair label permutation for Luo-Huang WRS G_rho*",

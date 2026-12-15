@@ -42,7 +42,10 @@ permutation of the max statistic), \code{"asymptotic"} (multivariate normal
 with the HC0 influence covariance via \pkg{mvtnorm}), or \code{"jackknife_df"}
 (jackknife covariance and a multivariate \code{t} with \code{floor(nu_hat)} df via
 \pkg{mvtnorm}). If \pkg{mvtnorm} is not installed the analytic options fall
-back to permutation with a warning.}
+back to permutation with a warning.
+Analytic references warn when the smallest group has fewer than 15
+subjects, and permutation warns above 2000 subjects; see the
+\emph{Small-sample inference} section of \code{\link[=wc_logrank]{wc_logrank()}}.}
 
 \item{B}{Number of permutations.}
 

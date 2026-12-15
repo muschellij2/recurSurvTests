@@ -37,13 +37,15 @@
 #'   gap = rep(c(1, 2, 4), 9) + rep(0:8, each = 3) / 10,
 #'   status = rep(c(1, 1, 0), 9), arm = rep(c("A", "B", "C"), each = 9)
 #' )
-#' wc_logrank_k(dat, group = "arm", episode = "episode")$p.value
+#' # Default: jackknife covariance with an effective-df F reference. With
+#' # three subjects per group this warns that permutation is safer.
+#' suppressWarnings(wc_logrank_k(dat, group = "arm", episode = "episode")$p.value)
 #' wc_logrank_k(dat, group = "arm", episode = "episode",
-#'   inference = "jackknife_df")$p.value
+#'   inference = "permutation", B = 199, seed = 1)$p.value
 #' @export
 wc_logrank_k <- function(data, group, id = "id", gap = "gap",
                          status = "status", episode = NULL, rho = 0, tau = Inf,
-                         inference = c("asymptotic", "jackknife_df", "hc0_df",
+                         inference = c("jackknife_df", "asymptotic", "hc0_df",
                                        "permutation"),
                          B = 999, seed = NULL) {
   inference <- match.arg(inference)
@@ -54,6 +56,7 @@ wc_logrank_k <- function(data, group, id = "id", gap = "gap",
   grp <- vapply(recs, function(x) as.character(x$group), "")
   lev <- unique(grp)
   if (length(lev) < 2) stop("at least two groups required")
+  .inference_size_check(grp, inference)
   tt <- .event_grid(recs, tau)
   if (!length(tt)) stop("No completed recurrent gaps within tau")
 

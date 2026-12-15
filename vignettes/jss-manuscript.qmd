@@ -135,9 +135,13 @@ statistic `G_rho*`. At `rho = 0` it is a recurrent gap-time
 log-rank analogue. At `rho = 1`, it weights an event at time `t`
 by the pooled WC survival immediately before `t`. Its covariance
 aggregates observed-minus-expected increments within subjects.
-`wc_logrank_k()` extends the score vector to three or more groups
-and uses a chi-square Wald reference. The observed K-group null rejection
-below exceeds its nominal level.
+`wc_logrank_k()` extends the score vector to three or more groups.
+With `inference = "asymptotic"` both use Luo–Huang's chi-square Wald
+reference; the observed K-group null rejection below, computed with that
+reference, exceeds its nominal level. The package default is a jackknife
+covariance with an effective-degrees-of-freedom F reference.
+<!-- TODO(roadmap 1): describe the jackknife_df default and its calibration
+(docs/small-sample-correction.md) once the HPC runs are in. -->
 
 `zhao_rank_test()` implements Zhao et al.'s extended log-rank,
 Gehan–Breslow, and Peto–Prentice scores [@zhao2020]. Its
@@ -183,7 +187,8 @@ gaps <- data.frame(
 )
 wc <- wc_surv(gaps, episode = "episode")
 psh <- psh_surv(gaps, episode = "episode")
-wc_logrank(gaps, "arm", episode = "episode", rho = 0)$p.value
+wc_logrank(gaps, "arm", episode = "episode", rho = 0,
+           inference = "asymptotic")$p.value
 ```
 
 ```{r}

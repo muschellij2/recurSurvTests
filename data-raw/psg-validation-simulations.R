@@ -79,8 +79,8 @@ simulate_psg <- function(paired = FALSE, multiplier = 1, n_control = 7,
 one_run <- function(paired, multiplier) {
   d <- simulate_psg(paired, multiplier)
   if (!paired) return(c(
-    wc_rho0 = wc_logrank(d, group = "arm", episode = "episode", rho = 0)$p.value,
-    wc_rho1 = wc_logrank(d, group = "arm", episode = "episode", rho = 1)$p.value,
+    wc_rho0 = wc_logrank(d, group = "arm", episode = "episode", rho = 0, inference = "asymptotic")$p.value,
+    wc_rho1 = wc_logrank(d, group = "arm", episode = "episode", rho = 1, inference = "asymptotic")$p.value,
     zhao = zhao_rank_test(d, group = "arm", episode = "episode",
                           variance_method = variance_method)$p.value
   ))

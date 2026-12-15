@@ -114,5 +114,5 @@ function. \emph{Journal of the American Statistical Association}, 94, 146-153.
 
 Pena EA, Strawderman RL, Hollander M (2001). Nonparametric estimation with
 recurrent event data. \emph{Journal of the American Statistical Association},
-96, 1299-1315. \doi{10.1198/016214501753381887}.
+96, 1299-1315. \doi{10.1198/016214501753381922}.
 }

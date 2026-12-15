@@ -37,7 +37,10 @@ substantive grounds.}
 
 \item{inference}{\code{"jackknife_df"} (default; \code{t} reference with group-wise
 effective df) or \code{"asymptotic"} (normal). Permutation is not offered,
-because the TOST null hypotheses are not exchangeability hypotheses.}
+because the TOST null hypotheses are not exchangeability hypotheses.
+Analytic references warn when the smallest group has fewer than 15
+subjects, and permutation warns above 2000 subjects; see the
+\emph{Small-sample inference} section of \code{\link[=wc_logrank]{wc_logrank()}}.}
 }
 \value{
 A \code{wc_compare_test} list with the estimate, \code{se}, both one-sided

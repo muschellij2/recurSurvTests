@@ -13,7 +13,7 @@ wc_logrank(
   episode = NULL,
   rho = 0,
   tau = Inf,
-  inference = c("asymptotic", "jackknife_df", "hc0_df", "permutation"),
+  inference = c("jackknife_df", "asymptotic", "hc0_df", "permutation"),
   B = 999,
   seed = NULL
 )
@@ -38,9 +38,11 @@ log-rank analogue; \code{rho = 1} gives the recurrent Peto-Prentice analogue.}
 \item{tau}{Optional upper truncation time.}
 
 \item{inference}{Reference distribution for the Wald statistic. One of
-\code{"asymptotic"} (default; the chi-square reference with the HC0 subject
-sandwich, as in earlier versions), \code{"jackknife_df"}, \code{"hc0_df"}, or
-\code{"permutation"}. See \emph{Small-sample inference}.}
+\code{"jackknife_df"} (default; jackknife covariance with an
+effective-degrees-of-freedom F reference), \code{"asymptotic"} (the chi-square
+reference with the HC0 subject sandwich of Luo and Huang, the default
+before version 0.0.2), \code{"hc0_df"}, or \code{"permutation"}. See
+\emph{Small-sample inference}.}
 
 \item{B}{Number of label permutations for \code{inference = "permutation"}.}
 
@@ -125,7 +127,17 @@ rank \code{q}, is referred through the Hotelling transformation
 freedom. A \code{nu_hat} that is small relative to \code{n} signals that the test is
 driven by a few subjects; it is returned for every option.
 
-The default remains \code{"asymptotic"} for backward compatibility.
+\strong{Defaults and warnings.} The default is \code{"jackknife_df"}; use
+\code{inference = "asymptotic"} to reproduce the published Luo-Huang test and
+results from versions before 0.0.2. With fewer than 15 subjects in the
+smallest group the analytic options warn and suggest \code{"permutation"}
+(threshold set by \code{options(recurSurvTests.min_arm = )}). The permutation
+option warns above 2000 subjects (\code{options(recurSurvTests.perm_warn_n = )}),
+where it is slow and agrees with the analytic options. No option is
+calibrated when a small group also has a much larger frailty spread than a
+large group: in package simulations with 7 high-frailty-spread subjects
+against 21 low-spread subjects, all options, including permutation,
+rejected 13-16\\% of null samples at the 5\\% level.
 }
 
 \examples{
@@ -136,7 +148,12 @@ dat <- data.frame(
   status = rep(c(1, 1, 0), 4),
   arm = rep(c("A", "A", "B", "B"), each = 3)
 )
-wc_logrank(dat, group = "arm", episode = "episode", rho = 0)
+# Two subjects per arm: the default jackknife reference warns that
+# permutation is safer with this few subjects.
+suppressWarnings(wc_logrank(dat, group = "arm", episode = "episode", rho = 0))
+# The published Luo-Huang chi-square test:
+wc_logrank(dat, group = "arm", episode = "episode",
+  inference = "asymptotic")$p.value
 wc_logrank(dat, group = "arm", episode = "episode",
   inference = "permutation", B = 199, seed = 1)$p.value
 

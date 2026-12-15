@@ -31,7 +31,10 @@ The first group (by first appearance) is the reference.}
 
 \item{inference}{\code{"permutation"} (default; studentized subject-label
 permutation of \code{(mu_1 - mu_0) / se}), \code{"jackknife_df"}, or
-\code{"asymptotic"}.}
+\code{"asymptotic"}.
+Analytic references warn when the smallest group has fewer than 15
+subjects, and permutation warns above 2000 subjects; see the
+\emph{Small-sample inference} section of \code{\link[=wc_logrank]{wc_logrank()}}.}
 
 \item{conf.level}{Confidence level for the reported interval (Wald,
 using the \code{t_nu} quantile for \code{"jackknife_df"} and the normal quantile

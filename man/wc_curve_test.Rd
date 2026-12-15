@@ -47,7 +47,10 @@ because the far tail rests on few subjects.}
 permutation, see Details), \code{"asymptotic"} (Gaussian multiplier for
 \code{"ks"}, the Welch-Satterthwaite chi-square-mixture approximation for
 \code{"l2"} and \code{"cvm"}, normal for \code{"integrated"}), or \code{"jackknife_df"}
-(\code{"integrated"} only: \code{t} reference with effective df).}
+(\code{"integrated"} only: \code{t} reference with effective df).
+Analytic references warn when the smallest group has fewer than 15
+subjects, and permutation warns above 2000 subjects; see the
+\emph{Small-sample inference} section of \code{\link[=wc_logrank]{wc_logrank()}}.}
 
 \item{local}{Logical; if \code{TRUE}, return a simultaneous max-t band for
 \code{Delta(t)} and the intervals where zero lies outside it.}

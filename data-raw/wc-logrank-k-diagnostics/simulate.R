@@ -127,7 +127,8 @@ for (replicate_id in seq_len(n_sim)) {
   set.seed(seed + task_id * 1000000L + replicate_id)
   dat <- simulate_null()
   rows <- lapply(rhos, function(rho) {
-    fit <- wc_logrank_k(dat, group = "arm", episode = "episode", rho = rho)
+    fit <- wc_logrank_k(dat, group = "arm", episode = "episode", rho = rho,
+                        inference = "asymptotic")
     q <- fit$df
     # Fixed n - q F reference: the earlier exploratory finite-sample check.
     p_f <- if (q > 0L && n > q) {
