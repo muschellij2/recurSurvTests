@@ -1,7 +1,18 @@
 # HPC runs needed before the paper makes calibration claims
 
-All commands run from the repository root on the `roadmap-integration`
-branch. Results directories named `results/` are gitignored; copy the
+All commands run from the repository root on the `manuscript-revamp`
+branch (the same commit as `roadmap-integration`).
+
+One-time setup on the cluster:
+
+```sh
+git fetch origin && git switch manuscript-revamp && git pull
+mkdir -p data-raw/slurm-logs   # SLURM needs the log directory before the job starts
+Rscript -e 'install.packages(c("pkgload", "devtools", "survival", "mvtnorm", "quantreg"))'
+```
+
+The scripts load the package source with `load_all(".")`, so the installed
+version of recurSurvTests on the cluster does not matter. Results directories named `results/` are gitignored; copy the
 summary CSVs into the repository once the runs are done.
 
 Priorities: 1 and 2 decide whether the new `jackknife_df` default stands; 3
@@ -63,7 +74,7 @@ sbatch data-raw/wc-compare-validation/simulation.sbatch
 
 ```sh
 sbatch --job-name=frailty --cpus-per-task=16 --mem=16G --time=24:00:00 \
-  --wrap 'REPS=2000 BOOT=999 CORES=16 Rscript data-raw/frailty-test-validation/simulate.R'
+  --wrap 'source ~/.bash_profile; REPS=2000 BOOT=999 CORES=16 Rscript data-raw/frailty-test-validation/simulate.R'
 ```
 
 The local 500-replicate run (B = 199) is in
@@ -76,9 +87,9 @@ about.
 
 ```sh
 sbatch --job-name=wc-reg --cpus-per-task=16 --mem=16G --time=24:00:00 \
-  --wrap 'Rscript data-raw/wc-regression-validation/simulate.R 2000 60 999 16'
+  --wrap 'source ~/.bash_profile; Rscript data-raw/wc-regression-validation/simulate.R 2000 60 999 16'
 sbatch --job-name=wc-reg120 --cpus-per-task=16 --mem=16G --time=24:00:00 \
-  --wrap 'Rscript data-raw/wc-regression-validation/simulate.R 2000 120 999 16'
+  --wrap 'source ~/.bash_profile; Rscript data-raw/wc-regression-validation/simulate.R 2000 120 999 16'
 ```
 
 The arguments are reps, n, B and cores. Output goes to
@@ -90,7 +101,7 @@ correction for the proportional-hazards checks the next piece of work.
 
 ```sh
 sbatch --job-name=wc-qr --cpus-per-task=16 --mem=16G --time=24:00:00 \
-  --wrap 'REPS=1000 BOOT=500 CORES=16 Rscript data-raw/wc-quantreg-validation/simulate.R'
+  --wrap 'source ~/.bash_profile; REPS=1000 BOOT=500 CORES=16 Rscript data-raw/wc-quantreg-validation/simulate.R'
 ```
 
 It reports bias and percentile-bootstrap coverage at tau = 0.25, 0.5 and 0.75
@@ -100,7 +111,7 @@ for 40 and 100 subjects, against unweighted Peng–Huang regression on all gaps.
 
 ```sh
 sbatch --job-name=diag60 --cpus-per-task=16 --mem=16G --time=24:00:00 \
-  --wrap 'Rscript data-raw/diagnostics-validation/simulate.R 2000 60 999 16'
+  --wrap 'source ~/.bash_profile; Rscript data-raw/diagnostics-validation/simulate.R 2000 60 999 16'
 ```
 
 ## Not needed
