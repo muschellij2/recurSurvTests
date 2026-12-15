@@ -1,0 +1,218 @@
+# Small-sample correction for the Luo-Huang WRS rank tests
+
+Exploratory study, 2026-12-14. Code is in `data-raw/exploratory/small-sample/`:
+
+| File | Role |
+|---|---|
+| `engine.R` | Fast WRS score. Matches `wc_logrank_k()` exactly for rho = 0 and 1. |
+| `gen.R` | The PSG-shaped generator from `data-raw/wc-logrank-k-validation-simulation.R`, with options added. |
+| `calib.R` | Calibration of the candidate corrections. |
+| `calib-df.R` | Effective-df study. |
+| `summarize.R` | Summarises the runs. |
+| `results/` | Raw outputs. |
+
+All designs below use the null: identical arms, frailty lognormal SD 0.55,
+burst/recovery states, 360--480-minute windows, 30-second epochs.
+
+## 1. What is wrong
+
+### 1a. Correction candidates (`calib.R`)
+
+Rejection % at alpha = 0.05.
+
+| Design | rho | HC0 chi-sq (current) | HC1 | HC0 + F(n-K) | Group-centered Welch | Jackknife | Jackknife + F(n-K) | Sign-flip bootstrap | Studentized permutation* |
+|---|---|---|---|---|---|---|---|---|---|
+| K=3, 30/45/60 (4000 reps) | 0 | **6.90** | 6.75 | 6.38 | 7.92 | 6.93 | 6.60 | 7.10 | 4.55 |
+| | 1 | 5.08 | 4.88 | 4.72 | 5.85 | 5.45 | 4.95 | 4.82 | 4.42 |
+| K=3, 60/90/120 | 0 | 6.00 | 6.00 | 5.75 | 6.50 | 6.05 | 5.75 | 5.95 | 3.95 |
+| K=3, no frailty | 0 | 4.80 | 4.55 | 4.30 | 5.75 | 5.35 | 4.75 | 4.75 | 4.00 |
+| 7 vs 21 (4000 reps) | 0 | **7.30** | 6.65 | 5.42 | 10.75 | 7.42 | 5.95 | 7.80 | 4.30 |
+| | 1 | 5.47 | 4.78 | 4.03 | 8.40 | 5.92 | 4.62 | 5.75 | 4.78 |
+| 14 vs 14 | 0 | **9.30** | 8.60 | 7.45 | 10.50 | 9.00 | 7.40 | 9.30 | 4.65 |
+| | 1 | 6.85 | 6.50 | 5.70 | 7.75 | 7.10 | 6.10 | 6.85 | 5.25 |
+| 30 vs 90 | 0 | 5.90 | 5.70 | 5.45 | 6.45 | 5.70 | 5.35 | 5.85 | 3.60 |
+
+\* The permutation test uses B = 199 and the rule `p < .05`. Its exact size
+is therefore 9/200 = **4.5%**; it is exact under this exchangeable null.
+Except where stated, each row uses 2000 replicates, so the MCSE is about 0.5
+percentage points.
+
+### 1b. Variance bias versus variance noise
+
+The ratio of mean estimated variance to the empirical Var(G) shows how much
+of the problem is bias:
+- HC0: 0.96 (K=3), 0.90 (7/21), 0.82 (14/14).
+- Jackknife: 1.00--1.06.
+
+So the jackknife removes the bias. **Yet the jackknife Wald test still
+over-rejects (6.93% for K=3).**
+
+The kurtosis of G is about 3, so G itself is normal. The remaining problem is
+that the variance estimator is noisy.
+
+### 1c. Mechanism
+
+**Over-rejection appears only for rho = 0 with frailty.** It disappears with
+rho = 1 or with no frailty.
+
+At rho = 0, late event times keep full weight. Only a few subjects are still
+at risk there: those with long gaps, that is, a large frailty scale. Those
+few subjects dominate the subject contributions psi_i:
+- the median kurtosis of psi is 6.6 at rho = 0, against 3.5 at rho = 1, for
+  K=3;
+- it is 8.5 at rho = 0 for 30/90.
+
+The sandwich is a sum of n terms, but it behaves like a chi-square with far
+fewer degrees of freedom. The estimated effective df is about 47 of 135
+subjects for K=3, rho = 0, against about 120 for rho = 1.
+
+This is the familiar t-versus-z problem with an estimated df, not a
+leverage bias. That is why HC1, CR2-style scaling and the jackknife alone do
+not fix it.
+
+Two further results:
+- **Group-centered (Welch) covariances are worse.** They add estimation
+  noise.
+- **The sign-flip wild bootstrap does not help.** With fixed psi, it
+  reproduces the HC0 reference.
+
+## 2. Proposed correction: effective-df F reference ("JK-nuF")
+
+Let c_i be the subject's contribution to the variance estimate, so that
+V = sum_i c_i c_i'. Options:
+- HC0: c_i = psi_i / n.
+- Jackknife: c_i = sqrt((n-1)/n) (G_(-i) - mean G_(-))
+
+Match V to a scaled Wishart(nu, Sigma/nu). Under that model,
+E||V - Sigma||_F^2 = (tr Sigma^2 + (tr Sigma)^2) / nu. This gives
+
+    nu_hat = (tr(V^2) + tr(V)^2) / sum_i || c_i c_i' - V/n ||_F^2
+
+For normal psi, nu_hat is approximately n.
+
+Refer the Wald statistic T^2 = G' V^{-1} G, with q = K - 1, through the
+Hotelling transformation:
+
+    T^2 (nu_hat - q + 1) / (nu_hat q) ~ F(q, nu_hat - q + 1)
+
+`calib-df.R`, 3000 reps per design:
+
+| Design | rho | HC0 chi-sq | HC0 + nu-F | **Jackknife + nu-F** | Jackknife + F(n-K) | median nu_hat |
+|---|---|---|---|---|---|---|
+| K=3, 30/45/60 | 0 | 6.90 | 5.30 | **5.27** | 6.47 | 44 |
+| | 1 | 5.10 | 4.37 | **4.83** | 4.93 | 119 |
+| 30 vs 90 | 0 | 5.97 | 5.03 | **4.93** | 5.47 | 30 |
+| | 1 | 4.90 | 4.30 | **4.37** | 4.60 | 54 |
+| 7 vs 21 | 0 | 7.57 | 4.67 | **5.63** | 6.20 | 15 |
+| | 1 | 5.57 | 2.83 | **4.30** | 4.83 | 16 |
+| 14 vs 14 | 0 | 8.33 | 6.90 | 6.73 | 6.67 | 20 |
+| | 1 | 5.70 | 5.13 | 5.30 | 5.17 | 39 |
+
+| K=3, 60/90/120 | 0 | 5.97 | 5.00 | **4.87** | 5.67 | 76 (of 270) |
+| | 1 | 4.60 | 4.47 | **4.53** | 4.53 | 236 |
+
+Doubling n only moves HC0 from 6.9% to 6.0%. The effective df for rho = 0
+stays at about 28% of n, so the excess size shrinks slowly with sample
+size. The nu-F reference fixes it at both sample sizes.
+
+### Recommendation
+
+**Default analytic test: jackknife variance with the effective-df F
+reference.**
+- It removes the documented K-group excess: 6.9% falls to 5.3%.
+- It fixes the unbalanced two-group design: 5.97% falls to 4.93%.
+- It is not conservative at rho = 1.
+- Cost: n refits of a matrix operation. That is cheap once the engine is
+  sort-based.
+
+**HC0 + nu-F** is a cheaper fallback with no refits. It can be conservative
+for small, unbalanced samples (2.83% at 7/21, rho = 1).
+
+**Below about 30 subjects, or when nu_hat < about 20: use studentized
+permutation.**
+- It was exact in every design here, including 14 vs 14, where both
+  analytic versions still reach 6.7--6.9%.
+- Studentization keeps it asymptotically valid when the arms differ in
+  frailty spread or censoring (Pauly, Brunner & Konietschke 2015 *JRSS-B*
+  77:461; Brendel et al. 2014 *SJS* 41:742).
+- **This study did not check validity when the arms are not exchangeable.**
+  The Behrens-Fisher design in roadmap 1d still has to be run.
+
+**Report nu_hat** next to every p-value. A small nu_hat relative to n says
+the test is driven by a few subjects. That is useful information in its own
+right for dense PSG data.
+
+### Follow-up from the Phase 1 implementation (2026-12-14)
+
+The Phase 1 implementation is in the worktree branch
+`worktree-agent-ac870072b5ef90eeb`. These follow-up results are smoke tests
+(200--1500 replicates).
+
+#### 1. JK-nuF is calibrated only on average
+
+The test statistic and its variance are correlated.
+
+| Design | Size by nu_hat tercile (low / mid / high) | Overall size |
+|---|---|---|
+| 14/14 | 0.8% / 5.4% / 13% | — |
+| 30/90 | 1.5% / 1.5% / 13% | 5.3% |
+
+For 14/14, cor(G^2, V_jack) = -0.32.
+
+- When one long-gap subject dominates, it inflates V and the test is
+  conservative.
+- When no subject dominates, the test is anti-conservative.
+
+A further df correction (Bell-McCaffrey / Pustejovsky-Tipton) cannot fix
+this: the design-based df is about n - 2, which is *larger* than nu_hat.
+
+#### 2. Non-exchangeable null (Behrens-Fisher)
+
+Both arms have the same marginal WC curve but a different frailty spread.
+
+**7 subjects (frailty SD 0.3) vs 21 (SD 0.9):**
+- Studentized permutation: 5.0% at rho = 0.
+- Plain permutation: 1.5%, which is conservative.
+
+**Reversed, 7 (SD 0.9) vs 21 (SD 0.3), at rho = 0:** every option
+over-rejects.
+
+| Inference | 7 vs 21 | 28 vs 84 |
+|---|---|---|
+| chi-sq | 15.5% | 7% |
+| JK-nuF | 13% | 6% |
+| Studentized permutation | 15.5% | 6% |
+| Plain permutation | 25% | — |
+
+The 28 vs 84 figures come from a separate 300-replicate check.
+
+The excess shrinks as n grows, so it is a small-sample problem, not a bias.
+**Studentized permutation is exact only under exchangeability.** It is not
+safe with about 7 heterogeneous subjects per arm.
+
+#### Revised recommendation
+
+1. Offer JK-nuF and studentized permutation as options. Do not change the
+   default yet.
+2. Report `nu_hat` with every result, and warn when nu_hat is small or when
+   the smallest arm has fewer than about 15 subjects.
+3. With very few subjects, prefer rho = 1 (or MaxCombo). The rho = 0
+   weighting puts its weight where only a handful of subjects are still at
+   risk. A paired or within-subject design, where it is available, avoids
+   the problem.
+4. Run HPC diagnostic tasks 5 and 6 (`data-raw/wc-logrank-k-diagnostics/`)
+   before writing any calibration claims in the paper.
+
+### Open issues
+
+1. Balanced 14/14 at rho = 0 remains anti-conservative for both analytic
+   versions. The cause is unexplained. A candidate fix is a Bell-McCaffrey /
+   Pustejovsky-Tipton approximate-Hotelling df that also accounts for the
+   leverage structure.
+2. Not yet checked:
+   - non-exchangeable nulls (unequal frailty spread or censoring by arm);
+   - discrete-epoch versus continuous times;
+   - power loss relative to HC0.
+3. The Zhao Equation 6 / pooled-risk variance has the same structure, so the
+   same correction applies there. Keep it labelled as a package addition,
+   not Zhao's method.
