@@ -28,6 +28,7 @@ Imports:
 Suggests:
     here,
     knitr,
+    mvtnorm,
     pkgload,
     rmarkdown,
     roxygen2,
