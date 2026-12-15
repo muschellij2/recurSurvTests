@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=wc-k-null
-#SBATCH --array=1-4%4
+#SBATCH --array=1-6%6
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4G
-#SBATCH --time=12:00:00
+#SBATCH --time=24:00:00
 #SBATCH --output=data-raw/slurm-logs/k-null-%A_%a.out
 #SBATCH --error=data-raw/slurm-logs/k-null-%A_%a.err
 

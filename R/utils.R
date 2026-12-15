@@ -136,13 +136,79 @@
 #' Computes subject-level weighted risk-set and event increments under the
 #' Wang-Chang / Luo-Huang weighted-risk-set representation.
 #'
-#' @param recs Subject-level records.
-#' @param times Event-time grid.
+#' Each used gap of subject `i` carries weight `1 / m_i*`. The subject's
+#' weighted risk set at grid time `t_j` is `R_i(t_j) = sum_k w_i I(Y_ik >= t_j)`
+#' and the weighted event increment is
+#' `dN_i(t_j) = sum_k w_i I(Y_ik = t_j, delta_ik = 1)`.
 #'
-#' @return A list with matrices `R_i` and `dN_i`.
+#' This sort-based implementation locates each used gap on the sorted grid with
+#' [findInterval()], counts gaps per subject and grid position with
+#' [tabulate()], and forms the "at risk" counts by a reverse cumulative sum
+#' within subject. The counts are integers, so the result is bitwise identical
+#' to the reference triple loop in `.wrs_components_reference()` after the same
+#' multiplication by `1 / m_i*`. The cost is `O(N log T + n T)` for `N` used
+#' gaps, `n` subjects and `T` grid times; the `O(n T)` part is the size of the
+#' returned dense matrices.
+#'
+#' @param recs Subject-level records.
+#' @param times Event-time grid (sorted, unique).
+#'
+#' @return A list with `n x T` matrices `R_i` and `dN_i`.
 #' @keywords internal
 #' @noRd
 .wrs_components <- function(recs, times) {
+  n <- length(recs)
+  nt <- length(times)
+
+  if (!nt || !n) {
+    return(list(R_i = matrix(0, n, nt), dN_i = matrix(0, n, nt)))
+  }
+  times <- as.numeric(times)
+  if (is.unsorted(times, strictly = TRUE)) {
+    return(.wrs_components_reference(recs, times))
+  }
+
+  n_used <- vapply(recs, function(r) length(r$used_gaps), integer(1))
+  wt <- vapply(recs, function(r) 1 / r$mstar, numeric(1))
+  sid <- rep.int(seq_len(n), n_used)
+  g <- as.numeric(unlist(lapply(recs, `[[`, "used_gaps"), use.names = FALSE))
+  st <- unlist(lapply(recs, `[[`, "used_status"), use.names = FALSE)
+
+  # k = number of grid times <= gap, so the gap is at risk at grid positions
+  # 1..k.  Count gaps by (k, subject) in a (nt + 1) x n layout so that each
+  # subject's counts are contiguous, then reverse-cumsum within subject.
+  k <- findInterval(g, times)
+  cnt <- tabulate(k + 1L + (nt + 1L) * (sid - 1L), nbins = (nt + 1L) * n)
+  rev_idx <- as.vector(outer((nt + 1L):1L, (nt + 1L) * (0:(n - 1L)), `+`))
+  cs <- cumsum(as.numeric(cnt[rev_idx]))
+  offset <- c(0, cs[(nt + 1L) * seq_len(n - 1L)])
+  cs <- cs - rep(offset, each = nt + 1L)
+  # cs in reversed layout: row r of subject s is sum over k >= nt + 1 - r.
+  at_risk <- matrix(cs, nt + 1L, n)[nt:1L, , drop = FALSE]
+  R_i <- t(at_risk) * wt
+
+  ev <- st == 1
+  j_ev <- match(g[ev], times)
+  keep <- !is.na(j_ev)
+  ev_cnt <- tabulate(
+    sid[ev][keep] + n * (j_ev[keep] - 1L),
+    nbins = n * nt
+  )
+  dN_i <- matrix(as.numeric(ev_cnt), n, nt) * wt
+
+  list(R_i = R_i, dN_i = dN_i)
+}
+
+#' Reference (loop) weighted-risk-set components
+#'
+#' The original subject x time x gap loop. Retained as an oracle for testing
+#' the sort-based `.wrs_components()`.
+#'
+#' @inheritParams .wrs_components
+#' @return A list with matrices `R_i` and `dN_i`.
+#' @keywords internal
+#' @noRd
+.wrs_components_reference <- function(recs, times) {
   n <- length(recs)
   nt <- length(times)
   R_i <- matrix(0, n, nt)
@@ -218,12 +284,19 @@
 #' @keywords internal
 #' @noRd
 .cluster_bootstrap_df <- function(d, id) {
+  # Split the row indices once (O(nrow)) instead of rescanning the data frame
+  # for every drawn subject.  `sample(ids, n, TRUE)` is implemented as
+  # `ids[sample.int(n, n, TRUE)]`, so drawing indices with `sample.int()`
+  # consumes the random-number stream identically and reproduces the earlier
+  # implementation's draws for a given seed.  Row order within subject and the
+  # new 1..n subject identifiers are unchanged; only the row names differ.
   ids <- unique(d[[id]])
-  draw <- sample(ids, length(ids), replace = TRUE)
-  pieces <- lapply(seq_along(draw), function(ii) {
-    z <- d[d[[id]] == draw[ii], , drop = FALSE]
-    z[[id]] <- ii
-    z
-  })
-  do.call(rbind, pieces)
+  n <- length(ids)
+  rows_by_id <- split(seq_len(nrow(d)), factor(match(d[[id]], ids), levels = seq_len(n)))
+  draw <- sample.int(n, n, replace = TRUE)
+  rows <- rows_by_id[draw]
+  out <- d[unlist(rows, use.names = FALSE), , drop = FALSE]
+  out[[id]] <- rep.int(seq_len(n), lengths(rows))
+  rownames(out) <- NULL
+  out
 }
