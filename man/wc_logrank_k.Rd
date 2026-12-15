@@ -12,22 +12,56 @@ wc_logrank_k(
   status = "status",
   episode = NULL,
   rho = 0,
-  tau = Inf
+  tau = Inf,
+  inference = c("asymptotic", "jackknife_df", "hc0_df", "permutation"),
+  B = 999,
+  seed = NULL
 )
 }
 \arguments{
 \item{data, group, id, gap, status, episode, rho, tau}{As for \code{\link[=wc_logrank]{wc_logrank()}}.}
+
+\item{inference, B, seed}{Reference distribution for the Wald statistic; see
+\code{\link[=wc_logrank]{wc_logrank()}} and the section \emph{Small-sample inference} there.}
 }
 \value{
-An omnibus chi-square test, score vector, covariance, and event-time details.
+A list with:
+\itemize{
+\item \code{score}: the \code{K - 1} score vector \code{G} (first group is the reference);
+\item \code{cov}: the covariance of \code{G} used for the Wald statistic (HC0 for
+\code{"asymptotic"}, \code{"hc0_df"} and \code{"permutation"}; jackknife for
+\code{"jackknife_df"}), and \code{cov_hc0}, the HC0 covariance;
+\item \code{chisq}: the Wald statistic \verb{T^2 = G' V^- G}; \code{df} its numerical rank \code{q};
+\item \code{p.value}, \code{inference}, \code{nu_hat} (effective degrees of freedom of the
+covariance used), and, for the F references, \code{statistic_F}, \code{df1} and
+\code{df2};
+\item for \code{"permutation"}, \code{B} and \code{permutation_statistic};
+\item \code{subject_influence}, the \verb{n x (K - 1)} matrix of subject contributions
+\code{psi_i}, and \code{detail}, the event-time table.
+}
 }
 \description{
 Extends the two-group \code{\link[=wc_logrank]{wc_logrank()}} score-vector construction to \code{K >= 2}
-groups. It uses subject-level influence vectors and their empirical covariance
-so repeated gaps remain clustered. For two groups it is an omnibus version of
-\code{\link[=wc_logrank]{wc_logrank()}}.
+groups. It uses subject-level influence vectors and their empirical
+covariance so repeated gaps remain clustered. For two groups it is an omnibus
+version of \code{\link[=wc_logrank]{wc_logrank()}} and gives the same statistic and p-value under
+every \code{inference} option.
+}
+\examples{
+dat <- data.frame(
+  id = rep(1:9, each = 3), episode = rep(1:3, 9),
+  gap = rep(c(1, 2, 4), 9) + rep(0:8, each = 3) / 10,
+  status = rep(c(1, 1, 0), 9), arm = rep(c("A", "B", "C"), each = 9)
+)
+wc_logrank_k(dat, group = "arm", episode = "episode")$p.value
+wc_logrank_k(dat, group = "arm", episode = "episode",
+  inference = "jackknife_df")$p.value
 }
 \references{
-Luo X, Huang CY (2011). Analysis of recurrent gap time data using
-the weighted risk-set method. \emph{Statistics in Medicine}, 30, 301-311.
+Luo X, Huang CY (2011). Analysis of recurrent gap time data using the weighted
+risk-set method and the modified within-cluster resampling method.
+\emph{Statistics in Medicine}, 30, 301-311. \doi{10.1002/sim.4074}.
+
+See \code{\link[=wc_logrank]{wc_logrank()}} for the references supporting the small-sample
+\code{inference} options.
 }

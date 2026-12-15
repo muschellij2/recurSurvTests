@@ -12,7 +12,10 @@ wc_logrank(
   status = "status",
   episode = NULL,
   rho = 0,
-  tau = Inf
+  tau = Inf,
+  inference = c("asymptotic", "jackknife_df", "hc0_df", "permutation"),
+  B = 999,
+  seed = NULL
 )
 }
 \arguments{
@@ -33,11 +36,27 @@ order column.}
 log-rank analogue; \code{rho = 1} gives the recurrent Peto-Prentice analogue.}
 
 \item{tau}{Optional upper truncation time.}
+
+\item{inference}{Reference distribution for the Wald statistic. One of
+\code{"asymptotic"} (default; the chi-square reference with the HC0 subject
+sandwich, as in earlier versions), \code{"jackknife_df"}, \code{"hc0_df"}, or
+\code{"permutation"}. See \emph{Small-sample inference}.}
+
+\item{B}{Number of label permutations for \code{inference = "permutation"}.}
+
+\item{seed}{Optional random seed for \code{inference = "permutation"}. When
+supplied, it is passed to \code{\link[=set.seed]{set.seed()}}, which changes the global
+random-number state.}
 }
 \value{
-A list containing the test statistic, standard error, \code{z} statistic,
-chi-square statistic, p-value, subject-level influence contributions, and
-event-time details.
+A list containing the test statistic \code{G}, standard error, \code{z}
+statistic, Wald chi-square statistic \code{chisq} (\verb{= z^2}), p-value,
+\code{inference}, \code{nu_hat} (effective degrees of freedom of the covariance
+used), \code{statistic_F}, \code{df1}, \code{df2} (for the F references), \code{B} and
+\code{permutation_statistic} (for the permutation reference), subject-level
+influence contributions, and event-time details. The standard error is the
+HC0 standard error except for \code{inference = "jackknife_df"}, where it is the
+jackknife standard error.
 }
 \description{
 Implements the two-sample \verb{G_rho*} test of Luo and Huang using the
@@ -52,8 +71,63 @@ retaining the within-subject dependence among recurrent gaps.
 
 The current implementation requires exactly two groups. Group ordering is
 determined by first appearance among subjects; \code{group0} and \code{group1} are
-returned explicitly so the score direction is interpretable.
+returned explicitly so the score direction is interpretable. For \code{K > 2}
+groups, use \code{\link[=wc_logrank_k]{wc_logrank_k()}}, which gives the same p-value as this function
+for two groups under every \code{inference} option.
 }
+\section{Small-sample inference}{
+
+The variance used by Luo and Huang (2011) is the uncentred HC0 subject-level
+sandwich \verb{V = sum_i psi_i^2 / n^2}, referred to a chi-square distribution.
+With few subjects, frailty, and \code{rho = 0}, a few subjects with long gaps
+dominate the late-time contributions \code{psi_i}, so the sandwich is noisy (its
+effective degrees of freedom are far below \code{n}) and the chi-square test
+over-rejects. In package simulations of PSG-shaped null data, the
+\code{"asymptotic"} test rejected about 7\\% of samples at the 5\\% level for 7 vs
+21 subjects and 9\\% for 14 vs 14 subjects.
+
+The options other than \code{"asymptotic"} are \strong{package extensions, not part of
+Luo and Huang (2011)}. Their calibration is supported by package
+simulations, not by a published theorem for this statistic:
+\itemize{
+\item \code{"hc0_df"}: the HC0 covariance with an effective-degrees-of-freedom F
+reference (below).
+\item \code{"jackknife_df"}: a leave-one-subject-out jackknife covariance
+\verb{V = (n - 1) / n * sum_i (G_(-i) - mean G_(-))^2}, where each \code{G_(-i)}
+recomputes the pooled risk set, hazard, survival weight and group fractions
+without subject \code{i}, with the same F reference. In the package simulations
+this was the best-calibrated analytic option for about 30 or more
+subjects.
+\item \code{"permutation"}: a studentized subject-label permutation test. Group
+labels are permuted across subjects, the HC0-studentized Wald statistic
+\verb{T*_b} is recomputed, and \verb{p = (1 + #\{T*_b >= T\}) / (B + 1)}. The test is
+exact when subjects are exchangeable between groups under the null.
+Because the statistic is studentized, it remains asymptotically valid when
+the groups differ in, for example, frailty spread or censoring (Pauly,
+Brunner and Konietschke, 2015; Brendel, Janssen, Mayer and Pauly, 2014,
+for weighted log-rank permutation tests with independent survival data).
+It is the recommended choice with fewer than about 30 subjects or when
+\code{nu_hat} is below about 20. The pooled hazard and the rank weights do not
+depend on the labels, so each permutation costs one matrix product.
+}
+
+\strong{Effective degrees of freedom.} Write the covariance as
+\verb{V = sum_i c_i c_i'}, with \code{c_i = psi_i / n} for HC0 and
+\verb{c_i = sqrt((n - 1) / n) (G_(-i) - mean G_(-))} for the jackknife.
+Matching \code{V} to a scaled Wishart(\code{nu}, \code{Sigma / nu}) distribution, in the
+spirit of Satterthwaite (1946) and of the Bell and McCaffrey (2002)
+degrees-of-freedom correction for cluster-robust variances, gives
+\verb{nu_hat = (tr(V^2) + tr(V)^2) / sum_i ||c_i c_i' - V / n||_F^2}. For
+normally distributed contributions \code{nu_hat} is about \code{n}; heavy-tailed
+contributions give a smaller value. The Wald statistic \verb{T^2 = G' V^- G}, of
+rank \code{q}, is referred through the Hotelling transformation
+\verb{T^2 (nu - q + 1) / (nu q) ~ F(q, nu - q + 1)}, with \code{nu = max(nu_hat, q + 0.5)}. For two groups (\code{q = 1}) this is a t test with \code{nu} degrees of
+freedom. A \code{nu_hat} that is small relative to \code{n} signals that the test is
+driven by a few subjects; it is returned for every option.
+
+The default remains \code{"asymptotic"} for backward compatibility.
+}
+
 \examples{
 dat <- data.frame(
   id = rep(1:4, each = 3),
@@ -63,10 +137,27 @@ dat <- data.frame(
   arm = rep(c("A", "A", "B", "B"), each = 3)
 )
 wc_logrank(dat, group = "arm", episode = "episode", rho = 0)
+wc_logrank(dat, group = "arm", episode = "episode",
+  inference = "permutation", B = 199, seed = 1)$p.value
 
 }
 \references{
 Luo X, Huang CY (2011). Analysis of recurrent gap time data using the weighted
 risk-set method and the modified within-cluster resampling method. \emph{Statistics
 in Medicine}, 30, 301-311. \doi{10.1002/sim.4074}.
+
+Pauly M, Brunner E, Konietschke F (2015). Asymptotic permutation tests in
+general factorial designs. \emph{Journal of the Royal Statistical Society: Series
+B}, 77(2), 461-473. \doi{10.1111/rssb.12073}.
+
+Brendel M, Janssen A, Mayer C-D, Pauly M (2014). Weighted logrank
+permutation tests for randomly right censored life science data.
+\emph{Scandinavian Journal of Statistics}, 41(3), 742-761.
+\doi{10.1111/sjos.12059}.
+
+Satterthwaite FE (1946). An approximate distribution of estimates of variance
+components. \emph{Biometrics Bulletin}, 2(6), 110-114. \doi{10.2307/3002019}.
+
+Bell RM, McCaffrey DF (2002). Bias reduction in standard errors for linear
+regression with multi-stage samples. \emph{Survey Methodology}, 28(2), 169-181.
 }

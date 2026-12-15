@@ -19,20 +19,101 @@
 #' @param rho Nonnegative rank-weight parameter. `rho = 0` gives the recurrent
 #'   log-rank analogue; `rho = 1` gives the recurrent Peto-Prentice analogue.
 #' @param tau Optional upper truncation time.
+#' @param inference Reference distribution for the Wald statistic. One of
+#'   `"asymptotic"` (default; the chi-square reference with the HC0 subject
+#'   sandwich, as in earlier versions), `"jackknife_df"`, `"hc0_df"`, or
+#'   `"permutation"`. See *Small-sample inference*.
+#' @param B Number of label permutations for `inference = "permutation"`.
+#' @param seed Optional random seed for `inference = "permutation"`. When
+#'   supplied, it is passed to [set.seed()], which changes the global
+#'   random-number state.
 #'
-#' @return A list containing the test statistic, standard error, `z` statistic,
-#'   chi-square statistic, p-value, subject-level influence contributions, and
-#'   event-time details.
+#' @return A list containing the test statistic `G`, standard error, `z`
+#'   statistic, Wald chi-square statistic `chisq` (`= z^2`), p-value,
+#'   `inference`, `nu_hat` (effective degrees of freedom of the covariance
+#'   used), `statistic_F`, `df1`, `df2` (for the F references), `B` and
+#'   `permutation_statistic` (for the permutation reference), subject-level
+#'   influence contributions, and event-time details. The standard error is the
+#'   HC0 standard error except for `inference = "jackknife_df"`, where it is the
+#'   jackknife standard error.
 #'
 #' @details
 #' The current implementation requires exactly two groups. Group ordering is
 #' determined by first appearance among subjects; `group0` and `group1` are
-#' returned explicitly so the score direction is interpretable.
+#' returned explicitly so the score direction is interpretable. For `K > 2`
+#' groups, use [wc_logrank_k()], which gives the same p-value as this function
+#' for two groups under every `inference` option.
+#'
+#' @section Small-sample inference:
+#' The variance used by Luo and Huang (2011) is the uncentred HC0 subject-level
+#' sandwich `V = sum_i psi_i^2 / n^2`, referred to a chi-square distribution.
+#' With few subjects, frailty, and `rho = 0`, a few subjects with long gaps
+#' dominate the late-time contributions `psi_i`, so the sandwich is noisy (its
+#' effective degrees of freedom are far below `n`) and the chi-square test
+#' over-rejects. In package simulations of PSG-shaped null data, the
+#' `"asymptotic"` test rejected about 7\% of samples at the 5\% level for 7 vs
+#' 21 subjects and 9\% for 14 vs 14 subjects.
+#'
+#' The options other than `"asymptotic"` are **package extensions, not part of
+#' Luo and Huang (2011)**. Their calibration is supported by package
+#' simulations, not by a published theorem for this statistic:
+#'
+#' * `"hc0_df"`: the HC0 covariance with an effective-degrees-of-freedom F
+#'   reference (below).
+#' * `"jackknife_df"`: a leave-one-subject-out jackknife covariance
+#'   `V = (n - 1) / n * sum_i (G_(-i) - mean G_(-))^2`, where each `G_(-i)`
+#'   recomputes the pooled risk set, hazard, survival weight and group fractions
+#'   without subject `i`, with the same F reference. In the package simulations
+#'   this was the best-calibrated analytic option for about 30 or more
+#'   subjects.
+#' * `"permutation"`: a studentized subject-label permutation test. Group
+#'   labels are permuted across subjects, the HC0-studentized Wald statistic
+#'   `T*_b` is recomputed, and `p = (1 + #{T*_b >= T}) / (B + 1)`. The test is
+#'   exact when subjects are exchangeable between groups under the null.
+#'   Because the statistic is studentized, it remains asymptotically valid when
+#'   the groups differ in, for example, frailty spread or censoring (Pauly,
+#'   Brunner and Konietschke, 2015; Brendel, Janssen, Mayer and Pauly, 2014,
+#'   for weighted log-rank permutation tests with independent survival data).
+#'   It is the recommended choice with fewer than about 30 subjects or when
+#'   `nu_hat` is below about 20. The pooled hazard and the rank weights do not
+#'   depend on the labels, so each permutation costs one matrix product.
+#'
+#' **Effective degrees of freedom.** Write the covariance as
+#' `V = sum_i c_i c_i'`, with `c_i = psi_i / n` for HC0 and
+#' `c_i = sqrt((n - 1) / n) (G_(-i) - mean G_(-))` for the jackknife.
+#' Matching `V` to a scaled Wishart(`nu`, `Sigma / nu`) distribution, in the
+#' spirit of Satterthwaite (1946) and of the Bell and McCaffrey (2002)
+#' degrees-of-freedom correction for cluster-robust variances, gives
+#' `nu_hat = (tr(V^2) + tr(V)^2) / sum_i ||c_i c_i' - V / n||_F^2`. For
+#' normally distributed contributions `nu_hat` is about `n`; heavy-tailed
+#' contributions give a smaller value. The Wald statistic `T^2 = G' V^- G`, of
+#' rank `q`, is referred through the Hotelling transformation
+#' `T^2 (nu - q + 1) / (nu q) ~ F(q, nu - q + 1)`, with `nu = max(nu_hat,
+#' q + 0.5)`. For two groups (`q = 1`) this is a t test with `nu` degrees of
+#' freedom. A `nu_hat` that is small relative to `n` signals that the test is
+#' driven by a few subjects; it is returned for every option.
+#'
+#' The default remains `"asymptotic"` for backward compatibility.
 #'
 #' @references
 #' Luo X, Huang CY (2011). Analysis of recurrent gap time data using the weighted
 #' risk-set method and the modified within-cluster resampling method. *Statistics
 #' in Medicine*, 30, 301-311. \doi{10.1002/sim.4074}.
+#'
+#' Pauly M, Brunner E, Konietschke F (2015). Asymptotic permutation tests in
+#' general factorial designs. *Journal of the Royal Statistical Society: Series
+#' B*, 77(2), 461-473. \doi{10.1111/rssb.12073}.
+#'
+#' Brendel M, Janssen A, Mayer C-D, Pauly M (2014). Weighted logrank
+#' permutation tests for randomly right censored life science data.
+#' *Scandinavian Journal of Statistics*, 41(3), 742-761.
+#' \doi{10.1111/sjos.12059}.
+#'
+#' Satterthwaite FE (1946). An approximate distribution of estimates of variance
+#' components. *Biometrics Bulletin*, 2(6), 110-114. \doi{10.2307/3002019}.
+#'
+#' Bell RM, McCaffrey DF (2002). Bias reduction in standard errors for linear
+#' regression with multi-stage samples. *Survey Methodology*, 28(2), 169-181.
 #'
 #' @examples
 #' dat <- data.frame(
@@ -43,10 +124,16 @@
 #'   arm = rep(c("A", "A", "B", "B"), each = 3)
 #' )
 #' wc_logrank(dat, group = "arm", episode = "episode", rho = 0)
+#' wc_logrank(dat, group = "arm", episode = "episode",
+#'   inference = "permutation", B = 199, seed = 1)$p.value
 #'
 #' @export
 wc_logrank <- function(data, group, id = "id", gap = "gap", status = "status",
-                       episode = NULL, rho = 0, tau = Inf) {
+                       episode = NULL, rho = 0, tau = Inf,
+                       inference = c("asymptotic", "jackknife_df", "hc0_df",
+                                     "permutation"),
+                       B = 999, seed = NULL) {
+  inference <- match.arg(inference)
   if (rho < 0) {
     stop("rho must be >= 0")
   }
@@ -108,6 +195,17 @@ wc_logrank <- function(data, group, id = "id", gap = "gap", status = "status",
   chisq <- z^2
   p <- stats::pchisq(chisq, df = 1, lower.tail = FALSE)
 
+  # The shared engine gives the effective df for every option and the
+  # non-asymptotic references; the "asymptotic" numbers above are unchanged.
+  inf <- .wrs_inference(cc, matrix(Z, ncol = 1), rho, inference = inference,
+                        B = B, seed = seed)
+  if (inference != "asymptotic") {
+    se <- sqrt(inf$V[1, 1])
+    z <- if (se > 0) G / se else NA_real_
+    chisq <- inf$T2
+    p <- inf$p.value
+  }
+
   detail <- data.frame(
     time = times,
     risk = risk,
@@ -138,6 +236,17 @@ wc_logrank <- function(data, group, id = "id", gap = "gap", status = "status",
     chisq = chisq,
     df = 1L,
     p.value = p,
+    inference = inference,
+    nu_hat = inf$nu_hat,
+    statistic_F = inf$statistic_F,
+    df1 = inf$df1,
+    df2 = inf$df2,
+    B = if (inference == "permutation") inf$B else NULL,
+    permutation_statistic = if (inference == "permutation") {
+      inf$permutation_statistic
+    } else {
+      NULL
+    },
     subject_influence = data.frame(
       id = vapply(recs, function(r) as.character(r$id), character(1)),
       psi = psi,
