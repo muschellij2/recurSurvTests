@@ -1,6 +1,6 @@
 # recurSurvTests 0.0.2
 
-## Breaking change
+## Changed defaults (pre-release; defaults follow the best-calibrated option)
 
 * `wc_logrank()` and `wc_logrank_k()` now default to
   `inference = "jackknife_df"`: a leave-one-subject-out jackknife covariance

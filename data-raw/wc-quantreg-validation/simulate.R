@@ -42,7 +42,7 @@ one <- function(r, n) {
   f <- tryCatch(suppressWarnings(wc_quantreg(~ x, d, taus = taus, B = B)),
                 error = function(e) NULL)
   if (is.null(f)) return(NULL)
-  u <- tryCatch(coef(crq(Surv(log(gap), status) ~ x, data = d,
+  u <- tryCatch(coef(crq(survival::Surv(log(gap), status) ~ x, data = d,
                          method = "PengHuang", grid = f$grid), taus)[2, ],
                 error = function(e) rep(NA, length(taus)))
   data.frame(rep = r, n = n, tau = taus, wc = f$coefficients[2, ],
@@ -54,7 +54,7 @@ res <- do.call(rbind, lapply(c(40, 100), function(n)
 saveRDS(res, "data-raw/wc-quantreg-validation/results-raw.rds")
 summ <- do.call(rbind, lapply(split(res, list(res$n, res$tau)), function(s) data.frame(
   n = s$n[1], tau = s$tau[1], truth = s$truth[1], reps = nrow(s),
-  wc_bias = mean(s$wc - s$truth), wc_sd = sd(s$wc), mean_boot_se = mean(s$se),
+  wc_bias = mean(s$wc - s$truth, na.rm = TRUE), wc_sd = sd(s$wc, na.rm = TRUE), mean_boot_se = mean(s$se),
   coverage = mean(s$lo <= s$truth & s$truth <= s$hi),
   unweighted_bias = mean(s$unweighted - s$truth, na.rm = TRUE),
   unweighted_sd = sd(s$unweighted, na.rm = TRUE))))

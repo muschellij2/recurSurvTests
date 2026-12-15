@@ -86,7 +86,9 @@ number of gaps grows.
 \strong{What a rejection means.} The null is the whole renewal model, not just
 "no frailty". Serial dependence between successive gaps, elapsed-time
 drift, or a first gap with a different distribution can also produce
-rejections. Check those with \code{\link[=gap_serial_association]{gap_serial_association()}},
+rejections. In package simulations of PSG-shaped data with a persistent
+two-state gap process and no frailty, the test rejected 93-95\\% of samples
+with 20 subjects and 100\\% with 60. Check those with \code{\link[=gap_serial_association]{gap_serial_association()}},
 \code{\link[=gap_drift_test]{gap_drift_test()}} and \code{\link[=gap_order_test]{gap_order_test()}} before attributing a rejection
 to frailty.
 
