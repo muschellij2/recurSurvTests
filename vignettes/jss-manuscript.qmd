@@ -13,6 +13,7 @@ format:
     pdf-engine: xelatex
     documentclass: article
     number-sections: false
+    keep-tex: true
     cite-method: natbib
     biblio-style: plainnat
 execute:
