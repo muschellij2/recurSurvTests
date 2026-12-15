@@ -62,3 +62,18 @@ test_that("input checks", {
   d$v <- seq_len(nrow(d))
   expect_warning(wc_quantreg(~ v, d, taus = 0.5, B = 0), "vary across")
 })
+
+test_that("coefficients come from the solution matrix, avoiding coef.crq mislabelling", {
+  d <- qr_sim(30, 4)
+  fit <- wc_quantreg(~ x, d, taus = c(0.01, 0.3, 0.5), B = 0)
+  sol <- fit$fit$sol
+  tts <- c(0.01, 0.3, 0.5)
+  for (i in seq_along(tts)) {
+    k <- which(abs(sol[1, ] - tts[i]) < 1e-10)
+    expect_equal(unname(fit$coefficients[, i]),
+                 unname(sol[2:3, k]))
+  }
+  # Interpolation between solved taus.
+  mid <- recurSurvTests:::.wcq_coef(sol, 0.305)
+  expect_equal(unname(mid[, 1]), unname((sol[2:3, 30] + sol[2:3, 31]) / 2))
+})

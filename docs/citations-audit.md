@@ -44,36 +44,15 @@ Review of Statistics* 2:321; Marron et al. 2015 *Statistical Science*
 Reimherr, now published in JRSS-B 85:842 (2023; 10.1093/jrsssb/qkad026),
 replacing the arXiv reference.
 
-## Still to do by hand (content, not metadata)
+## Status of the open items (updated 2026-12-15)
 
-1. **Luo, Huang & Wang (2013).** Read the estimating equation. `wc_quantreg()`
-   is Peng–Huang with `1/m*` case weights, and its documentation says it is
-   *not* claimed to be their estimator line by line. If the paper's equation
-   is the weighted Peng–Huang equation, that caveat can be removed.
-2. **Huang & Chen (2003).** Check that the marginal gap-time regression uses
-   the same `1/m*` weights, including dropping the last censored gap when
-   `m >= 2`. `wc_coxph()` and the roadmap cite it for that.
-3. **Commenges & Andersen (1995).** `gap_frailty_test()` uses their score
-   idea, `sum_i (sum_j M_ij)^2` against `sum_i N_i`, without covariates and
-   calibrated by simulation rather than by their variance. Confirm the
-   statistic's form in the paper and keep the wording "Commenges–Andersen-type".
-4. **Bell & McCaffrey (2002), *Survey Methodology* 28(2):169–181.** There is
-   no DOI; check volume and pages against the journal archive.
-5. **Yao, Müller & Wang (2005) JASA**, PACE, in `docs/functional-data-view.md`.
-   The title search returned a different item; add the DOI by hand.
-6. **Di et al. (2009) and Cui et al. (2022).** Marked [V] earlier; the
-   Crossref title search was rate-limited and did not confirm them, so check
-   them before they go into the paper.
-7. **METRON 2022 author name.** Crossref lists the first author as "Sisuma".
-   The package and `docs/` sometimes write "Sivadasan". Check which name the
-   published paper uses and make them consistent.
-8. **`vignettes/references.bib`.** It has entries only for what the manuscript
-   currently cites. When the manuscript describes the new functions it needs
-   entries for Peng & Huang 2008, Luo, Huang & Wang 2013, Commenges & Andersen
-   1995, Pauly et al. 2015, Brendel et al. 2014, Satterthwaite 1946, Bell &
-   McCaffrey 2002, Lin, Wei & Ying 1993 and Fleming & Harrington.
-9. **Package extensions with no literature source.** The jackknife and
-   effective-df F reference, its use as the default, and the renewal-null
-   frailty test are the package's own constructions. The paper should present
-   them as new and support them with the HPC results (`docs/hpc-next-runs.md`),
-   not with a citation.
+| # | Item | Status | Who |
+|---|---|---|---|
+| 1 | Luo, Huang & Wang 2013 = weighted Peng–Huang? | Open. The metadata is confirmed (69(2):375–385); the estimating equation needs the paper. `wc_quantreg()` keeps its hedge until then. | You (paper access) |
+| 2 | Huang & Chen 2003 uses `1/m*` weights? | Open. DOI, authors and pages are confirmed (LDA 9(3):293–303), but Crossref has no title, so check the title in `references.bib` too. | You |
+| 3 | Form of the Commenges–Andersen statistic | Open. `gap_frailty_test()` says "score idea of", is calibrated by simulation, and does not depend on their variance formula, so this only affects wording. | You |
+| 4 | METRON author name | **Resolved.** Same first author, Sisuma Mandakathingal Sivadasan: METRON 2022 is indexed as "Sisuma, M. S.", Statistica 2023 as "Sivadasan, S. M.". `references.bib` already cites each as published. The R docs now cite the 2022 paper as Sisuma & Sankaran with its correct title (it was listed under a wrong title). | Done |
+| 5 | New references in `references.bib` | **Done.** Added Peng & Huang 2008, Luo, Huang & Wang 2013, Koenker 2008, Commenges & Andersen 1995, Pauly et al. 2015, Brendel et al. 2014, Janssen 1997, Satterthwaite 1946, Bell & McCaffrey 2002, Lin, Wei & Ying 1993, Harrington & Fleming 1982, Williamson et al. 2003 and Huang & Chen 2003. | Done |
+| 6 | Present the jackknife default and the frailty test as new methods | Open, and part of the manuscript TODO "calibrated inference". It needs the HPC results (`docs/hpc-next-runs.md`, runs 1, 2 and 4). | You or Codex, after HPC |
+| 7 | Bell & McCaffrey 2002 pages (no DOI) | Open; check against the journal archive. | You |
+| 8 | Yao, Müller & Wang 2005; Di et al. 2009; Cui et al. 2022 DOIs (docs only) | Open; matter only if they go into the paper. | You |

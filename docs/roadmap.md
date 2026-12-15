@@ -18,14 +18,17 @@ None of this changes the estimand rules in `AGENTS.md`:
 
 1. **`wc_logrank_k()` with two groups is identical to `wc_logrank()`.** On
    simulated data both gave chisq = 1.366546.
-2. **The variance is an uncentered HC0 cluster sandwich.** The variance uses
-   `mean(psi^2)` and `crossprod(psi)/n^2`, with no centering and no
-   small-sample correction. The mean of `psi` equals `G` exactly. This is the
-   textbook cause of over-rejection when there are few subjects and
-   heterogeneous cluster sizes (Mancl & DeRouen 2001 *Biometrics* 57:126 [V];
-   Fay & Graubard 2001 *Biometrics* 57:1198 [V]). It is the leading
-   explanation for the 6.775% K-group size and the 5.77% two-group `G_0*`
-   size in the PSG 7-vs-21 design.
+2. **The variance is an uncentered HC0 cluster sandwich, but that is not the
+   cause of the over-rejection** (corrected 2026-12-15, following the Codex
+   audit). The variance uses `mean(psi^2)` and `crossprod(psi)/n^2`, and the
+   mean of `psi` equals `G` exactly. Centering would subtract `G^2` and so
+   make the variance *smaller*, which would make over-rejection worse, not
+   better. The calibration study (`docs/small-sample-correction.md`) found the
+   HC0 variance roughly unbiased (ratio 0.82–1.02) but noisy: its effective
+   degrees of freedom are 28–35% of n. That is what the `jackknife_df`
+   reference corrects. The CR2/Mancl–DeRouen literature (Mancl & DeRouen 2001
+   *Biometrics* 57:126; Fay & Graubard 2001 *Biometrics* 57:1198) is still the
+   right background for the degrees-of-freedom idea.
 3. **Wang-Chang is exactly the average of per-subject empirical survival
    curves** whenever every subject has at least one completed gap. Max
    difference was 3e-16.

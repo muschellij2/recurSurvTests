@@ -18,8 +18,8 @@
 #' @param B Number of subject-bootstrap resamples; `0` skips inference.
 #' @param conf.level Confidence level for the percentile intervals.
 #' @param grid Grid of quantile levels for the Peng-Huang recursion; it must
-#'   extend at least two points beyond `max(taus)` because [quantreg::crq()]
-#'   reports the solution up to its second-to-last point. The default is
+#'   extend at least one point beyond `max(taus)` because [quantreg::crq()]
+#'   reports the Peng-Huang solution only up to its second-to-last point. The default is
 #'   `seq(0.01, max(taus), by = 0.01)` plus `max(taus)`, `max(taus) + 0.01`
 #'   and `max(taus) + 0.02`.
 #'   The same grid is used for the fit and for every bootstrap refit.
@@ -115,15 +115,14 @@ wc_quantreg <- function(formula, data, taus = c(0.25, 0.5, 0.75), id = "id",
     stop("B must be a non-negative integer")
   }
   if (is.null(grid)) {
-    # crq() reports the solution up to the second-to-last grid point and
-    # coef() needs tau strictly below that, so the grid runs two steps past
-    # max(taus).
+    # crq(method = "PengHuang") reports the solution only up to the
+    # second-to-last grid point, so the grid runs past max(taus).
     grid <- sort(unique(round(c(seq(0.01, max(taus), by = 0.01), max(taus),
                                 max(taus) + c(0.01, 0.02)), 12)))
   }
   grid <- sort(grid)
-  if (length(grid) < 3 || max(taus) >= grid[length(grid) - 1]) {
-    stop("grid must extend at least two points beyond max(taus)")
+  if (length(grid) < 2 || max(taus) > grid[length(grid) - 1] + 1e-12) {
+    stop("grid must extend at least one point beyond max(taus)")
   }
 
   vars <- all.vars(formula)
@@ -154,9 +153,7 @@ wc_quantreg <- function(formula, data, taus = c(0.25, 0.5, 0.75), id = "id",
   fit_one <- function(ud) {
     f <- quantreg::crq(fml, data = ud, weights = .wc_w, method = "PengHuang",
                        grid = grid)
-    cf <- stats::coef(f, taus)
-    if (is.null(dim(cf))) cf <- matrix(cf, ncol = length(taus))
-    list(fit = f, coef = cf)
+    list(fit = f, coef = .wcq_coef(f$sol, taus))
   }
   main <- fit_one(ud0)
   cf <- main$coef
@@ -205,6 +202,35 @@ wc_quantreg <- function(formula, data, taus = c(0.25, 0.5, 0.75), id = "id",
     ),
     class = "wc_quantreg"
   )
+}
+
+#' Coefficients at `taus` from a Peng-Huang `crq` solution matrix
+#'
+#' Reads `sol` directly instead of calling `coef.crq()`. In quantreg 5.99.1
+#' and 6.1, `coef.crq()` treats a tau equal to the first or last solved tau as
+#' out of range, and for right-censored fits it pads out-of-range taus with
+#' `NA` on the right while labelling columns in sorted order, so a tau below
+#' the solved range shifts every later column one place left under the wrong
+#' label. Here each requested tau is linearly interpolated between solved taus
+#' (exact at solved taus); taus outside the solved range give `NA`.
+#' @keywords internal
+#' @noRd
+.wcq_coef <- function(sol, taus) {
+  st <- sol[1, ]
+  B <- sol[-c(1, nrow(sol)), , drop = FALSE]
+  out <- vapply(taus, function(tt) {
+    if (tt < min(st) - 1e-12 || tt > max(st) + 1e-12) {
+      return(rep(NA_real_, nrow(B)))
+    }
+    k <- which(abs(st - tt) < 1e-10)
+    if (length(k)) return(B[, k[1]])
+    j <- findInterval(tt, st)
+    w <- (tt - st[j]) / (st[j + 1] - st[j])
+    (1 - w) * B[, j] + w * B[, j + 1]
+  }, numeric(nrow(B)))
+  out <- matrix(out, nrow = nrow(B))
+  rownames(out) <- rownames(B)
+  out
 }
 
 #' Build the weighted used-gap data for wc_quantreg()

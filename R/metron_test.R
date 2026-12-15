@@ -41,8 +41,11 @@
 #' estimated transparently by subject-level bootstrap.
 #'
 #' @references
-#' Sivadasan SM, Sankaran PG (2022). A nonparametric test for comparing recurrent
-#' cumulative incidence functions. *METRON*. \doi{10.1007/s40300-022-00228-x}.
+#' Sisuma MS, Sankaran PG (2022). Non-parametric test of recurrent cumulative
+#' incidence functions for competing risks models. *METRON*, 80(3), 331-342.
+#' \doi{10.1007/s40300-022-00228-x}. (The first author, Sisuma Mandakathingal
+#' Sivadasan, is indexed as "Sisuma" for this paper and "Sivadasan" for the
+#' 2023 *Statistica* paper.)
 #'
 #' Sivadasan SM, Sankaran PG (2023). Nonparametric estimation of cumulative
 #' incidence functions of recurrent events. *Statistica*, 83(1), 3-25.

@@ -37,8 +37,8 @@ failure time-type quantile model) instead of \code{gap}.}
 \item{conf.level}{Confidence level for the percentile intervals.}
 
 \item{grid}{Grid of quantile levels for the Peng-Huang recursion; it must
-extend at least two points beyond \code{max(taus)} because \code{\link[quantreg:crq]{quantreg::crq()}}
-reports the solution up to its second-to-last point. The default is
+extend at least one point beyond \code{max(taus)} because \code{\link[quantreg:crq]{quantreg::crq()}}
+reports the Peng-Huang solution only up to its second-to-last point. The default is
 \code{seq(0.01, max(taus), by = 0.01)} plus \code{max(taus)}, \code{max(taus) + 0.01}
 and \code{max(taus) + 0.02}.
 The same grid is used for the fit and for every bootstrap refit.}
