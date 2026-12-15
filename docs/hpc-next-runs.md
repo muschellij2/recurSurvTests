@@ -15,6 +15,13 @@ The scripts load the package source with `load_all(".")`, so the installed
 version of recurSurvTests on the cluster does not matter. Results directories named `results/` are gitignored; copy the
 summary CSVs into the repository once the runs are done.
 
+All seven runs (eight jobs) can be submitted at the same time: no run reads
+another's output and no two write to the same file. Runs 4 and 6 overwrite
+the committed local smoke results, which is intended. Peak request if
+everything starts at once: about 176 cores; SLURM queues whatever exceeds
+your limits. Consider `--time=24:00:00` for run 2, since it now fits the
+jackknife as well.
+
 Priorities: 1 and 2 decide whether the new `jackknife_df` default stands; 3
 decides the defaults of the comparison tests; 4–7 support claims made for new
 functions.
@@ -73,7 +80,7 @@ sbatch data-raw/wc-compare-validation/simulation.sbatch
 ## 4. Frailty test (`gap_frailty_test()`)
 
 ```sh
-sbatch --job-name=frailty --cpus-per-task=16 --mem=16G --time=24:00:00 \
+sbatch --job-name=frailty --cpus-per-task=16 --mem=16G --time=24:00:00 --output=data-raw/slurm-logs/%x-%j.out \
   --wrap 'source ~/.bash_profile; REPS=2000 BOOT=999 CORES=16 Rscript data-raw/frailty-test-validation/simulate.R'
 ```
 
@@ -86,9 +93,9 @@ about.
 ## 5. Weighted Cox regression and proportional-hazards checks
 
 ```sh
-sbatch --job-name=wc-reg --cpus-per-task=16 --mem=16G --time=24:00:00 \
+sbatch --job-name=wc-reg --cpus-per-task=16 --mem=16G --time=24:00:00 --output=data-raw/slurm-logs/%x-%j.out \
   --wrap 'source ~/.bash_profile; Rscript data-raw/wc-regression-validation/simulate.R 2000 60 999 16'
-sbatch --job-name=wc-reg120 --cpus-per-task=16 --mem=16G --time=24:00:00 \
+sbatch --job-name=wc-reg120 --cpus-per-task=16 --mem=16G --time=24:00:00 --output=data-raw/slurm-logs/%x-%j.out \
   --wrap 'source ~/.bash_profile; Rscript data-raw/wc-regression-validation/simulate.R 2000 120 999 16'
 ```
 
@@ -100,7 +107,7 @@ correction for the proportional-hazards checks the next piece of work.
 ## 6. Quantile regression (`wc_quantreg()`)
 
 ```sh
-sbatch --job-name=wc-qr --cpus-per-task=16 --mem=16G --time=24:00:00 \
+sbatch --job-name=wc-qr --cpus-per-task=16 --mem=16G --time=24:00:00 --output=data-raw/slurm-logs/%x-%j.out \
   --wrap 'source ~/.bash_profile; REPS=1000 BOOT=500 CORES=16 Rscript data-raw/wc-quantreg-validation/simulate.R'
 ```
 
@@ -110,7 +117,7 @@ for 40 and 100 subjects, against unweighted Peng–Huang regression on all gaps.
 ## 7. Assumption diagnostics at 60 subjects
 
 ```sh
-sbatch --job-name=diag60 --cpus-per-task=16 --mem=16G --time=24:00:00 \
+sbatch --job-name=diag60 --cpus-per-task=16 --mem=16G --time=24:00:00 --output=data-raw/slurm-logs/%x-%j.out \
   --wrap 'source ~/.bash_profile; Rscript data-raw/diagnostics-validation/simulate.R 2000 60 999 16'
 ```
 
