@@ -14,10 +14,20 @@ The executable checks are in `data-raw/exploratory/codex-audit.R`,
 | 0.3 WC equals mean completed-gap subject curves | **CONFIRMED conditionally**; unconditional extrapolation **REFUTED** | Same command: max difference `2.22e-16` when all 12 subjects have four completed gaps; adding one censored-only record gives max difference `0.07384615`. | Exact finite-sample identity holds under this package's used-gap convention when every subject has at least one completed gap. A censored-only subject enters the risk set, then exits without an event; there is no corresponding completed-gap empirical survival curve. It also presumes no other used censored gaps. |
 | 0.4 Zhao pooled-risk LR equals Luo–Huang `G_0*` | **CONFIRMED** | Same command: `W/n-G = 0`, standardized `z` difference `0`. | Equation 3 score and pooled-risk residual give identical two-sided p-values. The printed `zhao_eq6` residual is different. |
 | 0.5 WRS time and complexity | **CONFIRMED** | `Rscript data-raw/exploratory/dense-pilots/time.R`: 100 subjects × 200 gaps; 53 event times, `0.092 s`; 20,000 event times, `14.712 s`. `R/utils.R` nests subjects × event times and scans each subject's used gaps, with two dense `n × T` matrices. | Time is `O(sum_i m_i T)` and matrix space `O(nT)`, before temporary allocations. The two wall times are machine-specific. |
-| 0.6 Cluster bootstrap cost | **CONFIRMED by source**, timing **UNCLEAR** | `sed -n '220,235p' R/utils.R`: each bootstrap draw scans `d[[id]] == draw[ii]` once per sampled subject. | For `n` histories and `N` rows, the scan component is `O(nN)` per bootstrap replicate, plus copying. No isolated timing benchmark was run. |
+| 0.6 Cluster bootstrap cost | **CONFIRMED by source**, short timing measured | `sed -n '220,235p' R/utils.R`: each bootstrap draw scans `d[[id]] == draw[ii]` once per sampled subject. | For `n` histories and `N` rows, the scan component is `O(nN)` per bootstrap replicate, plus copying. A short benchmark is reported below; its wall time is dominated by small-data overhead. |
 | 0.7 Forced last censor and state series | **CONFIRMED** | `sed -n '1,110p' R/utils.R` shows final status 0 required and `mstar <- if (m == 1) 1L else m-1L`. `sed -n '35,85p' data-raw/psg-validation-simulations.R` shows the generator appends the remaining recording time as a censored gap. | This is coherent for one renewal stream. Applying it to sleep-only bouts when the recording ends in wake would censor or discard a completed sleep bout; state-aware input requires a different rule. |
 | 0.8 Peto–Prentice weights differ | **CONFIRMED** | `Rscript data-raw/exploratory/codex-audit.R`: first event weight Zhao `0.9793822`, WC `1`. Source uses `exp(-cumsum(dLambda))` versus `S(t-)`. | They are distinct at event times, and the distinction can matter with ties. |
 | 0.9 PSG design discrepancy | **CONFIRMED, with scope correction** | `cat vignettes/psg-validation-supplement.Rmd`; `sed -n '35,95p' data-raw/psg-validation-simulations.R`: supplement says 30/45 and 360–480 min; actual two-arm driver defaults to 7/21 and samples bounded 420–800 min. | The *separate K-group* driver uses 30/45/60 and 360–480 min (`sed -n '1,80p' data-raw/wc-logrank-k-validation-simulation.R`). Do not conflate the two studies. |
+
+The isolated 0.6 timing command below used seed 20261214 and 20 resamples
+at each size. It returned (subjects, rows, elapsed seconds): (50, 500,
+0.114), (100, 1000, 0.207), and (200, 2000, 0.466). These small timings
+do not isolate the expected quadratic scan term from allocation and row
+binding.
+
+~~~
+Rscript -e 'devtools::load_all(".", quiet=TRUE); set.seed(20261214); for (n in c(50L,100L,200L)) { d <- data.frame(id=rep(seq_len(n), each=10L), gap=rexp(10L*n), status=rep(c(rep(1L,9L),0L),n)); elapsed <- system.time(replicate(20L, recurSurvTests:::.cluster_bootstrap_df(d,"id")))[["elapsed"]]; cat(n,nrow(d),round(elapsed,3),"\n") }'
+~~~
 
 ### Small calibration experiment for 0.2
 
