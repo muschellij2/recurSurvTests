@@ -5,9 +5,8 @@
 \PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
 %
 \documentclass[
-  12pt]{article}
+]{article}
 \usepackage{xcolor}
-\usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb}
 \setcounter{secnumdepth}{-\maxdimen} % remove section numbering
 \usepackage{iftex}
@@ -144,13 +143,10 @@
 
 
  
-\usepackage[numbers,sort]{natbib}
-\bibliographystyle{unsrtnat}
+\usepackage[]{natbib}
+\bibliographystyle{plainnat}
 
 
-\usepackage{booktabs,longtable,threeparttable,lineno}
-\renewcommand{\baselinestretch}{1.45}
-\linenumbers
 \makeatletter
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \AtBeginDocument{%
@@ -200,7 +196,7 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
-  pdftitle={Recurrent Gap-Time Survival{,} Rank Tests{,} and Competing Risks Analysis: recurSurvTests},
+  pdftitle={recurSurvTests: Nonparametric Inference for Recurrent Gap Times in R},
   pdfauthor={John Muschelli},
   colorlinks=true,
   linkcolor={blue},
@@ -210,8 +206,8 @@
   pdfcreator={LaTeX via pandoc}}
 
 
-\title{Recurrent Gap-Time Survival, Rank Tests, and Competing Risks
-Analysis: \texttt{recurSurvTests}}
+\title{recurSurvTests: Nonparametric Inference for Recurrent Gap Times
+in R}
 \author{John Muschelli}
 \date{}
 \begin{document}
@@ -220,401 +216,202 @@ Analysis: \texttt{recurSurvTests}}
 
 \subsection{Abstract}\label{abstract}
 
-Nonparametric recurrent-event survival curves are available in the
-statistical literature, but openly available implementations of tests
-for differences between those curves have been limited.
-\texttt{recurSurvTests} provides R implementations for estimating and
-comparing recurrent curves on their intended scales: (i) Wang-Chang
-marginal recurrent gap-time survival and Luo-Huang weighted-risk-set
-rank tests, (ii) the Peña-Strawderman-Hollander generalized
-product-limit estimator, (iii) a separately documented Zhao et
-al.~extended-rank implementation with a sensitivity variance path, and
-(iv) Sivadasan-Sankaran recurrent cause-specific cumulative-incidence
-functions and their Wald-type comparison. The package is designed to
-enable tests whose risk sets, weights, and null hypotheses correspond to
-the curve an investigator has chosen to estimate. Because recurrent
-gap-time survival, calendar-time event burden, and recurrent
-competing-risk incidence are distinct estimands, the software makes
-those choices explicit rather than treating their tests as substitutes.
-This manuscript documents the methods, data conventions, numerical
-checks against prior R implementations where available, and reproducible
-simulation designs. We provide a comparison to published tables and also
-show an example similar to data analysis from polysomnography sleep data
-analyzing sleep bouts.
+A subject can experience many event gaps during follow-up. Analyses of
+their survival distribution must account for unequal numbers of observed
+gaps. \texttt{recurSurvTests} implements Wang--Chang marginal recurrent
+gap-time survival and the Luo--Huang weighted risk-set rank comparison.
+It also provides Peña--Strawderman--Hollander pooled-gap survival, a
+separately labelled Zhao extended-rank implementation, and recurrent
+cause-specific cumulative incidence. We explain each target, show
+executable examples, and evaluate small-sample behavior in simulations
+shaped by polysomnography recordings. In an unequal two-arm design with
+7 and 21 subjects, the unweighted Luo--Huang test rejected 5.77\% of
+null datasets (Monte Carlo SE 0.23 percentage points). A three-group
+extension rejected 6.775\% (95\% binomial interval 6.43\%--7.13\%) in
+its separate design. These findings motivate calibration work before
+routine K-group inference.
 
-\textbf{Keywords:} recurrent events, gap time, Wang-Chang estimator,
-weighted risk set, product-limit estimator, competing risks, R
+\textbf{Keywords:} recurrent events, gap time, Wang--Chang estimator,
+polysomnography, clustered inference, R
 
 \subsection{Introduction}\label{introduction}
 
-Recurrent events occur when a unit can experience an event repeatedly
-during observation: hospital admissions, equipment failures, sleep-stage
-bouts, and recurrent infections are examples. A frequent implementation
-problem is that a method described as a ``recurrent survival curve'' may
-not estimate the same quantity as another method with a similar name.
-This distinction is especially important when the number of observed
-recurrences is associated with a participant's propensity for short
-gaps.
+A polysomnography recording may contain many sleep-stage bouts for each
+subject. For a selected stage, the duration of a completed bout can be
+analyzed as a recurrent gap. A treatment comparison can then ask whether
+the gap-time survival curves differ. The number of gaps varies across
+subjects and may be associated with their gap distributions.
 
-This distinction creates a practical inferential problem, not merely a
-naming problem. An investigator may plot a recurrent gap-time survival
-curve and want to test whether that curve differs by treatment,
-diagnosis, or visit. A test for a calendar-time mean cumulative
-function, a regression coefficient, or a first-event survival curve
-instead answers a different question. Thus, the estimand used for the
-curve and the estimand targeted by its comparison must be aligned before
-a reported p-value has its intended interpretation.
+The phrase ``recurrent survival'' can describe several scientific
+targets. Wang--Chang (WC) estimates a marginal distribution of recurrent
+gap times \citep{wang1999}. A mean cumulative function measures event
+burden over calendar time. Recurrent cause-specific cumulative incidence
+describes the cause of a gap-ending event. The tests for these targets
+answer different questions.
 
-Substantial software already supports recurrent-event regression. For
-example, the Andersen-Gill \citep{andersen1982},
-Prentice-Williams-Peterson (PWP) \citep{prentice1981}, and related
-Cox-model formulations provide score, Wald, and likelihood-based
-inference for regression coefficients; mixed-effects and frailty
-extensions are available in \texttt{coxme} \citep{coxme} and
-\texttt{frailtypack} \citep{frailtypack}. These are important tools when
-a conditional covariate or frailty effect is the scientific target. They
-do not, however, supply a nonparametric global test for equality of an
-estimated recurrent gap-time survival curve or tests contrasting such
-survival curves across groups. Existing recurrent-curve R software has
-also made important contributions: \texttt{survrec} \citep{survrec}
-includes Wang-Chang and Peña-Strawderman-Hollander estimators, and
-\texttt{newTestSurvRec} \citep{newtestsurvrec} includes recurrent-event
-curve estimators and rank-test procedures. Their available estimators
-and testing paths do not all target the same curve, so a test cannot be
-transferred between them solely on the basis of a shared label such as
-``recurrent survival.''
+We provide reference implementations of the WC and
+Peña--Strawderman--Hollander (PSH) estimators, Luo--Huang's weighted
+risk-set comparison \citep{luo2011}, a separately labelled Zhao
+extension \citep{zhao2020}, and a cause-specific RCIF estimator
+\citep{sivadasan2023}. We expose the subject-level input and resampling
+conventions. The worked example below uses a small runnable data frame;
+a real PSG illustration requires appropriately shared hypnogram data.
 
-\texttt{recurSurvTests} fills the resulting open-source implementation
-gap by enabling tests that correspond to the recurrent curves under
-analysis. It is not a general recurrent-event modeling framework. Its
-primary aim is to let users estimate a clearly defined recurrent curve
-and conduct a comparison whose risk set, weighting, and null hypothesis
-match that curve--in particular, the Wang-Chang marginal gap-time
-survival curve and its Luo-Huang weighted-risk- set comparison. The
-package also keeps alternative estimands explicit, rather than
-presenting their tests as interchangeable.
-
-\subsubsection{\texorpdfstring{Relationship to
-\texttt{newTestSurvRec::Dif.Surv.Rec()}}{Relationship to newTestSurvRec::Dif.Surv.Rec()}}\label{relationship-to-newtestsurvrecdif.surv.rec}
-
-The existence of \texttt{newTestSurvRec::Dif.Surv.Rec()} does not make
-the Zhao and Luo-Huang implementations redundant, but the functions
-should not be treated as interchangeable. A source-level inspection of
-\texttt{Dif.Surv.Rec()} shows the following distinctions:
+\subsection{Estimands and estimators}\label{estimands-and-estimators}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-Component
+Scientific question
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\texttt{newTestSurvRec::Dif.Surv.Rec()}
+Target and scale
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Zhao et al.~(2020) / \texttt{zhao\_rank\_test()}
+Package function
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Comparison
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Curve/risk-set path & The function calls
-\texttt{survfitr(...,\ type\ =\ "pe")}, i.e.~its displayed test path is
-built from the Peña-Strawderman-Hollander/GPLE-style pooled gap-record
-fit. The package also contains a separate Wang-Chang fitter, but that is
-not the estimator selected inside this function. & Uses Wang-Chang
-weighted risk and event masses, with each subject's eligible gaps scaled
-by \(1/m_i^*\). \\
-Score numerator & At each pooled event time, group-1 events minus the
-pooled-risk expected group-1 count. & The same broad
-observed-minus-expected rank-test idea, but with the Wang-Chang weighted
-counts and the score in Equation 3. \\
-Weight families & Provides a broad family (\texttt{LRrec},
-\texttt{Grec}, \texttt{TWrec}, \texttt{PPrec}, \texttt{PMrec},
-\texttt{PPrrec}, \texttt{HFrec}, \texttt{CMrec}, \texttt{Mrec}). For
-example, \texttt{Grec} uses the total risk-set size and \texttt{TWrec}
-its square root. & Implements the three paper weights LR, GB, and PP. In
-the paper's notation these are \(1\), \(n/Y^*(t)\), and the pooled
-Wang-Chang survival estimate \(S^*(t)\), respectively. Thus the label
-``GB'' is not evidence that the \texttt{Grec} calculation is the same
-test. \\
-Variance & Uses an event-time variance term based on pooled and group
-risk-set/event counts, then sums weighted contributions. It does not use
-Zhao's subject residual vector. & Uses subject-level residuals from
-Equation 6 and the robust variance
-\(\widehat V^* = \sum_i \hat\epsilon_i^{*2}\) in Equation 7. The
-pooled-risk and group-specific Equation 6 conventions are retained
-separately here. \\
-Output interpretation & A family of recurrent-curve tests whose default
-curve path is PSH/GPLE-style. & A test of equality of Wang-Chang
-marginal recurrent gap-time survival distributions, with a
-paper-specific robust variance construction. \\
+How long is the next recurrent gap for a randomly selected subject? &
+Marginal recurrent gap-time survival & \texttt{wc\_surv()} & Luo--Huang
+\texttt{wc\_logrank()}, \texttt{wc\_logrank\_k()} \\
+What does a pooled gap record describe? & Event-weighted gap-record
+survival under the PSH renewal interpretation & \texttt{psh\_surv()} &
+Descriptive comparator here \\
+How many events accumulate by time \texttt{t}? & Calendar-time mean
+cumulative function & Outside package scope & See \texttt{reda} and
+\texttt{mets} \\
+Which cause ends a recurrent gap? & Recurrent cause-specific cumulative
+incidence & \texttt{ss\_rcif()} & Equal-cause RCIF contrast \\
 \end{longtable}
 }
 
-Consequently, \texttt{Dif.Surv.Rec(type\ =\ "LRrec")} is a useful
-historical recurrent curve rank test and an important reference
-comparison, but it is not an exact implementation of Zhao's Equation
-3--7 construction. In particular, matching the word ``log-rank'' does
-not resolve the curve estimator, event weighting, or within-subject
-variance choice. The manuscript's numerical checks therefore compare the
-curve estimators separately and do not use \texttt{Dif.Surv.Rec()} as a
-validation oracle for \texttt{zhao\_rank\_test()}.
+For each subject, the package expects completed gaps followed by one
+terminal censored gap. Let \texttt{m\_i\^{}*} be the number of completed
+gaps if positive, and one otherwise. The WC weighted risk and event
+increments are
 
-Three scientific targets are kept separate throughout:
+\[
+R(t)=\sum_i\frac{1}{m_i^*}\sum_{j=1}^{m_i^*}I(Y_{ij}\ge t),
+\qquad
+dN(t)=\sum_i\frac{1}{m_i^*}\sum_{j=1}^{m_i^*}
+I(Y_{ij}=t,\delta_{ij}=1).
+\]
 
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  Marginal recurrent \textbf{gap-time survival}, the target of
-  Wang-Chang and the Luo-Huang rank test.
-\item
-  Mean cumulative recurrent-event burden on the \textbf{calendar-time}
-  scale, which is not implemented here.
-\item
-  Recurrent cause-specific cumulative incidence for \textbf{gap times},
-  the target of the Sivadasan-Sankaran estimators.
-\end{enumerate}
+The weighted risk-set estimate is
 
-This separation avoids calling all recurrent-event comparisons
-``log-rank tests.'' In this manuscript, CIF means cumulative-incidence
-function, and RCIF means recurrent cumulative-incidence function. METRON
-is the journal \emph{METRON}, where the Sivadasan-Sankaran recurrent-CIF
-test was published; that procedure is a weighted contrast/Wald-type
-procedure and is not a log-rank test.
+\[
+\widehat S_{WC}(t)=\prod_{u\le t}\left\{1-\frac{dN(u)}{R(u)}\right\}.
+\]
 
-\subsection{Data convention and software
-design}\label{data-convention-and-software-design}
+When every subject has at least one completed gap, every used gap is
+uncensored. The product limit then equals the mean of subject empirical
+survival curves:
 
-All gap-time survival functions accept a long data frame with one row
-per observed gap. If an \texttt{episode} column is supplied, the package
-sorts rows within subject by that column; without it, the existing
-within-subject row order is used. Completed gaps have \(\delta_{ij}=1\);
-the final row is the terminal right-censored gap with \(\delta_{ij}=0\).
-The observed gap duration is \(Y_{ij}\). An optional \texttt{episode}
-column makes the ordering explicit. This convention permits a
-participant with no completed recurrence to contribute a single terminal
-censored gap.
+\[
+\widehat S_{WC}(t)=\frac{1}{n}\sum_{i=1}^{n}
+\left\{\frac{1}{m_i^*}\sum_{j=1}^{m_i^*}I(Y_{ij}>t)\right\}.
+\]
+
+The equality is finite-sample algebra: the weighted product limit
+becomes the weighted empirical survivor when all used gaps end in
+events. A censored-only subject contributes to the risk set before
+censoring and breaks this identity. The unit of independent sampling
+remains the subject.
+
+PSH uses unit-weight gap records in a product-limit estimator
+\citep{pena2001}. On the same long data frame it is numerically the
+pooled Kaplan--Meier curve. Its pooled gap-record target weights
+subjects with more observed gaps more heavily. WC instead gives each
+eligible subject total weight one over its completed gaps.
+
+For recurrent competing risks, \texttt{ss\_rcif()} estimates a separate
+cause-specific cumulative-incidence function for each gap-ending cause.
+The default shared count weighting makes cause increments additive. The
+printed cause-specific denominator in Equation 15 of
+\citet{sivadasan2023} can produce nonadditive increments under literal
+use; the \texttt{cause\_weighting\ =\ "literal\_eq15"} option preserves
+that sensitivity calculation.
+
+\subsection{Inference}\label{inference}
+
+\texttt{wc\_logrank()} computes Luo--Huang's two-group weighted risk-set
+statistic \texttt{G\_rho*}. At \texttt{rho\ =\ 0} it is a recurrent
+gap-time log-rank analogue. At \texttt{rho\ =\ 1}, it weights an event
+at time \texttt{t} by the pooled WC survival immediately before
+\texttt{t}. Its covariance aggregates observed-minus-expected increments
+within subjects. \texttt{wc\_logrank\_k()} extends the score vector to
+three or more groups and uses a chi-square Wald reference. The observed
+K-group null rejection below exceeds its nominal level.
+
+\texttt{zhao\_rank\_test()} implements Zhao et al.'s extended log-rank,
+Gehan--Breslow, and Peto--Prentice scores \citep{zhao2020}. Its
+\texttt{zhao\_eq6} residual uses the subject's group risk as printed in
+Equation 6. The \texttt{pooled\_risk} sensitivity residual uses pooled
+risk. At log-rank weight, the latter has the same standardized statistic
+as Luo--Huang \texttt{G\_0*}; it is a software cross-check rather than a
+separate test. Zhao's Peto--Prentice weight uses \texttt{exp(-cumhaz)}
+at the event time, whereas \texttt{wc\_logrank(rho\ =\ 1)} uses the
+left-continuous product limit.
+
+\texttt{wc\_paired\_permutation()} swaps labels within subject pairs and
+recomputes the score. Its finite-sample interpretation requires
+exchangeability of paired labels under the null. For independent
+subjects, \texttt{recurrent\_surv\_ci()} resamples complete histories to
+produce pointwise intervals or finite-grid simultaneous bands. Separate
+functions give quantile, restricted mean gap, and two-group
+curve-contrast intervals. We use 999 bootstrap draws for exploratory
+intervals and recommend at least 2,000 for final tail limits when
+computation permits.
+
+\texttt{ss\_rcif\_equal\_causes\_test()} is a subject-bootstrap Wald
+reconstruction of the Sivadasan--Sankaran equal-cause RCIF contrast
+\citep{sisuma2022}. It compares integrated cause-specific incidence with
+one-\texttt{k}th of the pooled incidence. Direct numerical validation
+against author code is still needed.
+
+\subsection{Software and executable
+example}\label{software-and-executable-example}
+
+Each row contains \texttt{id}, \texttt{gap}, and \texttt{status}; an
+optional \texttt{episode} column fixes within-subject order. Completed
+gaps have status one, and the final censored record has status zero.
+Group labels are constant within subjects.
 
 \begin{Shaded}
 \begin{Highlighting}[]
 \FunctionTok{library}\NormalTok{(recurSurvTests)}
-
 \NormalTok{gaps }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}
   \AttributeTok{id =} \FunctionTok{rep}\NormalTok{(}\DecValTok{1}\SpecialCharTok{:}\DecValTok{4}\NormalTok{, }\AttributeTok{each =} \DecValTok{3}\NormalTok{),}
   \AttributeTok{episode =} \FunctionTok{rep}\NormalTok{(}\DecValTok{1}\SpecialCharTok{:}\DecValTok{3}\NormalTok{, }\DecValTok{4}\NormalTok{),}
   \AttributeTok{gap =} \FunctionTok{c}\NormalTok{(}\DecValTok{2}\NormalTok{, }\DecValTok{3}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{3}\NormalTok{, }\DecValTok{2}\NormalTok{, }\DecValTok{2}\NormalTok{, }\DecValTok{5}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{3}\NormalTok{, }\DecValTok{4}\NormalTok{),}
   \AttributeTok{status =} \FunctionTok{rep}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{0}\NormalTok{), }\DecValTok{4}\NormalTok{),}
-  \AttributeTok{arm =} \FunctionTok{rep}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"control"}\NormalTok{, }\StringTok{"treatment"}\NormalTok{), }\AttributeTok{each =} \DecValTok{6}\NormalTok{),}
-  \AttributeTok{cause =} \FunctionTok{c}\NormalTok{(}\StringTok{"A"}\NormalTok{, }\StringTok{"B"}\NormalTok{, }\ConstantTok{NA}\NormalTok{, }\StringTok{"A"}\NormalTok{, }\StringTok{"A"}\NormalTok{, }\ConstantTok{NA}\NormalTok{, }\StringTok{"B"}\NormalTok{, }\StringTok{"A"}\NormalTok{, }\ConstantTok{NA}\NormalTok{, }\StringTok{"B"}\NormalTok{, }\StringTok{"B"}\NormalTok{, }\ConstantTok{NA}\NormalTok{)}
+  \AttributeTok{arm =} \FunctionTok{rep}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"control"}\NormalTok{, }\StringTok{"treatment"}\NormalTok{), }\AttributeTok{each =} \DecValTok{6}\NormalTok{)}
 \NormalTok{)}
+\NormalTok{wc }\OtherTok{\textless{}{-}} \FunctionTok{wc\_surv}\NormalTok{(gaps, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{)}
+\NormalTok{psh }\OtherTok{\textless{}{-}} \FunctionTok{psh\_surv}\NormalTok{(gaps, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{)}
+\FunctionTok{wc\_logrank}\NormalTok{(gaps, }\StringTok{"arm"}\NormalTok{, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{, }\AttributeTok{rho =} \DecValTok{0}\NormalTok{)}\SpecialCharTok{$}\NormalTok{p.value}
 \end{Highlighting}
 \end{Shaded}
 
-Internal validation enforces this final-censoring convention,
-nonnegative gap durations, and subject-level constancy of group and
-paired-visit labels. The core helpers turn long data into subject
-records and form risk/event components at distinct completed gap times.
-Keeping these components visible is intended to make formula-to-code
-comparison possible.
-
-\subsection{Recurrent gap-time survival
-estimators}\label{recurrent-gap-time-survival-estimators}
-
-\subsubsection{Wang-Chang marginal
-survival}\label{wang-chang-marginal-survival}
-
-Let \(m_i^*=1\) for a participant with no complete recurrence and
-otherwise let \(m_i^*\) equal the number of completed gaps. The
-Wang-Chang weighted risk and event increments \citep{wang1999, luo2011}
-are
-
-\[
-R_{WC}(t)=\sum_i\frac{1}{m_i^*}\sum_{j=1}^{m_i^*} I(Y_{ij}\geq t),
-\qquad
-dN_{WC}(t)=\sum_i\frac{1}{m_i^*}\sum_{j=1}^{m_i^*}
-I(Y_{ij}=t,\delta_{ij}=1).
-\]
-
-\texttt{wc\_surv()} calculates
-
-\[
-\widehat S_{WC}(t)=\prod_{u\leq t}
-\left\{1-\frac{dN_{WC}(u)}{R_{WC}(u)}\right\}.
-\]
-
-The inverse-\(m_i^*\) weighting prevents participants with many observed
-events from receiving proportionally more influence on the marginal gap
-distribution. The implementation uses the weighted-risk-set
-representation shown by \citet{luo2011} to be algebraically equivalent
-to the estimator of \citet{wang1999}.
-
-\subsubsection{PSH and pooled
-Kaplan-Meier}\label{psh-and-pooled-kaplan-meier}
-
-The Peña-Strawderman-Hollander (PSH) generalized product-limit estimator
-\citep{pena2001} uses all observed gap records with unit weight:
-
-\[
-R_{PSH}(t)=\sum_{i,j}I(Y_{ij}\geq t),\qquad
-dN_{PSH}(t)=\sum_{i,j}I(Y_{ij}=t,\delta_{ij}=1),
-\]
-
-\[
-\widehat S_{PSH}(t)=\prod_{u\leq t}
-\left\{1-\frac{dN_{PSH}(u)}{R_{PSH}(u)}\right\}.
-\]
-
-Therefore \texttt{psh\_surv()} is numerically identical to an ordinary
-pooled Kaplan-Meier calculation on the same long gap records, including
-terminal censored gaps. They do not diverge merely because censoring is
-increased. They can appear to differ only if ``KM'' refers to a
-different data construction, for example first gaps only, a
-calendar-time analysis, different treatment of terminal censoring, or
-weights. PSH has a renewal/IID gap-model interpretation; that
-interpretation is distinct from the Wang-Chang marginal estimand.
-
-In practice, PSH is most defensible when the scientific target is the
-distribution of an exchangeable/IID inter-occurrence time under a
-renewal model (with independent censoring), or when a pooled gap-record
-curve is being shown explicitly as a descriptive event-weighted
-quantity. It is not a general replacement for Wang-Chang: subject
-frailty, dependence of later gaps on earlier gaps, or informative event
-counts causes participants with more events to contribute more gap
-records and changes the target. In those settings, \texttt{wc\_surv()}
-is preferable for a marginal gap-time survival target, with
-subject-level bootstrap inference. PSH can still be reported as a
-sensitivity curve, but it should be labeled as the pooled/renewal
-estimand rather than as a generic recurrent Kaplan-Meier estimate. The
-ordinary \texttt{survival::survfit()} curve on the same long records is
-numerically the same pooled product-limit calculation; PSH's value is
-the recurrent-event interpretation and its explicit renewal assumptions,
-not a different product-limit formula.
-
-The legacy PSH implementations return an independence-style no-ties
-Greenwood/Nelson-Aalen approximation,
-\(\widehat S_{PSH}(t)^2\sum_{u\leq t}dN(u)/R(u)^2\). It is not generally
-appropriate when within-subject gaps are dependent or event counts are
-informative. In such settings, clustered uncertainty methods are needed;
-a point estimator alone does not solve the inference problem.
-
-\subsubsection{Subject-bootstrap confidence
-intervals}\label{subject-bootstrap-confidence-intervals}
-
-\texttt{recurrent\_surv\_ci()} resamples complete participant histories
-and refits either curve. This is required because recurrent gaps from
-one participant are dependent, and because the WC weights are functions
-of the complete history. The \texttt{ci\_method} argument applies to the
-recurrent-survival curve CI functions (\texttt{recurrent\_surv\_ci()}
-and the corresponding curve-contrast workflow): \texttt{"bootstrap"}
-gives subject-bootstrap percentile intervals or max-\(t\) bands, whereas
-\texttt{"normal"} gives the legacy independence-style pointwise
-approximation. The default percentile intervals are pointwise: at a
-pre-specified time \(t\), they target \(P\{S(t)\in CI(t)\}=1-\alpha\).
-They are the conventional uncertainty summary for a plotted curve, but
-do not support a joint claim about every point of the curve. For that
-purpose, \texttt{interval\ =\ "simultaneous"} uses a subject-bootstrap
-max-\(t\) critical value to form a band over an explicitly supplied
-finite time grid. The associated coverage simulation estimates pointwise
-and joint coverage separately; its results remain pending until the
-configured run has completed.
-
-The default number of bootstrap draws is \(B=999\), consistent with
-common bootstrap and permutation practice. It is adequate for routine
-exploration, but a two-sided 95\% percentile interval estimates each
-2.5\% tail from only about 25 draws. For final 95\% percentile limits or
-max-\(t\) critical values, the documentation recommends \(B\geq 2000\)
-when computation permits, yielding about 50 draws in each percentile
-tail and reducing Monte-Carlo variation.
-
-A pointwise 95\% interval has approximately 95\% coverage for \(S(t_0)\)
-at one pre-specified gap time \(t_0\). Drawing such intervals at
-multiple times does not yield 95\% joint coverage of the full curve. The
-simultaneous max-\(t\) band instead targets
-\(P\{S(t)\ \text{is covered for every }t\in\mathcal T\}\approx 0.95\)
-for the user-supplied finite grid \(\mathcal T\); it is correspondingly
-wider. Neither output is a confidence interval for a survival quantile
-(an inverse-curve parameter such as a median gap) or for a between-group
-curve difference. Those are separate targets.
-\texttt{recurrent\_surv\_quantile\_ci()} provides a whole-subject
-bootstrap percentile interval for a survival quantile; it does not
-invert the independence-style normal curve limits because that inversion
-does not account for within-subject clustering. A between-group quantile
-or curve-difference interval requires its own two-group
-cluster-resampling contrast. \texttt{recurrent\_surv\_contrast\_ci()}
-now supplies the latter for pointwise differences, ratios, or log-ratios
-and for a finite-grid simultaneous band, resampling within independent
-arms or complete paired-visit clusters.
-\texttt{recurrent\_surv\_rmst\_ci()} supplies a clustered bootstrap
-interval for the restricted mean gap time, which remains defined when
-the median is not reached.
-
-This interface complements, rather than replaces, prior software. The
-\texttt{survrec} WC and PSH fitters return pointwise standard errors,
-and its plotting method draws normal-approximation pointwise limits.
-\texttt{survrec::survdiffr()} also performs WC or PSH bootstrap
-resampling for a \emph{selected survival quantile}, such as a median,
-and returns a \texttt{boot} object for subsequent interval calculation.
-Thus bootstrap inference was not absent from earlier R work. The
-standard errors returned by the inspected \texttt{newTestSurvRec} WC and
-PSH fitters are the independence-style Nelson-Aalen/Greenwood
-approximation,
-
-\[
-\widehat{\mathrm{SE}}\{\widehat S(t)\}=
-\widehat S(t)\left\{\sum_{u\leq t}\frac{dN(u)}{R(u)^2}\right\}^{1/2}.
-\]
-
-Consequently, those values can be used to form a clipped normal
-pointwise curve interval,
-\(\widehat S(t)\mathbin{\pm}z_{1-\alpha/2}\widehat{SE}(t)\); they are
-neither bootstrap intervals nor simultaneous bands. The same
-independence-style form, evaluated with this package's own event and
-risk increments, is available with \texttt{ci\_method\ =\ "normal"} to
-make the legacy-style capability explicit. It reproduces the PSH
-standard-error calculation on the same long records, and should not be
-relied on for dependent recurrent gaps or informative event counts,
-because the displayed variance does not account for subject-level
-clustering. In contrast, \texttt{ci\_method\ =\ "bootstrap"} provides a
-whole-curve subject-bootstrap workflow: percentile intervals for fixed
-times or a max-\(t\) band for a finite grid. The resampling itself is
-conceptually straightforward; its value here is a uniform analyst-facing
-tool that makes the resampling unit, estimator, time grid, and coverage
-claim explicit and consistent across WC and PSH analyses. For a more
-complex bootstrap procedure (e.g.~nested), users must bootstrap the data
-explicitly and then fit the models.
-
-\subsubsection{Comparing curves}\label{comparing-curves}
-
-The following executable example compares Wang-Chang, PSH, and an
-independently computed pooled Kaplan-Meier curve from \texttt{survival}
-\citep{survival} on the same records. It illustrates the estimands,
-rather than reproducing a figure from a source paper.
+\begin{verbatim}
+[1] 0.0498602
+\end{verbatim}
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\NormalTok{wc }\OtherTok{\textless{}{-}} \FunctionTok{wc\_surv}\NormalTok{(gaps, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{)}
-\NormalTok{psh }\OtherTok{\textless{}{-}} \FunctionTok{psh\_surv}\NormalTok{(gaps, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{)}
-
-\NormalTok{step\_at }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(fit, grid) }\FunctionTok{vapply}\NormalTok{(grid, }\ControlFlowTok{function}\NormalTok{(t) \{}
-\NormalTok{  ii }\OtherTok{\textless{}{-}} \FunctionTok{which}\NormalTok{(fit}\SpecialCharTok{$}\NormalTok{time }\SpecialCharTok{\textless{}=}\NormalTok{ t)}
-  \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{length}\NormalTok{(ii)) fit}\SpecialCharTok{$}\NormalTok{surv[}\FunctionTok{max}\NormalTok{(ii)] }\ControlFlowTok{else} \DecValTok{1}
-\NormalTok{\}, }\FunctionTok{numeric}\NormalTok{(}\DecValTok{1}\NormalTok{))}
-\NormalTok{grid }\OtherTok{\textless{}{-}} \FunctionTok{sort}\NormalTok{(}\FunctionTok{unique}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, wc}\SpecialCharTok{$}\NormalTok{time, psh}\SpecialCharTok{$}\NormalTok{time)))}
-\NormalTok{km }\OtherTok{\textless{}{-}}\NormalTok{ survival}\SpecialCharTok{::}\FunctionTok{survfit}\NormalTok{(survival}\SpecialCharTok{::}\FunctionTok{Surv}\NormalTok{(gap, status) }\SpecialCharTok{\textasciitilde{}} \DecValTok{1}\NormalTok{, }\AttributeTok{data =}\NormalTok{ gaps)}
-\NormalTok{km\_curve }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}\AttributeTok{time =}\NormalTok{ km}\SpecialCharTok{$}\NormalTok{time, }\AttributeTok{surv =}\NormalTok{ km}\SpecialCharTok{$}\NormalTok{surv)}
-\FunctionTok{stopifnot}\NormalTok{(}\FunctionTok{max}\NormalTok{(}\FunctionTok{abs}\NormalTok{(}\FunctionTok{step\_at}\NormalTok{(psh, grid) }\SpecialCharTok{{-}} \FunctionTok{step\_at}\NormalTok{(km\_curve, grid))) }\SpecialCharTok{\textless{}} \FloatTok{1e{-}12}\NormalTok{)}
-\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{))}
-\FunctionTok{plot}\NormalTok{(grid, }\FunctionTok{step\_at}\NormalTok{(wc, grid), }\AttributeTok{type =} \StringTok{"s"}\NormalTok{, }\AttributeTok{ylim =} \FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\DecValTok{1}\NormalTok{),}
+\FunctionTok{plot}\NormalTok{(wc}\SpecialCharTok{$}\NormalTok{time, wc}\SpecialCharTok{$}\NormalTok{surv, }\AttributeTok{type =} \StringTok{"s"}\NormalTok{, }\AttributeTok{ylim =} \FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\DecValTok{1}\NormalTok{),}
      \AttributeTok{xlab =} \StringTok{"Gap time"}\NormalTok{, }\AttributeTok{ylab =} \StringTok{"Survival"}\NormalTok{)}
-\FunctionTok{lines}\NormalTok{(grid, }\FunctionTok{step\_at}\NormalTok{(psh, grid), }\AttributeTok{type =} \StringTok{"s"}\NormalTok{, }\AttributeTok{col =} \StringTok{"firebrick"}\NormalTok{, }\AttributeTok{lty =} \DecValTok{2}\NormalTok{)}
-\FunctionTok{legend}\NormalTok{(}\StringTok{"topright"}\NormalTok{, }\FunctionTok{c}\NormalTok{(}\StringTok{"Wang{-}Chang"}\NormalTok{, }\StringTok{"PSH / pooled KM"}\NormalTok{),}
-       \AttributeTok{col =} \FunctionTok{c}\NormalTok{(}\StringTok{"black"}\NormalTok{, }\StringTok{"firebrick"}\NormalTok{), }\AttributeTok{lty =} \DecValTok{1}\SpecialCharTok{:}\DecValTok{2}\NormalTok{, }\AttributeTok{bty =} \StringTok{"n"}\NormalTok{)}
-\FunctionTok{plot}\NormalTok{(grid, }\FunctionTok{step\_at}\NormalTok{(wc, grid) }\SpecialCharTok{{-}} \FunctionTok{step\_at}\NormalTok{(psh, grid), }\AttributeTok{type =} \StringTok{"s"}\NormalTok{,}
-     \AttributeTok{xlab =} \StringTok{"Gap time"}\NormalTok{, }\AttributeTok{ylab =} \StringTok{"Wang{-}Chang minus PSH/KM"}\NormalTok{)}
-\FunctionTok{abline}\NormalTok{(}\AttributeTok{h =} \DecValTok{0}\NormalTok{, }\AttributeTok{lty =} \DecValTok{2}\NormalTok{)}
+\FunctionTok{lines}\NormalTok{(psh}\SpecialCharTok{$}\NormalTok{time, psh}\SpecialCharTok{$}\NormalTok{surv, }\AttributeTok{type =} \StringTok{"s"}\NormalTok{, }\AttributeTok{col =} \StringTok{"firebrick"}\NormalTok{, }\AttributeTok{lty =} \DecValTok{2}\NormalTok{)}
+\FunctionTok{legend}\NormalTok{(}\StringTok{"topright"}\NormalTok{, }\FunctionTok{c}\NormalTok{(}\StringTok{"WC"}\NormalTok{, }\StringTok{"PSH"}\NormalTok{), }\AttributeTok{col =} \FunctionTok{c}\NormalTok{(}\StringTok{"black"}\NormalTok{, }\StringTok{"firebrick"}\NormalTok{),}
+       \AttributeTok{lty =} \DecValTok{1}\SpecialCharTok{:}\DecValTok{2}\NormalTok{, }\AttributeTok{bty =} \StringTok{"n"}\NormalTok{)}
 \end{Highlighting}
 \end{Shaded}
 
@@ -626,686 +423,42 @@ rather than reproducing a figure from a source paper.
 
 }
 
-\caption{\label{fig-curves}Wang--Chang and PSH/pooled Kaplan--Meier
-survival on the example records, and their difference.}
+\caption{\label{fig-curves}WC and pooled PSH gap-time survival for the
+executable example.}
 
 \end{figure}%
 
-\subsection{Rank tests and paired
-visits}\label{rank-tests-and-paired-visits}
+\subsection{Illustration: sleep bouts}\label{illustration-sleep-bouts}
 
-\texttt{wc\_logrank()} implements the two-group Luo-Huang
-weighted-risk-set \citep{luo2011} \(G_\rho^*\) statistic. At each event
-time it contrasts weighted observed events with their group-specific
-weighted risk-set expectation. With \(\rho=0\), it is the recurrent
-gap-time log-rank analogue. Its implementation uses
-\(w(t)=\widehat S_{WC}(t-)^\rho\), where the pooled Wang-Chang survival
-estimate is evaluated just before the event time. Thus \(\rho=1\)
-downweights late events in proportion to the estimated survival
-remaining, a Peto-Prentice-type weight; it is not the same as the
-log-rank weight \(w(t)=1\), which gives every event time equal weight.
-The variance is built from subject-level contributions to the score:
-each subject's observed-minus-expected weighted event increments are
-summed across that subject's gaps, preserving their covariance rather
-than treating the gap rows as independent.
+A PSG hypnogram assigns a sleep state to each scored epoch. A run of
+consecutive epochs in one selected state defines a bout; its duration is
+the gap analyzed here. The input convention requires an explicit rule
+for onset latency and for a bout complete before a recording ends in
+another state. The existing general gap validator cannot express every
+such state-specific terminal history.
 
-\texttt{zhao\_rank\_test()} is separate. It implements the extended LR,
-Gehan-Breslow, and Peto-Prentice score construction described by
-\citet{zhao2020}. Its default \texttt{pooled\_risk} residual is assessed
-by the simulations below; current results are diagnostics of this
-implementation and do not establish byte-for-byte reproduction of the
-published tables. The group-risk denominator printed in Zhao et al.'s
-Equation 6 is retained as the explicit \texttt{zhao\_eq6}
-sensitivity/reproduction path. Neither function should be described as
-an exact substitute for the other.
+\subsection{Simulation evidence}\label{simulation-evidence}
 
-There is an unresolved implementation ambiguity in the published
-description. Equation 6 appears to define the residual denominator using
-the risk set of the subject's own group, whereas the pooled-risk
-construction uses the pooled weighted risk set. These choices produce
-different subject residuals and hence different robust variance
-estimates even when the score numerator is unchanged. The package
-therefore labels them separately
-(\texttt{variance\_method\ =\ "pooled\_risk"} and \texttt{"zhao\_eq6"})
-and does not silently treat one as the exact published convention. We
-have drafted a clarification request to the authors asking which
-denominator and finite-sample scaling were used in the published
-simulations; until that is resolved, the comparisons below are
-implementation diagnostics rather than a claim of exact reproduction.
-
-For two paired visits per participant,
-\texttt{wc\_paired\_permutation()} randomly swaps visit labels within
-participant pairs and recalculates \(G_\rho^*\). Its p-value tests the
-within-pair label-exchangeability null. The independent-arm analytical
-p-value from \texttt{wc\_logrank()} is returned for context but is not a
-paired analysis. This is the package's permutation-based two-group
-procedure; the K-group extension currently has an analytical score test
-(\texttt{wc\_logrank\_k()}), not a general K-group label-permutation
-wrapper.
-
-\subsection{Recurrent competing risks}\label{recurrent-competing-risks}
-
-\texttt{ss\_rcif()} implements recurrent cause-specific
-cumulative-incidence functions (RCIFs) following \citet{sivadasan2023}.
-The default shared weighting uses the same subject/event-count
-denominator for the pooled and cause-specific processes, so the
-cause-specific increments add to the pooled increment. The 2023 paper's
-printed Equation 15 instead uses a cause-specific \(m_{il}\) denominator
-and an indicator for subjects with at least two events of that cause.
-Taken literally, that expression can make the cause-specific increments
-nonadditive. The \texttt{cause\_weighting\ =\ "literal\_eq15"} option is
-retained for sensitivity and formula-reproduction purposes; it is not
-the default because additivity is then not guaranteed.
-
-\texttt{ss\_rcif\_equal\_causes\_test()} is a subject-bootstrap Wald
-reconstruction of the equal-cause RCIF test proposed by Sivadasan and
-Sankaran in \emph{METRON} (the journal) \citep{sisuma2022}. It compares
-integrated contrasts \(F_l(t)-F(t)/k\) across causes. It is a weighted
-cumulative-incidence contrast with a bootstrap covariance estimate, not
-a log-rank test, and its reconstruction should not be presented as
-byte-for-byte author software.
-
-\subsection{Validation against prior
-implementations}\label{validation-against-prior-implementations}
-
-Each row compares the same event-time grid and survival values with the
-indicated installed package \citep{survrec, newtestsurvrec}.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{reference\_checks }\OtherTok{\textless{}{-}} \FunctionTok{manuscript\_reference\_checks}\NormalTok{()}
-\NormalTok{reference\_display }\OtherTok{\textless{}{-}}\NormalTok{ reference\_checks}
-\NormalTok{reference\_display}\SpecialCharTok{$}\NormalTok{Max\_absolute\_difference }\OtherTok{\textless{}{-}} \FunctionTok{ifelse}\NormalTok{(}
-  \FunctionTok{is.na}\NormalTok{(reference\_checks}\SpecialCharTok{$}\NormalTok{Max\_absolute\_difference), }\StringTok{"Not run"}\NormalTok{,}
-  \FunctionTok{formatC}\NormalTok{(reference\_checks}\SpecialCharTok{$}\NormalTok{Max\_absolute\_difference, }\AttributeTok{format =} \StringTok{"e"}\NormalTok{, }\AttributeTok{digits =} \DecValTok{3}\NormalTok{))}
-\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(reference\_display)}
-\end{Highlighting}
-\end{Shaded}
-
-{
+The independent two-arm PSG-shaped simulation has 7 control and 21
+treatment subjects, shared subject frailty, persistent burst/recovery
+states, and 420--800 minute recording windows. Paired visits share
+subject frailty. The 1.25 and 0.80 treatment multipliers are reciprocal
+shifts on the log-gap scale. Each design--alternative cell has 10,000
+datasets. Paired tests use 999 random swaps.
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3049}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1220}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1829}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0976}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2927}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2475}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1386}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2574}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1485}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1485}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0594}}@{}}
 
-\caption{\label{tbl-reference-checks}Numerical comparisons for
-Wang--Chang and PSH estimators. Missing differences indicate an
-unavailable reference package.}
+\caption{\label{tbl-psg}PSG-shaped simulation rejection probabilities
+with Monte Carlo standard errors.}
 
 \tabularnewline
 
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Scenario
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Estimator
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Reference
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Version
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Max\_absolute\_difference
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-100 subjects, 1-5 events & WC & survrec & 1.2.5 & 1.055e-15 \\
-100 subjects, 1-5 events & WC & newTestSurvRec & 1.0.2 & 3.333e-09 \\
-100 subjects, 1-5 events & PSH & survrec & 1.2.5 & 0.000e+00 \\
-100 subjects, 1-5 events & PSH & newTestSurvRec & 1.0.2 & 0.000e+00 \\
-80 subjects, 0-6 events & WC & survrec & 1.2.5 & 5.551e-17 \\
-80 subjects, 0-6 events & WC & newTestSurvRec & 1.0.2 & 4.999e-09 \\
-80 subjects, 0-6 events & PSH & survrec & 1.2.5 & 0.000e+00 \\
-80 subjects, 0-6 events & PSH & newTestSurvRec & 1.0.2 & 0.000e+00 \\
-
-\end{longtable}
-
-}
-
-These are software comparisons for the estimators of \citet{wang1999}
-and \citet{pena2001}. They are not reproductions of the simulation
-tables in those papers. In particular, \texttt{newTestSurvRec}'s
-\texttt{LRrec} pathway is associated with PSH-style estimation and is
-not a numerical reference for the Luo-Huang rank test.
-
-\textbf{Published-benchmark placeholder for Wang-Chang and Luo-Huang.}
-The curve in Figure~\ref{fig-curves}, the independent pooled-KM check,
-and Table~\ref{tbl-reference-checks} provide reproducible estimator
-checks. Direct numerical reproduction of the original Wang-Chang and
-Luo-Huang simulation tables \citep{wang1999, luo2011} remains a separate
-validation task requiring a matched design and transcribed published
-benchmarks. Zhao's results below assess a different rank-test
-construction and cannot fill that role. The existing K-group
-polysomnography (PSG) simulation is an application-specific extension
-check, not a reproduction of Luo-Huang's two-group study.
-
-\subsection{Simulation validation}\label{simulation-validation}
-
-\subsubsection{Zhao published-table
-comparison}\label{sec-zhao-validation}
-
-This section compares completed runs with the ``\textbf{New method}''
-columns of Tables 1--3 in \citet{zhao2020}. Table 1 reports the SD of
-the standardized null statistic; Table 2 reports one-sided type-I error
-at \(\alpha=0.025\); Table 3 reports power. LR, PP, and GB denote
-log-rank, Peto-Prentice, and Gehan-Breslow weights. OLR and Jung-Jeong
-columns are not used as benchmarks for this implementation because the
-manuscript evaluates the three Zhao extended tests, not the ordinary
-unadjusted log-rank or the separate Jung-Jeong clustered statistic.
-Those columns remain useful contextual comparators in the source paper
-but would answer a different validation question; they are not being
-claimed as reproduced by \texttt{zhao\_rank\_test()}.
-
-\texttt{data-raw/zhao-2020-table-simulations.R} defines 120 cells with
-four baseline distributions, three heterogeneity ranges, 100 subjects
-per arm, study end 180 days, and entry uniform on \((0,180)\). Subject
-gap multipliers follow \(Z\sim U(0.5,1.5)\), \(U(0.1,1.9)\), or
-\(U(0.01,1.99)\), labeled low, medium, and high heterogeneity. The
-intended numbers of simulated datasets are 100,000 per null cell and
-10,000 per power cell. Treatment gaps in Table 3 are multiplied by
-\(\exp(0.25)\) or \(\exp(0.5)\); for Weibull shape 2 these correspond to
-changes of 0.5 and 1 in \(-\log(\lambda)\).
-
-The baseline in the corrected generator match Table 1: exponential rate
-\(\exp(-4)\), Weibull shape 2 and scale \(\exp(4)\), log-normal
-parameters \((\mu,\sigma)=(4,0.5)\), and log-logistic survival
-\(S(t)=\{1+[\exp(-4)t]^2\}^{-1}\). The study-specific generator uses
-administrative censoring. Zhao used \texttt{survsim::rec.ev.surv()}
-\citep{survsim} and discussed an additional noninformative censoring
-mechanism without full parameter details in Section 3. Thus matching
-baseline distributions does not establish identical simulation designs.
-
-The apparent Weibull parameter difference is only a parameterization
-issue: Zhao's Table 1 writes \(S(t)=\exp(-\lambda t^p)\) with \(p=2\)
-and \(\lambda=\exp(-8)\). Since an R Weibull distribution uses
-\(S(t)=\exp\{-(t/\text{scale})^p\}\), the corresponding scale is
-\(\lambda^{-1/p}=\exp(4)\), exactly the value used by the generator. The
-exponential implementation uses rate \(\exp(-4)\), so its mean is
-\(\exp(4)\); the log-normal uses \texttt{meanlog\ =\ 4}, and the
-corrected log-logistic inverse draw uses scale \(\exp(4)\) and shape
-parameter \(0.5\). A 200,000-draw source-level sanity check gives means
-approximately 54.6, 48.4, 61.9, and 85.5 days for the four
-distributions, respectively, consistent with the paper's stated
-approximate means 55, 48, 62, and 86. The remaining differences from
-Zhao's published simulations are therefore design differences (notably
-the \texttt{survsim} generator and incompletely specified censoring
-mechanism), not an unintended \texttt{exp(4)}/\texttt{exp(-4)} scale
-inversion.
-
-The reference CSV, \texttt{data-raw/zhao-2020-published-tables.csv}, was
-transcribed from pages 93--95 of the publisher PDF. \textbf{Table 2 has
-a scale ambiguity:} its caption says ``(*100)'' but prints integers such
-as 27 and 25. We interpret these as 0.027 and 0.025, consistent with
-Section 3.2's nominal 0.025 level and interpretation. This is an
-explicit, unconfirmed correction; both raw printed values and
-interpreted probabilities are retained. Table 2 comparisons are
-conditional on this interpretation.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{zhao }\OtherTok{\textless{}{-}} \FunctionTok{manuscript\_zhao}\NormalTok{(repo\_root)}
-\NormalTok{zhao\_status }\OtherTok{\textless{}{-}} \FunctionTok{manuscript\_zhao\_status}\NormalTok{(zhao)}
-\NormalTok{zhao\_available }\OtherTok{\textless{}{-}} \FunctionTok{sum}\NormalTok{(zhao}\SpecialCharTok{$}\NormalTok{available)}
-\NormalTok{zhao\_comparable }\OtherTok{\textless{}{-}} \FunctionTok{sum}\NormalTok{(zhao}\SpecialCharTok{$}\NormalTok{available }\SpecialCharTok{\&}\NormalTok{ zhao}\SpecialCharTok{$}\NormalTok{design\_eligible)}
-\NormalTok{zhao\_discrepant }\OtherTok{\textless{}{-}} \FunctionTok{sum}\NormalTok{(zhao}\SpecialCharTok{$}\NormalTok{comparison }\SpecialCharTok{==} \StringTok{"discrepant"}\NormalTok{)}
-\NormalTok{zhao\_method }\OtherTok{\textless{}{-}} \ControlFlowTok{if}\NormalTok{ (zhao\_available) }\FunctionTok{unique}\NormalTok{(zhao}\SpecialCharTok{$}\NormalTok{variance\_method) }\ControlFlowTok{else} \StringTok{"not available"}
-\end{Highlighting}
-\end{Shaded}
-
-At this render, \textbf{120 of 120 cells} are available, of which 120
-satisfy the recorded design-eligibility checks. The variance convention
-recorded in these files is \textbf{pooled\_risk}. Availability is
-assessed from files, not scheduler status. Missing files are shown as
-\emph{Pending}; they do not contribute zero rejection rates or enter
-comparison summaries. \texttt{pooled\_risk} and the printed Equation 6
-group-risk convention (\texttt{zhao\_eq6}) remain distinct; the importer
-rejects mixtures of variance conventions and inconsistent settings. The
-\texttt{zhao\_eq6} comparison remains pending unless the separate
-variance-method array is run and imported from its isolated result
-directory.
-
-The cell-availability and design-eligibility counts are retained in the
-reproducibility artifacts, but are not presented as a scientific table
-in the manuscript. They are execution metadata rather than results for
-readers.
-
-\paragraph{Monte Carlo uncertainty and current
-findings}\label{monte-carlo-uncertainty-and-current-findings}
-
-For a rejection proportion \(\hat p\) based on \(B\) replicates, the
-Monte Carlo standard error is \(\{\hat p(1-\hat p)/B\}^{1/2}\).
-Rejection-rate intervals use the Wilson score interval: with
-\(z=z_{1-\alpha/2}\), center \((\hat p+z^2/(2B))/(1+z^2/B)\) and
-half-width \(z\{\hat p(1-\hat p)/B+z^2/(4B^2)\}^{1/2}/(1+z^2/B)\). For
-empirical SDs in Table 1 we use the normal-theory approximation
-\(\operatorname{MCSE}(s)=s/\sqrt{2(B-1)}\); replicate-level fourth
-moments are unavailable, so this is approximate. A cell receives an
-asterisk when
-
-\[
-|\widehat\theta_{\mathrm{local}}-\widehat\theta_{\mathrm{paper}}|
->1.96\sqrt{\operatorname{MCSE}_{\mathrm{local}}^2+
-             \operatorname{MCSE}_{\mathrm{paper}}^2}+0.0005.
-\]
-
-The last term allows half a unit of rounding in the published tables.
-The calculation assumes independent simulation runs and uses the paper's
-replicate counts. It is an exploratory cellwise discrepancy screen, not
-an equivalence test or a multiplicity-adjusted global validation rule. A
-cell without an asterisk is not proven equivalent. Nominal calibration
-is assessed separately in the exported CSV by exact binomial tests
-against 0.025, with Holm adjustment across the 36 planned Table 2 cells.
-
-Among the 120 comparable completed cells, \textbf{82 are discrepant}
-under the criterion above.
-
-Across 72 available power cells, present minus published power ranges
-from \textbf{+0.46 to +33.44 percentage points}. These results require
-investigation of the generator/censoring design and variance convention
-before claiming published-table reproduction.
-
-Under the stated, unconfirmed Table 2 scale interpretation, \textbf{30
-of 36} local rejection rates are compatible with Zhao's printed values,
-while \textbf{13 of 36} differ from nominal one-sided \(\alpha=0.025\)
-after Holm adjustment. All 12 available LR cells reject more often than
-2.5\%. Agreement with the published empirical rates and calibration to
-the nominal level are distinct checks.
-
-The original RDS files retain summary moments, not individual simulated
-statistics or failed-p-value counts. Consequently, the null histogram in
-Zhao's Figure 1 cannot be reconstructed from this batch. No histogram is
-inferred from a mean and SD. The figure below instead compares the
-reported quantities directly, while the following three tables retain
-the distribution, heterogeneity, alternative, and LR/PP/GB arrangement
-of Zhao's tables.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\FunctionTok{manuscript\_zhao\_plot}\NormalTok{(zhao)}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{figure}[H]
-
-\centering{
-
-\pandocbounded{\includegraphics[keepaspectratio]{jss-manuscript_files/figure-pdf/fig-zhao-comparison-1.pdf}}
-
-}
-
-\caption{\label{fig-zhao-comparison}Published versus study simulation
-summaries. The dashed line is equality. Bars show simulation 95\% Monte
-Carlo intervals (normal approximation for SDs, Wilson intervals for
-rejection rates). Paper uncertainty and rounding also enter the
-discrepancy screen. Only available, design-eligible cells are plotted.}
-
-\end{figure}%
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}\FunctionTok{manuscript\_zhao\_table}\NormalTok{(zhao, }\StringTok{"table1"}\NormalTok{), }\AttributeTok{booktabs =} \ConstantTok{TRUE}\NormalTok{,}
-             \AttributeTok{align =} \FunctionTok{c}\NormalTok{(}\StringTok{"l"}\NormalTok{, }\StringTok{"l"}\NormalTok{, }\FunctionTok{rep}\NormalTok{(}\StringTok{"r"}\NormalTok{, }\DecValTok{6}\NormalTok{)))}
-\end{Highlighting}
-\end{Shaded}
-
-{
-
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1494}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0920}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2069}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0920}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1839}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0920}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1839}}@{}}
-
-\caption{\label{tbl-zhao-null-sd}Comparison with Zhao Table 1: empirical
-SD of the standardized null statistic at medium heterogeneity. LR =
-log-rank, PP = Peto-Prentice, and GB = Gehan-Breslow. Parentheses
-contain simulation Monte Carlo SEs; an asterisk marks a discrepancy.}
-
-\tabularnewline
-
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Distribution
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-LR Zhao
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-LR local (MCSE)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-PP Zhao
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-PP local (MCSE)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-GB Zhao
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-GB local (MCSE)
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-exponential & 1.007 & 1.0224 (0.0023) * & 1.005 & 1.0010 (0.0022) &
-1.004 & 1.0092 (0.0023) \\
-weibull & 1.015 & 1.0306 (0.0023) * & 1.007 & 1.0051 (0.0022) & 1.003 &
-1.0035 (0.0022) \\
-lognormal & 1.009 & 1.0238 (0.0023) * & 1.006 & 1.0046 (0.0022) & 1.003
-& 1.0020 (0.0022) \\
-loglogistic & 1.009 & 1.0189 (0.0023) * & 0.997 & 0.9997 (0.0022) &
-0.998 & 1.0040 (0.0022) \\
-
-\end{longtable}
-
-}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}\FunctionTok{manuscript\_zhao\_table}\NormalTok{(zhao, }\StringTok{"table2"}\NormalTok{), }\AttributeTok{booktabs =} \ConstantTok{TRUE}\NormalTok{,}
-             \AttributeTok{align =} \FunctionTok{c}\NormalTok{(}\StringTok{"l"}\NormalTok{, }\StringTok{"l"}\NormalTok{, }\FunctionTok{rep}\NormalTok{(}\StringTok{"r"}\NormalTok{, }\DecValTok{6}\NormalTok{)))}
-\end{Highlighting}
-\end{Shaded}
-
-{
-
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1386}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1287}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0792}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1782}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0792}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1584}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0792}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1584}}@{}}
-
-\caption{\label{tbl-zhao-type1}Comparison with Zhao Table 2: one-sided
-type-I error probabilities. LR = log-rank, PP = Peto-Prentice, and GB =
-Gehan-Breslow. Published integers are divided by 1000 as explained in
-the text. Parentheses contain simulation Monte Carlo SEs; an asterisk
-marks a discrepancy.}
-
-\tabularnewline
-
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Heterogeneity
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Distribution
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-LR Zhao
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-LR local (MCSE)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-PP Zhao
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-PP local (MCSE)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-GB Zhao
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-GB local (MCSE)
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-low & exponential & 0.027 & 0.0280 (0.0005) & 0.026 & 0.0262 (0.0005) &
-0.026 & 0.0250 (0.0005) \\
-low & weibull & 0.029 & 0.0301 (0.0005) & 0.026 & 0.0259 (0.0005) &
-0.025 & 0.0254 (0.0005) \\
-low & lognormal & 0.027 & 0.0301 (0.0005) * & 0.025 & 0.0265 (0.0005) &
-0.026 & 0.0250 (0.0005) \\
-low & loglogistic & 0.026 & 0.0286 (0.0005) * & 0.026 & 0.0255 (0.0005)
-& 0.025 & 0.0252 (0.0005) \\
-medium & exponential & 0.026 & 0.0284 (0.0005) * & 0.025 & 0.0255
-(0.0005) & 0.026 & 0.0258 (0.0005) \\
-medium & weibull & 0.027 & 0.0285 (0.0005) & 0.026 & 0.0259 (0.0005) &
-0.025 & 0.0263 (0.0005) \\
-medium & lognormal & 0.025 & 0.0277 (0.0005) * & 0.025 & 0.0251 (0.0005)
-& 0.025 & 0.0257 (0.0005) \\
-medium & loglogistic & 0.026 & 0.0275 (0.0005) & 0.025 & 0.0254 (0.0005)
-& 0.025 & 0.0243 (0.0005) \\
-high & exponential & 0.026 & 0.0269 (0.0005) & 0.026 & 0.0272 (0.0005) &
-0.025 & 0.0249 (0.0005) \\
-high & weibull & 0.025 & 0.0282 (0.0005) * & 0.025 & 0.0256 (0.0005) &
-0.024 & 0.0251 (0.0005) \\
-high & lognormal & 0.026 & 0.0277 (0.0005) & 0.026 & 0.0248 (0.0005) &
-0.025 & 0.0253 (0.0005) \\
-high & loglogistic & 0.025 & 0.0277 (0.0005) * & 0.025 & 0.0262 (0.0005)
-& 0.024 & 0.0250 (0.0005) \\
-
-\end{longtable}
-
-}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}\FunctionTok{manuscript\_zhao\_table}\NormalTok{(zhao, }\StringTok{"table3"}\NormalTok{), }\AttributeTok{booktabs =} \ConstantTok{TRUE}\NormalTok{,}
-             \AttributeTok{align =} \FunctionTok{c}\NormalTok{(}\StringTok{"l"}\NormalTok{, }\StringTok{"l"}\NormalTok{, }\StringTok{"r"}\NormalTok{, }\FunctionTok{rep}\NormalTok{(}\StringTok{"r"}\NormalTok{, }\DecValTok{6}\NormalTok{)))}
-\end{Highlighting}
-\end{Shaded}
-
-{
-
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1167}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1083}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1250}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0667}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1500}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0667}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1500}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0667}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1500}}@{}}
-
-\caption{\label{tbl-zhao-power}Comparison with Zhao Table 3: one-sided
-power probabilities. LR = log-rank, PP = Peto-Prentice, and GB =
-Gehan-Breslow. Parentheses contain simulation Monte Carlo SEs; an
-asterisk marks a discrepancy. The log-time shift is 0.25 or 0.5 for all
-four distributions.}
-
-\tabularnewline
-
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Heterogeneity
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Distribution
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Log-time shift
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-LR Zhao
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-LR local (MCSE)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-PP Zhao
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-PP local (MCSE)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-GB Zhao
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-GB local (MCSE)
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-low & exponential & 0.25 & 0.212 & 0.3209 (0.0047) * & 0.207 & 0.3172
-(0.0047) * & 0.181 & 0.2994 (0.0046) * \\
-low & exponential & 0.50 & 0.601 & 0.8085 (0.0039) * & 0.595 & 0.8111
-(0.0039) * & 0.532 & 0.7858 (0.0041) * \\
-low & weibull & 0.25 & 0.460 & 0.7437 (0.0044) * & 0.454 & 0.7326
-(0.0044) * & 0.391 & 0.7254 (0.0045) * \\
-low & weibull & 0.50 & 0.948 & 0.9985 (0.0004) * & 0.948 & 0.9990
-(0.0003) * & 0.910 & 0.9980 (0.0004) * \\
-low & lognormal & 0.25 & 0.620 & 0.7083 (0.0045) * & 0.645 & 0.7904
-(0.0041) * & 0.664 & 0.7836 (0.0041) * \\
-low & lognormal & 0.50 & 0.989 & 0.9982 (0.0004) * & 0.992 & 0.9996
-(0.0002) * & 0.995 & 0.9996 (0.0002) * \\
-low & loglogistic & 0.25 & 0.325 & 0.3898 (0.0049) * & 0.334 & 0.4375
-(0.0050) * & 0.334 & 0.4448 (0.0050) * \\
-low & loglogistic & 0.50 & 0.828 & 0.9003 (0.0030) * & 0.846 & 0.9396
-(0.0024) * & 0.852 & 0.9430 (0.0023) * \\
-medium & exponential & 0.25 & 0.180 & 0.2384 (0.0043) * & 0.180 & 0.2462
-(0.0043) * & 0.164 & 0.2438 (0.0043) * \\
-medium & exponential & 0.50 & 0.519 & 0.6914 (0.0046) * & 0.521 & 0.6996
-(0.0046) * & 0.482 & 0.6765 (0.0047) * \\
-medium & weibull & 0.25 & 0.294 & 0.4871 (0.0050) * & 0.287 & 0.4410
-(0.0050) * & 0.247 & 0.4140 (0.0049) * \\
-medium & weibull & 0.50 & 0.786 & 0.9560 (0.0021) * & 0.781 & 0.9365
-(0.0024) * & 0.718 & 0.9230 (0.0027) * \\
-medium & lognormal & 0.25 & 0.361 & 0.4834 (0.0050) * & 0.360 & 0.4557
-(0.0050) * & 0.330 & 0.4405 (0.0050) * \\
-medium & lognormal & 0.50 & 0.869 & 0.9573 (0.0020) * & 0.872 & 0.9537
-(0.0021) * & 0.834 & 0.9335 (0.0025) * \\
-medium & loglogistic & 0.25 & 0.242 & 0.2954 (0.0046) * & 0.247 & 0.3174
-(0.0047) * & 0.230 & 0.3086 (0.0046) * \\
-medium & loglogistic & 0.50 & 0.695 & 0.7856 (0.0041) * & 0.711 & 0.8162
-(0.0039) * & 0.688 & 0.7989 (0.0040) * \\
-high & exponential & 0.25 & 0.169 & 0.2347 (0.0042) * & 0.165 & 0.2114
-(0.0041) * & 0.149 & 0.2096 (0.0041) * \\
-high & exponential & 0.50 & 0.478 & 0.6408 (0.0048) * & 0.471 & 0.6316
-(0.0048) * & 0.422 & 0.5967 (0.0049) * \\
-high & weibull & 0.25 & 0.255 & 0.4456 (0.0050) * & 0.242 & 0.3630
-(0.0048) * & 0.193 & 0.3300 (0.0047) * \\
-high & weibull & 0.50 & 0.710 & 0.9273 (0.0026) * & 0.683 & 0.8763
-(0.0033) * & 0.574 & 0.8399 (0.0037) * \\
-high & lognormal & 0.25 & 0.310 & 0.4345 (0.0050) * & 0.293 & 0.3825
-(0.0049) * & 0.251 & 0.3481 (0.0048) * \\
-high & lognormal & 0.50 & 0.800 & 0.9223 (0.0027) * & 0.781 & 0.8880
-(0.0032) * & 0.703 & 0.8541 (0.0035) * \\
-high & loglogistic & 0.25 & 0.210 & 0.2705 (0.0044) * & 0.212 & 0.2647
-(0.0044) * & 0.191 & 0.2533 (0.0043) * \\
-high & loglogistic & 0.50 & 0.614 & 0.7315 (0.0044) * & 0.617 & 0.7378
-(0.0044) * & 0.569 & 0.7057 (0.0046) * \\
-
-\end{longtable}
-
-}
-
-The complete pooled-risk run supplies all 120 published-table cells.
-Rendering uses these stored summaries and does not start simulations.
-The separate \texttt{zhao\_eq6} variance convention should be rendered
-from its own result directory so the two implementations are not pooled.
-Published-table reproduction remains unresolved because all Table 3
-power cells differ from the reported values and the local
-recurrence/censoring generator is not identical to the paper's
-incompletely specified design.
-
-\subsubsection{Polysomnography-bout simulation
-study}\label{polysomnography-bout-simulation-study}
-
-Polysomnography (PSG) records sleep in scored 30-second epochs. For a
-selected sleep stage, consecutive epochs assigned that stage can be
-run-length encoded into bouts, and the gaps between bouts form recurrent
-gap times. The supplement simulation is designed to resemble that
-structure, with: (i) subject frailty, (ii) visit effects, (iii)
-persistent burst/recovery states, (iv) empirically calibrated 420--800
-minute recordings (median 565 minutes) with terminal censoring, (v)
-unequal independent-arm sizes (7 control, 21 treatment), and (vi) paired
-visits with shared participant frailty. Under the null, treatment and
-control gaps have the same distribution. The corresponding PSG-bout data
-should not be assumed to satisfy the IID gap assumption required for a
-renewal interpretation of PSH; stage dependence, subject frailty, and
-bout-state persistence are precisely reasons to prefer the Wang-Chang
-estimand and clustered inference there. Power alternatives multiply
-treatment gaps by 1.25 (longer bouts) or 0.80 (shorter bouts). The
-script evaluates \(G_0^*\), \(G_1^*\), the Zhao pooled-risk
-implementation, and paired label permutations where appropriate.
-
-The completed study used 10,000 simulated data sets per
-design--alternative cell and 999 random label swaps for each
-paired-visit analysis. Thus, under an exactly calibrated 0.05 test, the
-Monte Carlo standard error of an observed null rejection proportion is
-about 0.0022; a difference of a few tenths of a percentage point from
-0.05 is expected simulation variation, rather than evidence of size
-distortion. This distinction is important here because the PSG-shaped
-generator deliberately includes both serial within-visit dependence and
-substantial subject heterogeneity.
-
-For the paired design, the observed null rejection rates were 0.0516 for
-the paired \(G_0^*\) permutation test and 0.0503 for paired \(G_1^*\).
-Both are compatible with the nominal 0.05 level (respectively 0.7 and
-0.1 Monte Carlo standard errors above the target). In the independent,
-unequal-arm design, \(G_1^*\) rejected in 0.0481 of null samples, also
-compatible with nominal size. The corresponding \(G_0^*\) rate was
-0.0577 (Monte Carlo SE 0.0023; 95\% binomial interval 0.0532--0.0625),
-3.3 Monte Carlo standard errors above 0.05. This is evidence of modest
-anti-conservatism for the unweighted statistic in this particular small,
-1:3 allocation scenario, not a general claim about its asymptotic size.
-The default Zhao pooled-risk log-rank sensitivity produced the same
-rejection proportions as \(G_0^*\) in all independent-arm cells, so it
-does not provide an independent confirmation of calibration in this
-design. This equality is algebraic, not a coincidental simulation
-result: at log-rank weight, the Zhao score is \(W=\sum_i s_i\), whereas
-the Luo--Huang statistic is \(G_0^*=W/n\). With the pooled-risk
-denominator, their subject residual is the same
-\(\psi_i=s_i-\sum_j R_{ij}dN_j(Z_i-\bar Z_j)/R_j\); consequently their
-standardized statistics, and hence two-sided p-values, are identical.
-The \texttt{zhao} row is therefore a software cross-check, rather than a
-separate power comparison. A genuinely distinct Zhao sensitivity
-analysis must use the printed group-risk (\texttt{zhao\_eq6}) residual
-convention.
-
-The power results show useful, but moderate, sensitivity at the
-available 28-visit scale. For paired visits, rejection probabilities
-were 0.373 and 0.415 for \(G_0^*\) and 0.425 and 0.476 for \(G_1^*\)
-under the 1.25 and 0.80 gap multipliers, respectively. For independent
-unequal arms, they were 0.171 and 0.093 for \(G_0^*\), versus 0.122 and
-0.110 for \(G_1^*\). These directional and weight-specific differences
-are expected in a non-renewal mixture of short bursts and longer
-recovery gaps; they should not be read as a universal ranking of the
-weights. Finally, applying the unpaired Zhao test to paired data was
-extremely conservative under the null (0.0007) and had rejection rates
-only 0.0465 and 0.0512 under the alternatives. It is included solely as
-a warning about ignoring pairing, whereas the paired permutation
-analyses are the valid comparisons for that design. It is not a
-permutation test: its visit-level sandwich variance omits the
-within-pair covariance. Because the two visits share frailty, the
-relevant paired contrast has a negative covariance term,
-\(-2\operatorname{Cov}(\psi_{i,\mathrm{control}},\psi_{i,\mathrm{treatment}})\),
-which reduces its variance when the residuals are positively correlated.
-Omitting that term overestimates the variance, shrinks the standardized
-score, and explains the extreme conservatism.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{psg\_file }\OtherTok{\textless{}{-}} \FunctionTok{Sys.getenv}\NormalTok{(}\StringTok{"PSG\_RESULTS\_FILE"}\NormalTok{, }\FunctionTok{file.path}\NormalTok{(repo\_root, }\StringTok{"data{-}raw/psg{-}validation{-}results.rds"}\NormalTok{))}
-\ControlFlowTok{if}\NormalTok{ (}\SpecialCharTok{!}\FunctionTok{grepl}\NormalTok{(}\StringTok{"\^{}(/|[A{-}Za{-}z]:)"}\NormalTok{, psg\_file)) psg\_file }\OtherTok{\textless{}{-}} \FunctionTok{file.path}\NormalTok{(repo\_root, psg\_file)}
-\ControlFlowTok{if}\NormalTok{ (}\FunctionTok{file.exists}\NormalTok{(psg\_file)) \{}
-\NormalTok{  psg\_object }\OtherTok{\textless{}{-}} \FunctionTok{readRDS}\NormalTok{(psg\_file)}
-  \CommentTok{\# Aggregated files contain both the displayed summary and raw p{-}values.}
-  \CommentTok{\# Accept a summary data frame too, for compatibility with early exports.}
-\NormalTok{  psg\_results }\OtherTok{\textless{}{-}} \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{is.list}\NormalTok{(psg\_object) }\SpecialCharTok{\&\&} \StringTok{"summary"} \SpecialCharTok{\%in\%} \FunctionTok{names}\NormalTok{(psg\_object)) \{}
-\NormalTok{    psg\_object}\SpecialCharTok{$}\NormalTok{summary}
-\NormalTok{  \} }\ControlFlowTok{else}\NormalTok{ \{}
-\NormalTok{    psg\_object}
-\NormalTok{  \}}
-  \FunctionTok{stopifnot}\NormalTok{(}\FunctionTok{is.data.frame}\NormalTok{(psg\_results),}
-    \FunctionTok{all}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"design"}\NormalTok{, }\StringTok{"alternative"}\NormalTok{, }\StringTok{"method"}\NormalTok{, }\StringTok{"n\_sim"}\NormalTok{, }\StringTok{"B"}\NormalTok{, }\StringTok{"rejection\_rate"}\NormalTok{, }\StringTok{"monte\_carlo\_se"}\NormalTok{) }\SpecialCharTok{\%in\%} \FunctionTok{names}\NormalTok{(psg\_results)))}
-  \FunctionTok{cat}\NormalTok{(}\StringTok{"Completed PSG summaries are shown with their actual replicate and permutation counts.}\SpecialCharTok{\textbackslash{}n\textbackslash{}n}\StringTok{"}\NormalTok{)}
-  \FunctionTok{print}\NormalTok{(knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(psg\_results, }\AttributeTok{digits =} \DecValTok{4}\NormalTok{))}
-\NormalTok{\} }\ControlFlowTok{else}\NormalTok{ \{}
-  \FunctionTok{cat}\NormalTok{(}\StringTok{"**Results placeholder.** No combined PSG result file is available. Set \textasciigrave{}PSG\_RESULTS\_FILE\textasciigrave{} to select a result file.}\SpecialCharTok{\textbackslash{}n\textbackslash{}n}\StringTok{"}\NormalTok{)}
-\NormalTok{\}}
-\end{Highlighting}
-\end{Shaded}
-
-Completed PSG summaries are shown with their actual replicate and
-permutation counts.
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2381}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1333}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2476}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0571}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0381}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 design
@@ -1316,257 +469,126 @@ method
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 rejection\_rate
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-n\_sim
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 monte\_carlo\_se
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-B
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-paired\_visits & longer\_bouts & paired\_perm\_rho0 & 0.3726 & 10000 &
-0.0048 & 999 \\
-paired\_visits & null & paired\_perm\_rho0 & 0.0516 & 10000 & 0.0022 &
-999 \\
-paired\_visits & shorter\_bouts & paired\_perm\_rho0 & 0.4151 & 10000 &
-0.0049 & 999 \\
-paired\_visits & longer\_bouts & paired\_perm\_rho1 & 0.4248 & 10000 &
-0.0049 & 999 \\
-paired\_visits & null & paired\_perm\_rho1 & 0.0503 & 10000 & 0.0022 &
-999 \\
-paired\_visits & shorter\_bouts & paired\_perm\_rho1 & 0.4761 & 10000 &
-0.0050 & 999 \\
-independent\_unequal\_arms & longer\_bouts & wc\_rho0 & 0.1707 & 10000 &
-0.0038 & 999 \\
-independent\_unequal\_arms & null & wc\_rho0 & 0.0577 & 10000 & 0.0023 &
-999 \\
-independent\_unequal\_arms & shorter\_bouts & wc\_rho0 & 0.0926 & 10000
-& 0.0029 & 999 \\
-independent\_unequal\_arms & longer\_bouts & wc\_rho1 & 0.1221 & 10000 &
-0.0033 & 999 \\
-independent\_unequal\_arms & null & wc\_rho1 & 0.0481 & 10000 & 0.0021 &
-999 \\
-independent\_unequal\_arms & shorter\_bouts & wc\_rho1 & 0.1100 & 10000
-& 0.0031 & 999 \\
-independent\_unequal\_arms & longer\_bouts & zhao & 0.1707 & 10000 &
-0.0038 & 999 \\
-independent\_unequal\_arms & null & zhao & 0.0577 & 10000 & 0.0023 &
-999 \\
-independent\_unequal\_arms & shorter\_bouts & zhao & 0.0926 & 10000 &
-0.0029 & 999 \\
-paired\_visits & longer\_bouts & zhao\_unpaired\_sensitivity & 0.0465 &
-10000 & 0.0021 & 999 \\
-paired\_visits & null & zhao\_unpaired\_sensitivity & 0.0007 & 10000 &
-0.0003 & 999 \\
-paired\_visits & shorter\_bouts & zhao\_unpaired\_sensitivity & 0.0512 &
-10000 & 0.0022 & 999 \\
-\end{longtable}
-}
-
-\subsubsection{K-group application-specific size and
-power}\label{k-group-application-specific-size-and-power}
-
-The K-group extension was evaluated in 20,000 independent null data sets
-with 30, 45, and 60 subjects per group and in 20,000 data sets under an
-ordered alternative (gap multipliers 1.0, 1.2, and 0.8). Under the null,
-\texttt{wc\_logrank\_k()} rejected 6.775\% of samples (exact 95\%
-binomial interval, 6.43\%--7.13\%), above the nominal 5\% level. The
-interval is narrow enough to rule out Monte Carlo variation as the
-explanation. Under the ordered alternative, rejection was 88.2\% (Monte
-Carlo SE 0.0023). The null result is a calibration concern for this
-three-group, unequal-allocation design. The statistic uses a
-subject-level sandwich covariance with an asymptotic chi-square
-reference; finite-sample Wald calibration is a plausible source, but the
-current run does not isolate it from the score/covariance construction
-or the serial burst/recovery data process. A follow-up varies total
-sample size and allocation to distinguish these explanations. This is an
-application- specific extension study, not a published numerical
-benchmark from \citet{luo2011}.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{k\_file }\OtherTok{\textless{}{-}} \FunctionTok{file.path}\NormalTok{(repo\_root, }\StringTok{"data{-}raw/wc{-}logrank{-}k{-}validation{-}results/wc{-}logrank{-}k{-}validation{-}results.csv"}\NormalTok{)}
-\ControlFlowTok{if}\NormalTok{ (}\FunctionTok{file.exists}\NormalTok{(k\_file)) \{}
-\NormalTok{  k\_results }\OtherTok{\textless{}{-}} \FunctionTok{read.csv}\NormalTok{(k\_file)}
-  \FunctionTok{stopifnot}\NormalTok{(}\FunctionTok{all}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"scenario"}\NormalTok{, }\StringTok{"rejection\_rate"}\NormalTok{, }\StringTok{"mc\_se"}\NormalTok{, }\StringTok{"n\_sim"}\NormalTok{) }\SpecialCharTok{\%in\%} \FunctionTok{names}\NormalTok{(k\_results)))}
-  \FunctionTok{print}\NormalTok{(knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(k\_results, }\AttributeTok{digits =} \DecValTok{4}\NormalTok{))}
-\NormalTok{\} }\ControlFlowTok{else}\NormalTok{ \{}
-  \FunctionTok{cat}\NormalTok{(}\StringTok{"**Results placeholder.** No K{-}group output is available.}\SpecialCharTok{\textbackslash{}n\textbackslash{}n}\StringTok{"}\NormalTok{)}
-\NormalTok{\}}
-\end{Highlighting}
-\end{Shaded}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1216}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.2027}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0946}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0811}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1216}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0946}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1081}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1757}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-scenario
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-rejection\_rate
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-mc\_se
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 n\_sim
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-rejected
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-ci\_low
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-ci\_high
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-null\_p\_value
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-null & 0.0678 & 0.0018 & 20000 & 1355 & 0.0643 & 0.0713 & 0 \\
-ordered & 0.8820 & 0.0023 & 20000 & 17640 & 0.8774 & 0.8864 & NA \\
+paired\_visits & longer\_bouts & paired\_perm\_rho0 & 0.3726 & 0.0048 &
+10000 \\
+paired\_visits & null & paired\_perm\_rho0 & 0.0516 & 0.0022 & 10000 \\
+paired\_visits & shorter\_bouts & paired\_perm\_rho0 & 0.4151 & 0.0049 &
+10000 \\
+paired\_visits & longer\_bouts & paired\_perm\_rho1 & 0.4248 & 0.0049 &
+10000 \\
+paired\_visits & null & paired\_perm\_rho1 & 0.0503 & 0.0022 & 10000 \\
+paired\_visits & shorter\_bouts & paired\_perm\_rho1 & 0.4761 & 0.0050 &
+10000 \\
+independent\_unequal\_arms & longer\_bouts & wc\_rho0 & 0.1707 & 0.0038
+& 10000 \\
+independent\_unequal\_arms & null & wc\_rho0 & 0.0577 & 0.0023 &
+10000 \\
+independent\_unequal\_arms & shorter\_bouts & wc\_rho0 & 0.0926 & 0.0029
+& 10000 \\
+independent\_unequal\_arms & longer\_bouts & wc\_rho1 & 0.1221 & 0.0033
+& 10000 \\
+independent\_unequal\_arms & null & wc\_rho1 & 0.0481 & 0.0021 &
+10000 \\
+independent\_unequal\_arms & shorter\_bouts & wc\_rho1 & 0.1100 & 0.0031
+& 10000 \\
+independent\_unequal\_arms & longer\_bouts & zhao & 0.1707 & 0.0038 &
+10000 \\
+independent\_unequal\_arms & null & zhao & 0.0577 & 0.0023 & 10000 \\
+independent\_unequal\_arms & shorter\_bouts & zhao & 0.0926 & 0.0029 &
+10000 \\
+paired\_visits & longer\_bouts & zhao\_unpaired\_sensitivity & 0.0465 &
+0.0021 & 10000 \\
+paired\_visits & null & zhao\_unpaired\_sensitivity & 0.0007 & 0.0003 &
+10000 \\
+paired\_visits & shorter\_bouts & zhao\_unpaired\_sensitivity & 0.0512 &
+0.0022 & 10000 \\
+
 \end{longtable}
-}
+
+Under the null, paired permutation rejection was 0.0516 for
+\texttt{rho\ =\ 0} and 0.0503 for \texttt{rho\ =\ 1}; both are
+compatible with 0.05 at the simulation's precision. In the independent
+arms, \texttt{rho\ =\ 0} rejected 0.0577 (Monte Carlo SE 0.0023; 95\%
+binomial interval 0.0532--0.0625), while \texttt{rho\ =\ 1} rejected
+0.0481. The former is modest anti-conservatism in this small, unequal
+design. Its Zhao pooled-risk log-rank row has the same p-values
+algebraically.
+
+Under the 1.25 and 0.80 multipliers, paired \texttt{rho\ =\ 0} rejection
+was 0.373 and 0.415; paired \texttt{rho\ =\ 1} rejection was 0.425 and
+0.476. Independent-arm \texttt{rho\ =\ 0} rejection was 0.171 and 0.093;
+\texttt{rho\ =\ 1} rejection was 0.122 and 0.110. These values describe
+power for this generator, not a universal ranking of weights. The
+unpaired Zhao sensitivity applied to paired visits rejected 0.0007 under
+the null and 0.0465 and 0.0512 under the alternatives, illustrating the
+effect of ignoring pairing.
+
+A separate K-group design used 30, 45, and 60 subjects, 360--480 minute
+windows, and 20,000 datasets per scenario. The chi-square Wald test
+rejected 6.775\% under the null (95\% binomial interval 6.43\%--7.13\%);
+the ordered alternative gave 88.2\% power (Monte Carlo SE 0.0023). This
+is a calibration concern for the extension.
+
+The pooled-risk Zhao validation compared 120 cells with published Tables
+1--3. Under its stated exploratory Monte Carlo discrepancy screen, 38
+cells were compatible and 82 discrepant, including all 72 power cells.
+The comparison does not establish published-table reproduction. The full
+table, design differences, and scale interpretation appear in the
+technical supplement.
+
+\subsection{Related software}\label{related-software}
+
+\texttt{survrec} provides WC and PSH estimators \citep{survrec}.
+\texttt{newTestSurvRec} provides recurrent-curve tests, but its
+\texttt{Dif.Surv.Rec()} pathway uses a PSH-style fit and event-time
+variance rather than Zhao's WC subject residuals \citep{newtestsurvrec}.
+\texttt{reda} and \texttt{mets} address calendar-time mean cumulative
+functions. Their tests complement the gap-time and RCIF functions here.
+
+\subsection{Discussion and
+limitations}\label{discussion-and-limitations}
+
+The package makes the subject-weighted gap-time target and its
+comparison explicit. The original WC model assumes gaps are iid
+conditional on a baseline variable and censoring is independent of both
+that variable and the gap sequence \citep{wang1999}. Persistent state
+dependence and time-of-night drift can violate those conditions.
+
+In a pilot with the same conditional gap generator in both arms,
+different recording-window lengths plus time-of-night drift changed the
+observed marginal gap distribution. A 1,000-dataset check rejected 0.425
+(Monte Carlo SE 0.0156); removing drift while retaining unequal windows
+gave 0.049 (0.0068), and equalizing windows while retaining drift gave
+0.051 (0.0070). The 0.425 result is a warning about the observation
+regime, not a type-I error estimate under equal marginal curves.
+
+The K-group Wald statistic needs calibration across subject counts,
+allocations, and gap processes. The Zhao printed Equation 6 and
+pooled-risk variance conventions require separate validation. A real PSG
+analysis also needs data access and state-aware bout rules.
+
+\subsection{Computational details}\label{computational-details}
+
+We initialized random seeds in the simulation drivers. The package's
+current weighted risk-set helper builds dense subject-by-event-time
+matrices. Its run time grows sharply when almost every gap time is
+unique. Reproduction commands, complete benchmark tables, reference
+checks, and source manifests are in the technical supplement.
 
 \subsection{Use of AI-assisted
 development}\label{use-of-ai-assisted-development}
 
-AI assistance was used during development to help locate and summarize
-published methods, draft documentation and simulation scaffolding,
-translate published formulas into candidate R code, and propose test
-cases. AI output was not treated as statistical validation. Candidate
-implementations were reviewed against the cited formulas. The executable
-checks below assess WC and PSH against independent R packages; these
-checks do not validate every rank test or competing-risk procedure.
-
-\subsection{Discussion}\label{discussion}
-
-The main contribution of \texttt{recurSurvTests} is not a claim that one
-estimator or test fits every recurrent-event question. Rather, it makes
-the choice visible: PSH/pooled KM for a renewal/IID gap interpretation,
-Wang-Chang for marginal gap-time survival with event-count weighting,
-Luo-Huang for the corresponding weighted-risk-set rank comparison,
-Zhao-style sensitivity analyses, and RCIF methods for recurrent
-competing risks. The reference checks connect the new implementations to
-legacy software, while the simulation infrastructure makes remaining
-empirical questions reproducible rather than implicit.
-
-Future work includes comparing the Zhao pooled-risk and printed Equation
-6 variance conventions, resolving the observed published-table power
-discrepancies, completing the two-group power grid, investigating
-finite-sample calibration of the K-group extension, and comparing
-nonparametric tests with marginal and frailty regression models on
-planned sleep-bout applications.
-
-\subsubsection{What must be run before a complete manuscript
-render}\label{what-must-be-run-before-a-complete-manuscript-render}
-
-The ordinary examples, estimator/reference checks, table formatting, and
-manuscript rendering are local and do not launch simulations. The
-remaining optional outputs have different costs:
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Output
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Driver
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Recommended execution
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Input needed by render
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Zhao Tables 1--3, pooled risk &
-\texttt{data-raw/zhao-2020-table-simulations.R} via
-\texttt{zhao-2020-table-simulations.sbatch} & Complete: 120 tasks;
-report aggregates locally. &
-\texttt{data-raw/zhao-2020-table-simulations/};
-\texttt{docs/zhao-validation/report.md}. \\
-Zhao Tables 1--3, printed Equation 6 & Same driver with
-\texttt{ZHAO\_VARIANCE\_METHOD=zhao\_eq6} & Pending: run the 120-task
-HPC array; keep outputs in its separate method directory, then generate
-the report and variance comparison. &
-\texttt{data-raw/zhao-2020-table-simulations-zhao\_eq6/}. \\
-PSG-bout study & \texttt{data-raw/psg-validation-simulations.R} via its
-Slurm array & Complete: 10,000 replicates per cell and 999 paired
-permutations. & \texttt{data-raw/psg-validation-results.rds}. \\
-K-group size/power study &
-\texttt{data-raw/wc-logrank-k-validation-simulation.R} via its Slurm
-array & Complete: 20,000 replicates per scenario; null size was 6.775\%,
-so calibration follow-up is required. &
-\texttt{data-raw/wc-logrank-k-validation-results/}. \\
-Two-group power grid & \texttt{data-raw/wc-logrank-power/simulate.R} via
-its Slurm array & Designed: 5,000 replicates per cell across N and
-effect size. & \texttt{data-raw/wc-logrank-power/}. \\
-Curve-interval coverage &
-\texttt{data-raw/curve-ci-coverage-simulation.R} & HPC recommended:
-25,000-subject truth plus 1,000 data sets and 999 bootstraps. Verify
-task partitioning/aggregation before submitting the current array
-wrapper. & \texttt{data-raw/curve-ci-coverage-results.rds} (not
-currently available). \\
-Zhao report aggregation &
-\texttt{data-raw/zhao-2020-validation-report.R} & Local; it reads
-completed task outputs and does not simulate. & Existing task RDS
-files. \\
-Final manuscript artifacts & \texttt{data-raw/reproduce-manuscript.R} &
-Local; runs Quarto and writes public tables plus internal metadata. &
-Any optional combined outputs supplied above. \\
-\end{longtable}
-}
-
-The pooled-risk Zhao task directory is complete. The report retains all
-120 cells and source checksums; the task RDS summaries do not retain
-individual simulated statistics. The Equation 6 array is a separate,
-uncompleted run and must not be mixed with the pooled-risk files.
-
-\begin{verbatim}
-R version 4.4.0 (2024-04-24)
-Platform: x86_64-apple-darwin20
-Running under: macOS 26.6.2
-
-Matrix products: default
-BLAS:   /Library/Frameworks/R.framework/Versions/4.4-x86_64/Resources/lib/libRblas.0.dylib 
-LAPACK: /Library/Frameworks/R.framework/Versions/4.4-x86_64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.0
-
-locale:
-[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
-
-time zone: America/New_York
-tzcode source: internal
-
-attached base packages:
-[1] stats     graphics  grDevices utils     datasets  methods   base     
-
-other attached packages:
-[1] recurSurvTests_0.0.1 testthat_3.3.2       colorout_1.3-0.2    
-
-loaded via a namespace (and not attached):
- [1] newTestSurvRec_1.0.2 cli_3.6.6            knitr_1.51           rlang_1.2.0         
- [5] xfun_0.57            otel_0.2.0           pkgload_1.5.2        jsonlite_2.0.0      
- [9] rprojroot_2.1.1      htmltools_0.5.9      survrec_1.2-5        tinytex_0.59        
-[13] pkgbuild_1.4.5       brio_1.1.5           rmarkdown_2.31       grid_4.4.0          
-[17] evaluate_1.0.5       fastmap_1.2.0        yaml_2.3.12          lifecycle_1.0.5     
-[21] compiler_4.4.0       here_1.0.2           rstudioapi_0.18.0    lattice_0.22-6      
-[25] digest_0.6.39        R6_2.6.1             splines_4.4.0        magrittr_2.0.5      
-[29] Matrix_1.7-2         tools_4.4.0          boot_1.3-31          survival_3.8-3      
-[33] desc_1.4.3          
-\end{verbatim}
+AI assistance helped locate literature, draft documentation, and
+translate formulas into candidate code. We reviewed candidate
+implementations against the cited formulas and numerical checks.
 
 \subsection*{References}\label{references}
 \addcontentsline{toc}{subsection}{References}
