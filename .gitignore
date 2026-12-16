@@ -24,3 +24,5 @@ tests/testthat/Rplots.pdf
 Rplots.pdf
 data-raw/*/checkpoints/
 data-raw/*/results/checkpoints/
+# Papers and other PDFs dropped in the repository root (not vignette outputs)
+/*.pdf

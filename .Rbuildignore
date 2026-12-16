@@ -25,3 +25,4 @@
 ^results$
 ^Nonparametric Estimation of a Recurrent Survival Function\.pdf$
 ^vignettes/\.quarto$
+^[^/]+\.pdf$
