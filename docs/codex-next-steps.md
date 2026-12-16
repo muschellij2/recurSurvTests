@@ -18,7 +18,7 @@ up yet. This file:
 | D | Quantile regression results | **Ready** | `data-raw/wc-quantreg-validation/results-summary.csv`; `?wc_quantreg` | Codex |
 | E | Software section: new functions and defaults | **Ready** | `NEWS.md` (0.0.2), roxygen docs | Codex |
 | F | Weighted Cox / PH-check results | **Blocked: HPC run 5** still running (`wc-reg`, `wc-reg120`) | will be `data-raw/wc-regression-validation/results-2000-*-summary.csv` | User (collect), then Codex |
-| G | TODO 1c: subject-count × gap-count null grid | **Blocked: needs a new simulation script and an HPC run** | roadmap 1c; k-diagnostics design as template | Claude (script), user (HPC), then Codex |
+| G | TODO 1c: subject-count × gap-count null grid | **Blocked: HPC run 8.** Script written: `data-raw/wc-logrank-null-grid/` | will be `data-raw/wc-logrank-null-grid/results-summary.csv` | User (HPC), then Codex |
 | H | TODO 5a: real PSG workflow | **Blocked on the user**: data access (e.g. an NSRR data-use agreement) and decisions on bout and used-gap rules | — | User |
 | I | TODO 5b: state-specific RCIF | **Blocked: new code** (origin-state input to `ss_rcif()`, tests) | roadmap 5b | Claude/user; probably a later paper |
 | J | Citation checks the user must do | **User** (needs the papers) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
@@ -91,7 +91,7 @@ draft upstream report is in `docs/quantreg-crq-issue.md`; it is not sent.
 - The `wc_curve_test()` default, now `statistic = "cvm"`.
 - That truncation (`tau`) is not applied by default.
 
-## Item G: what the new script needs (for Claude, not Codex)
+## Item G: the null-grid script (written 2026-12-16; run 8 in hpc-next-runs.md)
 
 `data-raw/wc-logrank-null-grid/simulate.R` should cover:
 

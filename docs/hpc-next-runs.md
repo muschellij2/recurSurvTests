@@ -168,6 +168,24 @@ sbatch --job-name=diag60 --cpus-per-task=16 --mem=16G --time=24:00:00 --output=d
   --wrap 'source ~/.bash_profile; Rscript data-raw/diagnostics-validation/simulate.R 2000 60 999 16'
 ```
 
+## 8. Subject-count x gap-count null grid (roadmap 1c; 15 cells)
+
+```sh
+sbatch data-raw/wc-logrank-null-grid/simulation.sbatch
+# after all 15 tasks:
+Rscript data-raw/wc-logrank-null-grid/aggregate.R
+git add data-raw/wc-logrank-null-grid/results-summary.csv
+```
+
+n = 12, 28, 60, 136, 272 subjects (arms 1:3) by about 20, 200, 2000 gaps per
+subject, 2,000 null replicates per cell, rho = 0 and 1. It reports the
+asymptotic, jackknife and permutation sizes, median nu_hat / n and the
+prediction 2 / (kappa - 1) from `docs/jackknife-theory.md`. The largest cell
+takes about 25 s per replicate per core (about 2 h on 8 cores); the rest are
+much faster. Progress and checkpoints as described above; resubmit one cell
+with `--array=<k>`. It settles whether size depends on n but not on the
+number of gaps per subject, as the theory predicts.
+
 ## Not needed
 
 - `psg-validation-simulations`, `wc-logrank-k-validation-simulation` and the
