@@ -1,10 +1,12 @@
 # HPC runs needed before the paper makes calibration claims
 
-**Status (2026-12-16):** runs 1, 2, 3, 4, 6, 7 and 8 are done and summarised
-in `docs/small-sample-correction.md` ("HPC results" and "Subject-count x
-gap-count null grid"). Run 5 (regression) was at 23 of 24 hours on
-2026-12-16 with the old script, so it will almost certainly time out; submit
-the per-design array (below) now. Run 9 (truncated grid) is new.
+**Status (2026-12-16):** runs 1–8 are done and summarised in
+`docs/small-sample-correction.md` ("HPC results", "Weighted Cox and
+proportional-hazards checks" and "Subject-count x gap-count null grid").
+Run 5 hung on the cluster (one positive-stable frailty draw produced tens of
+millions of gaps); after capping gaps per subject it was run locally in under
+2 hours, so the HPC regression jobs should be cancelled and not resubmitted.
+Run 9 (truncated grid) is the only one outstanding.
 
 All commands run from the repository root on the `manuscript-revamp`
 branch (the same commit as `roadmap-integration`).
@@ -57,9 +59,8 @@ progress, or `SIM_KEEP_CHECKPOINT=true` to keep the file.
 Runs 1 and 2 predate the helper: they print a text progress bar and a message
 every few hundred replicates, and save only at the end of each array task.
 
-The two regression jobs submitted on 2026-12-16 (`wc-reg`, `wc-reg120`) use
-the older script and have no progress lines or checkpoints. Pull before any
-resubmission.
+The two regression jobs submitted on 2026-12-16 (`wc-reg`, `wc-reg120`)
+used the older, uncapped script; cancel them (`scancel`). Run 5 is done.
 
 Priorities: 1 and 2 decide whether the new `jackknife_df` default stands; 3
 decides the defaults of the comparison tests; 4–7 support claims made for new
@@ -130,6 +131,11 @@ serial dependence alone triggers the test, which the documentation warns
 about.
 
 ## 5. Weighted Cox regression and proportional-hazards checks
+
+**Done (2026-12-16, run locally):** `results-2000-60-999-14-*` and
+`results-2000-120-999-14-*`. The commands below are kept for reference; the
+script now caps each subject at 1,000 completed gaps (`WC_REG_MAX_GAPS`), so
+a rerun finishes in minutes per design.
 
 ```sh
 sbatch --job-name=wc-reg --cpus-per-task=16 --mem=16G --time=24:00:00 --output=data-raw/slurm-logs/%x-%j.out \

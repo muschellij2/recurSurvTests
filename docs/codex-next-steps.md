@@ -17,7 +17,7 @@ up yet. This file:
 | C | TODO 2a: WC vs pooled-curve (frailty) contrast | **Ready.** Calibrated test exists: `gap_frailty_test()` | `data-raw/frailty-test-validation/results-summary.csv`; `R/diagnostics.R` docs | Codex |
 | D | Quantile regression results | **Ready** | `data-raw/wc-quantreg-validation/results-summary.csv`; `?wc_quantreg` | Codex |
 | E | Software section: new functions and defaults | **Ready** | `NEWS.md` (0.0.2), roxygen docs | Codex |
-| F | Weighted Cox / PH-check results | **Blocked: HPC run 5** still running (`wc-reg`, `wc-reg120`) | will be `data-raw/wc-regression-validation/results-2000-*-summary.csv` | User (collect), then Codex |
+| F | Weighted Cox / PH-check results | **Ready** (run 5 done locally, 2026-12-16) | `data-raw/wc-regression-validation/results-2000-{60,120}-999-14-summary.csv`; findings in `docs/small-sample-correction.md` ("Weighted Cox and proportional-hazards checks") | Codex |
 | G | TODO 1c: subject-count × gap-count null grid | **Ready** (run 8 done) | `data-raw/wc-logrank-null-grid/results-summary.csv`; findings in `docs/small-sample-correction.md` ("Subject-count x gap-count null grid") | Codex |
 | H | TODO 5a: real PSG workflow | **Blocked on the user**: data access (e.g. an NSRR data-use agreement) and decisions on bout and used-gap rules | — | User |
 | I | TODO 5b: state-specific RCIF | **Blocked: new code** (origin-state input to `ss_rcif()`, tests) | roadmap 5b | Claude/user; probably a later paper |
@@ -113,6 +113,26 @@ gap-count null grid"):
 This qualifies the earlier "4.8–5.7%" sentence: it holds for those designs,
 not for all n. Do not claim more than that.
 
+## Item F: weighted Cox and PH checks (run 5 done, 2026-12-16)
+
+Replace the `TODO(run 5)` comment with a short paragraph and one table built
+in a chunk that reads both `results-2000-*-999-14-summary.csv` files. Use
+`docs/small-sample-correction.md` ("Weighted Cox and proportional-hazards
+checks") as the source of the claims:
+
+- `wc_coxph()` is unbiased for the WC marginal log HR (0.4 under PS frailty),
+  with Wald coverage 93.4–94.0%;
+- the unweighted gap-level Cox fit is more precise without frailty but
+  targets a size-biased quantity under frailty;
+- `wc_ph_test()` null size is 6.3–8.2% at 60 subjects and 5.5–7.1% at 120,
+  and frailty does not inflate it, while naive `cox.zph` on the unweighted
+  fit rejects 83–89%;
+- the score process has more power against a fading effect.
+
+State that each subject was capped at 1,000 completed gaps in the generator
+and why this leaves the WC target unchanged. Call the PH checks "slightly
+liberal", not "calibrated".
+
 ## Guardrails for Codex
 
 - Follow `AGENTS.md`:
@@ -133,8 +153,7 @@ not for all n. Do not claim more than that.
   `/Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto render vignettes/jss-manuscript.qmd`.
   Check that tracked files under `vignettes/` (e.g. `figure-html/` PNGs) are
   not deleted by the render; restore them with `git checkout` if they are.
-- Leave a TODO marker in place for every blocked item (F). Replace H and
-  I with Discussion sentences, unless told otherwise.
+- Replace H and I with Discussion sentences, unless told otherwise.
 
 ## Prompt to paste into Codex
 
@@ -144,25 +163,12 @@ package recurSurvTests (branch manuscript-revamp). Read AGENTS.md,
 docs/manuscript-style-guide.md and docs/codex-next-steps.md first; the
 latter is your task list and its "Guardrails for Codex" section is binding.
 
-Do items A–E and G of docs/codex-next-steps.md, in that order:
-A. Replace the "justified by the simulations" sentence in the Inference
-   section with the theory paragraph in docs/jackknife-theory.md §6 and add
-   the bib entries you cite to vignettes/references.bib (DOIs are given).
-B. Resolve TODO(roadmap 1e) with a timing figure built in a chunk that reads
-   data-raw/timing/results.csv (log-log time vs gaps, one line per method),
-   plus two or three sentences; name the machine.
-C. Resolve TODO(roadmap 2a) with a short frailty-contrast paragraph based on
-   gap_frailty_test() and data-raw/frailty-test-validation/results-summary.csv,
-   including the serial-dependence caveat.
-D. Add a quantile-regression results paragraph from
-   data-raw/wc-quantreg-validation/results-summary.csv.
-E. Update the Software section for the defaults and functions listed in
-   item E (see NEWS.md 0.0.2).
-G. Resolve TODO(roadmap 1c) with the subject-count x gap-count table and
-   sentences described in item G (data-raw/wc-logrank-null-grid/results-summary.csv).
-Then replace TODO(roadmap 5a) and TODO(roadmap 5b) with one or two
-future-work sentences in the Discussion. Add
-TODO(run 5) where the weighted-Cox results will go.
+Do item F of docs/codex-next-steps.md (items A–E and G are already done):
+replace the TODO(run 5) comment with the weighted-Cox / PH-check paragraph
+and a table built in a chunk that reads
+data-raw/wc-regression-validation/results-2000-60-999-14-summary.csv and
+data-raw/wc-regression-validation/results-2000-120-999-14-summary.csv, as
+described under "Item F".
 
 If you add an example that uses the default inference, put
 options(recurSurvTests.min_nu = 0) in the hidden setup chunk next to the

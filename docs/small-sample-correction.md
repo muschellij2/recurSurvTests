@@ -185,6 +185,66 @@ per design, B = 999), `data-raw/wc-logrank-power/results.csv` (80 cells) and
   (`n_nonfinite` in the summary, re-summarised by
   `data-raw/wc-quantreg-validation/summarise.R`).
 
+### Weighted Cox and proportional-hazards checks (run 5, 2026-12-16)
+
+Source: `data-raw/wc-regression-validation/results-2000-{60,120}-999-14-summary.csv`
+(with `-raw.rds`). Run locally on 14 cores (about 18 min at 60 subjects,
+85 min at 120) after the HPC jobs stalled on the positive-stable frailty
+tail; each subject is capped at 1,000 completed gaps (`WC_REG_MAX_GAPS`).
+The cap touched 0% of PH-none and PH-gam replicates, 20% / 37% of PH-PS
+(n = 60 / 120), and at most 5 subjects in any replicate. Given the frailty,
+gaps form a renewal process, so the cap only drops later gaps of extreme
+subjects; WC weights each subject equally, so their contribution is
+unchanged. 2,000 replicates per cell, B = 999, no errors; MC SE about 0.5
+points for sizes.
+
+`wc_coxph()` estimation (truth is the WC marginal log HR):
+
+| Design | n | Truth | Mean (WC) | SD | Mean SE | Wald cover | Mean (unweighted) | SD (unweighted) |
+|---|---|---|---|---|---|---|---|---|
+| PH-none | 60 | 0.5 | 0.503 | 0.144 | 0.135 | 93.6% | 0.503 | 0.107 |
+| PH-none | 120 | 0.5 | 0.502 | 0.104 | 0.099 | 93.5% | 0.503 | 0.077 |
+| PH-PS | 60 | 0.4 | 0.405 | 0.208 | 0.194 | 93.4% | 0.260 | 0.644 |
+| PH-PS | 120 | 0.4 | 0.405 | 0.146 | 0.141 | 94.0% | 0.225 | 0.549 |
+
+- `wc_coxph()` is unbiased in both designs. The sandwich SE is 3–7% below
+  the Monte Carlo SD, giving Wald coverage of 93.4–94.0%.
+- Without frailty the unweighted gap-level Cox fit is about 25% more
+  precise (same target). Under PS frailty it targets a size-biased quantity
+  (mean 0.23–0.26 against WC truth 0.4) and its SD is 3–4 times larger,
+  driven by subjects with hundreds of gaps.
+
+`wc_ph_test()` rejection % at 0.05 (score process with Gaussian / Rademacher
+multipliers; Schoenfeld with KM / log time; naive `cox.zph` on the
+unweighted fit):
+
+| Design | n | SP Gauss | SP Rade | Sch KM | Sch log | naive zph |
+|---|---|---|---|---|---|---|
+| PH-none | 60 | 6.6 | 7.2 | 8.2 | 6.7 | 4.9 |
+| PH-none | 120 | 6.0 | 6.7 | 6.7 | 5.5 | 5.3 |
+| PH-PS | 60 | 6.7 | 7.6 | 7.8 | 6.3 | 83.0 |
+| PH-PS | 120 | 6.6 | 6.8 | 7.1 | 6.7 | 88.9 |
+| PH-gam (mild violation) | 60 | 9.3 | 10.0 | 10.2 | 10.8 | 29.1 |
+| PH-gam (mild violation) | 120 | 11.8 | 12.0 | 13.8 | 14.2 | 35.9 |
+| NPH-cross | 60 | 98.9 | 99.2 | 99.3 | 99.6 | 96.6 |
+| NPH-cross | 120 | 100 | 100 | 100 | 100 | 98.8 |
+| NPH-fade | 60 | 68.7 | 69.8 | 52.9 | 47.9 | 89.6 |
+| NPH-fade | 120 | 93.5 | 93.8 | 80.4 | 71.9 | 93.2 |
+
+- The question run 5 was meant to settle: the excess size of `wc_ph_test()`
+  is real but modest. Under the null it is 6.3–8.2% at 60 subjects and
+  5.5–7.1% at 120. The Gaussian score process and log-time Schoenfeld are
+  closest to nominal; KM-time Schoenfeld is the most liberal at n = 60.
+- Frailty does not inflate the WC checks (PH-PS is close to PH-none). The
+  naive `cox.zph` on the unweighted fit rejects 83–89% under PS frailty even
+  though the WC marginal model is PH, so it is not a usable check here.
+- Power: the score process is clearly better against the fading effect
+  (69% → 94% vs 48–53% → 72–80% for Schoenfeld); all tests detect crossing
+  hazards.
+- A small-sample correction for the PH checks (e.g. a jackknife variance for
+  the score process) would remove the last 1–2 points but is low priority;
+  the default `method` should stay the score process.
+
 ### Subject-count x gap-count null grid (HPC run 8, 2026-12-16)
 
 Source: `data-raw/wc-logrank-null-grid/results-summary.csv`.
