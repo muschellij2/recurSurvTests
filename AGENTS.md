@@ -22,3 +22,20 @@ Before modifying statistical code in this repository:
    is available.
 
 Public functions should retain roxygen2 documentation and references.
+
+## Manuscript and vignette examples
+
+The package warns (class `recurSurvTests_inference_warning`) when the smallest
+group has fewer than 15 subjects (`recurSurvTests.min_arm`) and when an
+effective-df reference (`"jackknife_df"`, the default, or `"hc0_df"`) has
+`nu_hat < 20` (`recurSurvTests.min_nu`). Toy examples trigger both.
+
+- Any new example in `vignettes/jss-manuscript.qmd` that uses the default
+  `inference` must not print these warnings. Set
+  `options(recurSurvTests.min_nu = 0)` in the hidden setup chunk, next to the
+  existing `options(recurSurvTests.min_arm = 0)`, e.g.
+  `options(recurSurvTests.min_arm = 0, recurSurvTests.min_nu = 0)`.
+- Apply the same rule to `README.qmd` and other vignettes, or pass
+  `inference = "asymptotic"` explicitly.
+- Do not silence the warnings inside package code or tests other than through
+  these options (tests already set them in `tests/testthat/setup-options.R`).

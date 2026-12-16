@@ -123,6 +123,11 @@ not for all n. Do not claim more than that.
   that reads one. Do not type numbers that cannot be traced. Do not edit
   results files.
 - Do not change code under `R/`. Report suspected code problems instead.
+- Any new example that uses the default `inference` must set
+  `options(recurSurvTests.min_nu = 0)` in the hidden setup chunk, next to the
+  existing `options(recurSurvTests.min_arm = 0)`. Otherwise the rendered paper
+  prints the `nu_hat < 20` warning. See `AGENTS.md`, "Manuscript and vignette
+  examples".
 - Render with
   `/Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto render vignettes/jss-manuscript.qmd`.
   Check that tracked files under `vignettes/` (e.g. `figure-html/` PNGs) are
@@ -157,6 +162,10 @@ G. Resolve TODO(roadmap 1c) with the subject-count x gap-count table and
 Then replace TODO(roadmap 5a) and TODO(roadmap 5b) with one or two
 future-work sentences in the Discussion. Add
 TODO(run 5) where the weighted-Cox results will go.
+
+If you add an example that uses the default inference, put
+options(recurSurvTests.min_nu = 0) in the hidden setup chunk next to the
+existing options(recurSurvTests.min_arm = 0).
 
 Every number must be read from a results file in a chunk or be traceable to
 one; do not edit R/ or data-raw/. Render the manuscript with the quarto path

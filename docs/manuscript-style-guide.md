@@ -73,3 +73,10 @@ routine exploration, but a two-sided 95% percentile interval estimates each
 2.5% tail from only about 25 draws.” After: “We use $B=999$ subject-bootstrap
 draws for exploratory intervals and recommend at least 2,000 for final tail
 limits when computation permits.”
+
+## Code chunks and package warnings
+
+Examples must not print the package's sample-size warnings. If an example
+uses the default `inference = "jackknife_df"`, the hidden setup chunk must
+set `options(recurSurvTests.min_arm = 0, recurSurvTests.min_nu = 0)`. The
+`min_arm` option is already there; add `min_nu` next to it. See `AGENTS.md`.
