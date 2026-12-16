@@ -75,7 +75,8 @@ diagnostics part.
 - method: `wc_quantreg()` is Peng–Huang censored quantile regression with
   1/m* case weights and a subject bootstrap;
 - coverage 94.4–95.7%, bias ≤ 0.02;
-- unweighted fits were biased (0.012–0.032) with 15–30% larger SD.
+- unweighted fits were biased (0.012–0.032); their SD was 14–30% larger at
+  tau = 0.25 and 0.5 but about 10% smaller at tau = 0.75.
 
 Mention that the package reads the `crq` solution path directly, because
 `coef.crq` mislabels columns for small tau. This is a footnote at most. The

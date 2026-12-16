@@ -177,9 +177,13 @@ per design, B = 999), `data-raw/wc-logrank-power/results.csv` (80 cells) and
   4.5% at 20 subjects and 5.05% and 4.95% at 60 (overdispersion, area), with
   100% power. The old subject bootstrap gave 19.6–21.5%.
 - **Quantile regression (1,000 replicates).** `wc_quantreg()` coverage was
-  94.4–95.7%, with bias at most 0.02. The unweighted fit had bias 0.012–0.032
-  and 15–30% larger SD. 4 of 1,000 fits at n = 40, tau = 0.75 were not
-  estimable; they are now returned as `NA`.
+  94.4–95.7%, with bias at most 0.021 in magnitude. The unweighted fit had
+  bias 0.012–0.032. Its SD was 14–30% larger at tau = 0.25 and 0.5 but about
+  10% smaller at tau = 0.75, so the weighting buys bias reduction, not
+  precision. 4 of 1,000 fits at n = 40, tau = 0.75 had non-finite estimates;
+  they are now returned as `NA` and excluded from bias and SD
+  (`n_nonfinite` in the summary, re-summarised by
+  `data-raw/wc-quantreg-validation/summarise.R`).
 
 ### Subject-count x gap-count null grid (HPC run 8, 2026-12-16)
 

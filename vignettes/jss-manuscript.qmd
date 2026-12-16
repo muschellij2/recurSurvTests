@@ -30,7 +30,7 @@ execute:
 here::i_am("vignettes/jss-manuscript.qmd")
 repo_root <- here::here()
 pkgload::load_all(repo_root, quiet = TRUE)
-options(recurSurvTests.min_arm = 0)  # toy examples have two subjects per arm
+options(recurSurvTests.min_arm = 0, recurSurvTests.min_nu = 0)  # toy examples
 options(width = 100)
 ```
 
@@ -165,8 +165,18 @@ $T^2(\hat\nu - q + 1)/(\hat\nu q)$ to an $F(q, \hat\nu - q + 1)$
 distribution, where $q$ is the rank of $V_J$. For two groups this is a
 $t$ test with $\hat\nu$ degrees of freedom. The function returns
 $\hat\nu$ with every result; a value far below $n$ shows that a few
-subjects drive the test. This reference is our construction, justified
-by the simulations below rather than by a published theorem for $G_\rho^*$.
+subjects drive the test. Because $G_\rho^*$ is asymptotically linear in
+independent subject histories, the delete-one-subject covariance is
+consistent under the usual regularity conditions [@shao1995]. The
+Efron–Stein inequality gives an upward bound relative to the scaled
+variance of the statistic on $n-1$ subjects [@efron1981]. The quantity
+$\hat\nu$ matches Wishart variance moments; for two groups its first-order
+limit is $\hat\nu/n = 2/(\kappa-1)$, where $\kappa$ is subject-score
+kurtosis. Hence the $F$ reference approaches the chi-square reference
+as $n$ grows. It remains approximate in small samples because skewed,
+heavy-tailed scores can make $G$ and $V_J$ dependent, as in other
+approximate Hotelling tests [@pustejovsky2018]. We assess its
+finite-sample calibration below.
 
 `inference = "permutation"` permutes group labels across subjects and
 recomputes the studentized statistic. It is exact when subjects are
@@ -203,6 +213,24 @@ against author code is still needed.
 
 ## Software and executable example
 
+The package provides subject-weighted gap-time estimators and tests,
+regression models, and assumption diagnostics. `wc_logrank()` and
+`wc_logrank_k()` default to `inference = "jackknife_df"`; the published
+Luo–Huang chi-square reference remains available as `"asymptotic"`,
+alongside `"hc0_df"` and subject-label `"permutation"`. Analytic
+references warn when the smaller arm has fewer than 15 subjects
+(`recurSurvTests.min_arm`), and effective-df references warn when
+$\hat\nu < 20$ (`recurSurvTests.min_nu`). Permutation warns above 2,000 subjects
+(`recurSurvTests.perm_warn_n`). The curve comparison defaults to the
+integrated Cramér–von Mises statistic (`wc_curve_test(statistic = "cvm")`).
+
+`gap_frailty_test()` and `wc_diagnostics()` assess the renewal model and
+its assumptions. `wc_coxph()` fits a WC-weighted Cox model,
+`wc_ph_test()` checks proportional hazards, and `wc_quantreg()` fits a
+WC-weighted censored quantile model. These functions preserve the subject
+as the independent unit. A common-window truncation is available through
+`wc_truncate_window()`; truncation by `tau` is not applied by default.
+
 Each row contains `id`, `gap`, and `status`; an optional
 `episode` column fixes within-subject order. Completed gaps have
 status one, and the final censored record has status zero. Group labels
@@ -234,7 +262,35 @@ legend("topright", c("WC", "PSH"), col = c("black", "firebrick"),
        lty = 1:2, bty = "n")
 ```
 
-<!-- TODO(roadmap 1e): add a measured timing figure after the sort-based WRS engine exists. -->
+```{r}
+#| label: fig-timing
+#| fig-cap: "Elapsed time by number of gap records for inference and comparison tests (Intel Core i9-9980HK laptop; 999 permutations where indicated). Each point is one run."
+#| echo: false
+timing <- read.csv(file.path(repo_root, "data-raw/timing/results.csv"))
+timing_methods <- c(asym = "Asymptotic", jk = "Jackknife df",
+                    perm999 = "Rank permutation", fh_perm999 = "FH permutation",
+                    maxcombo999 = "MaxCombo permutation",
+                    curve999 = "Curve permutation", rmst999 = "RMST permutation")
+cols <- c("black", "royalblue3", "firebrick", "darkgreen", "purple",
+          "darkorange3", "brown")
+timing_range <- range(as.matrix(timing[names(timing_methods)]), na.rm = TRUE)
+plot(range(timing$gaps), c(timing_range[1], 3 * timing_range[2]),
+     type = "n", log = "xy", xlab = "Number of gap records",
+     ylab = "Elapsed time (seconds)")
+for (i in seq_along(timing_methods)) {
+  y <- timing[[names(timing_methods)[i]]]
+  ok <- is.finite(y) & y > 0
+  lines(timing$gaps[ok], y[ok], type = "b", col = cols[i], pch = i)
+}
+legend("topleft", legend = unname(timing_methods), col = cols,
+       pch = seq_along(cols), lty = 1, cex = 0.72, bty = "n")
+```
+
+At 1,600 subjects and 227,243 gap records, the asymptotic and jackknife
+references each took less than 0.5 seconds; 999 rank-test permutations
+took 4.3 seconds. Permutation time grows roughly quadratically in subject
+count for this implementation, and the package warns above 2,000
+subjects. These are single-run, machine-specific timings (@fig-timing).
 
 ## Illustration: sleep bouts
 
@@ -245,11 +301,38 @@ onset latency and for a bout complete before a recording ends in another
 state. The existing general gap validator cannot express every such
 state-specific terminal history.
 
-<!-- TODO(roadmap 5a): add a real-data PSG workflow after data access and state-aware input rules are established. -->
-<!-- TODO(roadmap 2a): add a WC–PSH contrast only after its null and calibration are defined. -->
-<!-- TODO(roadmap 5b): add state-specific RCIF estimates after the origin-state input and tests exist. -->
 
 ## Simulation evidence
+
+### Renewal-model diagnostics and quantile regression
+
+`gap_frailty_test()` simulates a renewal null by drawing gaps from the pooled
+Kaplan–Meier curve within each subject's observed window. It tests an
+overdispersion score of the Commenges–Andersen type and the signed area
+between WC and pooled PSH curves [@commenges1995]. In 2,000 null datasets,
+the two statistics rejected 5.85% and 4.5% at 20 subjects, and 5.05% and
+4.95% at 60 subjects (Monte Carlo standard errors 0.5, 0.5, 0.5 and 0.5
+percentage points, respectively). With subject frailty of standard
+deviation 0.3 or 0.55, both statistics rejected at least 99.9% at 20 or
+60 subjects. The earlier subject-bootstrap WC–PSH contrast rejected
+19.6%–21.5% under the same renewal null. Rejection alone does not identify
+frailty: with serial dependence but no frailty, the two renewal-null tests
+rejected 91.5%–100% across these designs.
+
+`wc_quantreg()` applies Peng–Huang censored quantile regression to used gaps
+with $1/m_i^*$ case weights and a whole-subject bootstrap [@peng2008]. In
+1,000 simulated datasets per cell with informative gap counts, its 95%
+bootstrap intervals covered the target log-gap treatment coefficient
+94.4%–95.7% across quantiles 0.25, 0.5 and 0.75 at 40 and 100 subjects
+(Monte Carlo standard errors about 0.6–0.7 percentage points). Weighted
+biases had magnitude at most 0.021, against 0.012–0.032 for unweighted
+fits. The weighting reduces bias rather than variance: unweighted
+estimates were 14%–30% more variable at quantiles 0.25 and 0.5 but about
+10% less variable at 0.75. Four of the 1,000 fits at 40 subjects and
+quantile 0.75 had no finite estimate, because the solution path did not
+reach that quantile; they are excluded from the bias.
+
+<!-- TODO(run 5): add weighted Cox and proportional-hazards validation when complete. -->
 
 The independent two-arm PSG-shaped simulation has 7 control and 21
 treatment subjects, shared subject frailty, persistent burst/recovery
@@ -340,7 +423,7 @@ rownames(tab) <- NULL
 knitr::kable(tab, booktabs = TRUE)
 ```
 
-With exchangeable arms, the jackknife reference rejected 4.8%–5.7%,
+In these designs with exchangeable arms, the jackknife reference rejected 4.8%–5.7%,
 compared with 5.4%–7.5% for the chi-square reference, and permutation
 rejected 4.5%–5.4%. At `rho = 1` all three references rejected
 4.6%–5.4% in the same K-group designs. Across the 16 null cells of an
@@ -362,7 +445,48 @@ rejected 56% at 7 versus 21 and 21% at 28 versus 84. Integrated contrasts
 for $G_\rho^*$, permutation as a check when arms are small and plausibly
 exchangeable, and integrated rather than supremum contrasts when arms may
 differ in frailty spread.
-<!-- TODO(roadmap 1c): add a subject-count-by-gap-count null grid. -->
+
+We also varied the number of subjects and gaps per subject in 15
+exchangeable-arm null designs (@tbl-null-grid). Each cell used 2,000
+datasets, about 20, 200, or 2,000 gaps per subject, a 1:3 arm
+allocation, and 999 permutations. Monte Carlo standard errors near 5%
+are about 0.5 percentage points.
+
+```{r}
+#| label: tbl-null-grid
+#| tbl-cap: "Null rejection percentages at the 5% level for `rho = 0`: chi-square / jackknife df / permutation. Each cell has 2,000 datasets and 999 permutations."
+#| echo: false
+grid <- read.csv(file.path(repo_root,
+                           "data-raw/wc-logrank-null-grid/results-summary.csv"))
+grid <- grid[grid$rho == 0, ]
+grid_cell <- function(n, m) {
+  z <- grid[grid$n_total == n & grid$m_target == m, ]
+  stopifnot(nrow(z) == 1L)
+  pct <- c(z$asymptotic_pct, z$jackknife_pct, z$permutation_pct)
+  paste(sprintf("%.1f", floor(10 * pct + 0.5) / 10), collapse = " / ")
+}
+n_grid <- sort(unique(grid$n_total))
+m_grid <- sort(unique(grid$m_target))
+grid_tab <- data.frame(n = n_grid, check.names = FALSE)
+for (m in m_grid) {
+  grid_tab[[paste(format(m, big.mark = ","), "gaps")]] <-
+    vapply(n_grid, grid_cell, character(1), m = m)
+}
+names(grid_tab)[1] <- "Subjects"
+knitr::kable(grid_tab, booktabs = TRUE)
+```
+
+Permutation rejected 4.2%–5.9% across these exchangeable-arm cells,
+including the 3-versus-9-subject designs. The jackknife was conservative
+there (1.4%–2.4% for `rho = 0`), but over-rejected with 20 gaps per
+subject at 28 and 60 subjects (7.2% and 7.6%). In the seven cells with
+median $\hat\nu < 20$, five jackknife rejection rates fell outside
+4.4%–6.0%; all eight cells with median $\hat\nu \ge 20$ were within
+that range. At `rho = 1`, jackknife rejection was 3.7%–5.1% for
+$n \ge 28$ and varied little across gap counts: subject-score kurtosis
+settled near 5.5 and $\hat\nu/n$ approached $2/(\kappa-1) \approx 0.44$.
+At `rho = 0` without truncation, kurtosis grew with subject count,
+consistent with slower convergence of the analytic references.
 
 The pooled-risk Zhao validation compared 120 cells with published
 Tables 1–3. Under its stated exploratory Monte Carlo discrepancy screen,
@@ -397,21 +521,27 @@ drift gave 0.051 (0.0070). The 0.425 result is a warning about the
 observation regime, not a type-I error estimate under equal marginal
 curves.
 
-The jackknife reference corrects the small-sample excess of the
-Luo–Huang test across the subject counts and allocations we studied, but
+The jackknife reference reduces the small-sample excess of the
+Luo–Huang test in the designs above, but can still over-reject when
+median $\hat\nu$ is low. In addition,
 no reference we examined holds its size when a small arm has much larger
 between-subject heterogeneity than a large arm. Its calibration across
-gap counts per subject remains to be mapped. The Zhao printed Equation 6 and
+other gap-count and observation-window designs remains to be mapped.
+The Zhao printed Equation 6 and
 pooled-risk variance conventions require separate validation. A
-real PSG analysis also needs data access and state-aware bout rules.
+real PSG analysis also needs data access and state-aware bout rules. A
+future analysis can define those rules for shared hypnogram data and extend
+the RCIF input to identify the origin state of each bout.
 
 ## Computational details
 
-We initialized random seeds in the simulation drivers. The package's
-current weighted risk-set helper builds dense subject-by-event-time
-matrices. Its run time grows sharply when almost every gap time is
-unique. Reproduction commands, complete benchmark tables, reference
-checks, and source manifests are in the technical supplement.
+We initialized random seeds in the simulation drivers. The weighted
+risk-set engine locates gaps on the event-time grid by sorting and forms
+risk sets by cumulative sums, in $O(N\log T + nT)$ time for $N$ gaps, $n$
+subjects and $T$ distinct event times. It still stores
+subject-by-event-time matrices, so memory grows with $nT$; rounding gap
+times to the recording resolution keeps $T$ small. Reproduction commands, complete benchmark tables,
+reference checks, and source manifests are in the technical supplement.
 
 ## Use of AI-assisted development
 

@@ -57,12 +57,7 @@ res <- do.call(rbind, lapply(c(40, 100), function(n)
     checkpoint = sprintf("data-raw/wc-quantreg-validation/checkpoints/n%d-reps%d-B%d.rds",
                          n, reps, B))))))
 saveRDS(res, "data-raw/wc-quantreg-validation/results-raw.rds")
-summ <- do.call(rbind, lapply(split(res, list(res$n, res$tau)), function(s) data.frame(
-  n = s$n[1], tau = s$tau[1], truth = s$truth[1], reps = nrow(s),
-  wc_bias = mean(s$wc - s$truth, na.rm = TRUE), wc_sd = sd(s$wc, na.rm = TRUE), mean_boot_se = mean(s$se),
-  coverage = mean(s$lo <= s$truth & s$truth <= s$hi),
-  unweighted_bias = mean(s$unweighted - s$truth, na.rm = TRUE),
-  unweighted_sd = sd(s$unweighted, na.rm = TRUE))))
-rownames(summ) <- NULL
+source("data-raw/wc-quantreg-validation/summarise.R")
+summ <- wcq_summarise(res)
 write.csv(summ, "data-raw/wc-quantreg-validation/results-summary.csv", row.names = FALSE)
 print(summ, digits = 3)

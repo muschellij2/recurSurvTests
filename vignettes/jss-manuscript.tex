@@ -376,9 +376,19 @@ refers \(T^2(\hat\nu - q + 1)/(\hat\nu q)\) to an
 \(F(q, \hat\nu - q + 1)\) distribution, where \(q\) is the rank of
 \(V_J\). For two groups this is a \(t\) test with \(\hat\nu\) degrees of
 freedom. The function returns \(\hat\nu\) with every result; a value far
-below \(n\) shows that a few subjects drive the test. This reference is
-our construction, justified by the simulations below rather than by a
-published theorem for \(G_\rho^*\).
+below \(n\) shows that a few subjects drive the test. Because
+\(G_\rho^*\) is asymptotically linear in independent subject histories,
+the delete-one-subject covariance is consistent under the usual
+regularity conditions \citep{shao1995}. The Efron--Stein inequality
+gives an upward bound relative to the scaled variance of the statistic
+on \(n-1\) subjects \citep{efron1981}. The quantity \(\hat\nu\) matches
+Wishart variance moments; for two groups its first-order limit is
+\(\hat\nu/n = 2/(\kappa-1)\), where \(\kappa\) is subject-score
+kurtosis. Hence the \(F\) reference approaches the chi-square reference
+as \(n\) grows. It remains approximate in small samples because skewed,
+heavy-tailed scores can make \(G\) and \(V_J\) dependent, as in other
+approximate Hotelling tests \citep{pustejovsky2018}. We assess its
+finite-sample calibration below.
 
 \texttt{inference\ =\ "permutation"} permutes group labels across
 subjects and recomputes the studentized statistic. It is exact when
@@ -417,6 +427,28 @@ against author code is still needed.
 
 \subsection{Software and executable
 example}\label{software-and-executable-example}
+
+The package provides subject-weighted gap-time estimators and tests,
+regression models, and assumption diagnostics. \texttt{wc\_logrank()}
+and \texttt{wc\_logrank\_k()} default to
+\texttt{inference\ =\ "jackknife\_df"}; the published Luo--Huang
+chi-square reference remains available as \texttt{"asymptotic"},
+alongside \texttt{"hc0\_df"} and subject-label \texttt{"permutation"}.
+Analytic references warn when the smaller arm has fewer than 15 subjects
+(\texttt{recurSurvTests.min\_arm}), and effective-df references warn
+when \(\hat\nu < 20\) (\texttt{recurSurvTests.min\_nu}). Permutation
+warns above 2,000 subjects (\texttt{recurSurvTests.perm\_warn\_n}). The
+curve comparison defaults to the integrated Cramér--von Mises statistic
+(\texttt{wc\_curve\_test(statistic\ =\ "cvm")}).
+
+\texttt{gap\_frailty\_test()} and \texttt{wc\_diagnostics()} assess the
+renewal model and its assumptions. \texttt{wc\_coxph()} fits a
+WC-weighted Cox model, \texttt{wc\_ph\_test()} checks proportional
+hazards, and \texttt{wc\_quantreg()} fits a WC-weighted censored
+quantile model. These functions preserve the subject as the independent
+unit. A common-window truncation is available through
+\texttt{wc\_truncate\_window()}; truncation by \texttt{tau} is not
+applied by default.
 
 Each row contains \texttt{id}, \texttt{gap}, and \texttt{status}; an
 optional \texttt{episode} column fixes within-subject order. Completed
@@ -467,6 +499,27 @@ executable example.}
 
 \end{figure}%
 
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{jss-manuscript_files/figure-pdf/fig-timing-1.pdf}}
+
+}
+
+\caption{\label{fig-timing}Elapsed time by number of gap records for
+inference and comparison tests (Intel Core i9-9980HK laptop; 999
+permutations where indicated). Each point is one run.}
+
+\end{figure}%
+
+At 1,600 subjects and 227,243 gap records, the asymptotic and jackknife
+references each took less than 0.5 seconds; 999 rank-test permutations
+took 4.3 seconds. Permutation time grows roughly quadratically in
+subject count for this implementation, and the package warns above 2,000
+subjects. These are single-run, machine-specific timings
+(Figure~\ref{fig-timing}).
+
 \subsection{Illustration: sleep bouts}\label{illustration-sleep-bouts}
 
 A PSG hypnogram assigns a sleep state to each scored epoch. A run of
@@ -477,6 +530,37 @@ another state. The existing general gap validator cannot express every
 such state-specific terminal history.
 
 \subsection{Simulation evidence}\label{simulation-evidence}
+
+\subsubsection{Renewal-model diagnostics and quantile
+regression}\label{renewal-model-diagnostics-and-quantile-regression}
+
+\texttt{gap\_frailty\_test()} simulates a renewal null by drawing gaps
+from the pooled Kaplan--Meier curve within each subject's observed
+window. It tests an overdispersion score of the Commenges--Andersen type
+and the signed area between WC and pooled PSH curves
+\citep{commenges1995}. In 2,000 null datasets, the two statistics
+rejected 5.85\% and 4.5\% at 20 subjects, and 5.05\% and 4.95\% at 60
+subjects (Monte Carlo standard errors 0.5, 0.5, 0.5 and 0.5 percentage
+points, respectively). With subject frailty of standard deviation 0.3 or
+0.55, both statistics rejected at least 99.9\% at 20 or 60 subjects. The
+earlier subject-bootstrap WC--PSH contrast rejected 19.6\%--21.5\% under
+the same renewal null. Rejection alone does not identify frailty: with
+serial dependence but no frailty, the two renewal-null tests rejected
+91.5\%--100\% across these designs.
+
+\texttt{wc\_quantreg()} applies Peng--Huang censored quantile regression
+to used gaps with \(1/m_i^*\) case weights and a whole-subject bootstrap
+\citep{peng2008}. In 1,000 simulated datasets per cell with informative
+gap counts, its 95\% bootstrap intervals covered the target log-gap
+treatment coefficient 94.4\%--95.7\% across quantiles 0.25, 0.5 and 0.75
+at 40 and 100 subjects (Monte Carlo standard errors about 0.6--0.7
+percentage points). Weighted biases had magnitude at most 0.021, against
+0.012--0.032 for unweighted fits. The weighting reduces bias rather than
+variance: unweighted estimates were 14\%--30\% more variable at
+quantiles 0.25 and 0.5 but about 10\% less variable at 0.75. Four of the
+1,000 fits at 40 subjects and quantile 0.75 had no finite estimate,
+because the solution path did not reach that quantile; they are excluded
+from the bias.
 
 The independent two-arm PSG-shaped simulation has 7 control and 21
 treatment subjects, shared subject frailty, persistent burst/recovery
@@ -625,15 +709,16 @@ K = 3, 120/180/240 & 5.4 & 4.8 & 4.6 \\
 
 \end{longtable}
 
-With exchangeable arms, the jackknife reference rejected 4.8\%--5.7\%,
-compared with 5.4\%--7.5\% for the chi-square reference, and permutation
-rejected 4.5\%--5.4\%. At \texttt{rho\ =\ 1} all three references
-rejected 4.6\%--5.4\% in the same K-group designs. Across the 16 null
-cells of an 80-cell two-group power study with 25--200 subjects per arm,
-the jackknife reference rejected 4.7\%--6.5\% and the chi-square
-reference 5.2\%--8.2\%. Under the alternatives the jackknife's power was
-on average 4\% lower (relative), mostly with 25 subjects per arm, where
-part of the chi-square test's power reflects its excess size.
+In these designs with exchangeable arms, the jackknife reference
+rejected 4.8\%--5.7\%, compared with 5.4\%--7.5\% for the chi-square
+reference, and permutation rejected 4.5\%--5.4\%. At \texttt{rho\ =\ 1}
+all three references rejected 4.6\%--5.4\% in the same K-group designs.
+Across the 16 null cells of an 80-cell two-group power study with
+25--200 subjects per arm, the jackknife reference rejected 4.7\%--6.5\%
+and the chi-square reference 5.2\%--8.2\%. Under the alternatives the
+jackknife's power was on average 4\% lower (relative), mostly with 25
+subjects per arm, where part of the chi-square test's power reflects its
+excess size.
 
 No reference is calibrated when the small arm also has the larger
 frailty spread. In that design, with 7 versus 21 subjects, the
@@ -647,6 +732,47 @@ difference) stayed within 5.5\% at 28 versus 84. We therefore use the
 jackknife reference by default for \(G_\rho^*\), permutation as a check
 when arms are small and plausibly exchangeable, and integrated rather
 than supremum contrasts when arms may differ in frailty spread.
+
+We also varied the number of subjects and gaps per subject in 15
+exchangeable-arm null designs (Table~\ref{tbl-null-grid}). Each cell
+used 2,000 datasets, about 20, 200, or 2,000 gaps per subject, a 1:3 arm
+allocation, and 999 permutations. Monte Carlo standard errors near 5\%
+are about 0.5 percentage points.
+
+\begin{longtable}[]{@{}rlll@{}}
+
+\caption{\label{tbl-null-grid}Null rejection percentages at the 5\%
+level for \texttt{rho\ =\ 0}: chi-square / jackknife df / permutation.
+Each cell has 2,000 datasets and 999 permutations.}
+
+\tabularnewline
+
+\toprule\noalign{}
+Subjects & 20 gaps & 200 gaps & 2,000 gaps \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+12 & 3.7 / 2.2 / 5.2 & 3.6 / 2.4 / 5.0 & 2.9 / 1.4 / 4.4 \\
+28 & 9.1 / 7.2 / 5.2 & 6.4 / 5.2 / 4.4 & 7.5 / 5.9 / 5.4 \\
+60 & 8.9 / 7.6 / 5.9 & 7.2 / 5.7 / 4.9 & 7.3 / 6.0 / 5.4 \\
+136 & 7.3 / 6.0 / 5.4 & 6.0 / 5.1 / 4.7 & 6.2 / 4.9 / 4.9 \\
+272 & 6.0 / 5.2 / 5.0 & 5.2 / 4.6 / 4.5 & 4.9 / 4.4 / 4.2 \\
+
+\end{longtable}
+
+Permutation rejected 4.2\%--5.9\% across these exchangeable-arm cells,
+including the 3-versus-9-subject designs. The jackknife was conservative
+there (1.4\%--2.4\% for \texttt{rho\ =\ 0}), but over-rejected with 20
+gaps per subject at 28 and 60 subjects (7.2\% and 7.6\%). In the seven
+cells with median \(\hat\nu < 20\), five jackknife rejection rates fell
+outside 4.4\%--6.0\%; all eight cells with median \(\hat\nu \ge 20\)
+were within that range. At \texttt{rho\ =\ 1}, jackknife rejection was
+3.7\%--5.1\% for \(n \ge 28\) and varied little across gap counts:
+subject-score kurtosis settled near 5.5 and \(\hat\nu/n\) approached
+\(2/(\kappa-1) \approx 0.44\). At \texttt{rho\ =\ 0} without truncation,
+kurtosis grew with subject count, consistent with slower convergence of
+the analytic references.
 
 The pooled-risk Zhao validation compared 120 cells with published Tables
 1--3. Under its stated exploratory Monte Carlo discrepancy screen, 38
@@ -681,22 +807,28 @@ gave 0.049 (0.0068), and equalizing windows while retaining drift gave
 0.051 (0.0070). The 0.425 result is a warning about the observation
 regime, not a type-I error estimate under equal marginal curves.
 
-The jackknife reference corrects the small-sample excess of the
-Luo--Huang test across the subject counts and allocations we studied,
-but no reference we examined holds its size when a small arm has much
-larger between-subject heterogeneity than a large arm. Its calibration
-across gap counts per subject remains to be mapped. The Zhao printed
+The jackknife reference reduces the small-sample excess of the
+Luo--Huang test in the designs above, but can still over-reject when
+median \(\hat\nu\) is low. In addition, no reference we examined holds
+its size when a small arm has much larger between-subject heterogeneity
+than a large arm. Its calibration across other gap-count and
+observation-window designs remains to be mapped. The Zhao printed
 Equation 6 and pooled-risk variance conventions require separate
 validation. A real PSG analysis also needs data access and state-aware
-bout rules.
+bout rules. A future analysis can define those rules for shared
+hypnogram data and extend the RCIF input to identify the origin state of
+each bout.
 
 \subsection{Computational details}\label{computational-details}
 
-We initialized random seeds in the simulation drivers. The package's
-current weighted risk-set helper builds dense subject-by-event-time
-matrices. Its run time grows sharply when almost every gap time is
-unique. Reproduction commands, complete benchmark tables, reference
-checks, and source manifests are in the technical supplement.
+We initialized random seeds in the simulation drivers. The weighted
+risk-set engine locates gaps on the event-time grid by sorting and forms
+risk sets by cumulative sums, in \(O(N\log T + nT)\) time for \(N\)
+gaps, \(n\) subjects and \(T\) distinct event times. It still stores
+subject-by-event-time matrices, so memory grows with \(nT\); rounding
+gap times to the recording resolution keeps \(T\) small. Reproduction
+commands, complete benchmark tables, reference checks, and source
+manifests are in the technical supplement.
 
 \subsection{Use of AI-assisted
 development}\label{use-of-ai-assisted-development}
