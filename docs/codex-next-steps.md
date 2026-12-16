@@ -18,7 +18,7 @@ up yet. This file:
 | D | Quantile regression results | **Ready** | `data-raw/wc-quantreg-validation/results-summary.csv`; `?wc_quantreg` | Codex |
 | E | Software section: new functions and defaults | **Ready** | `NEWS.md` (0.0.2), roxygen docs | Codex |
 | F | Weighted Cox / PH-check results | **Blocked: HPC run 5** still running (`wc-reg`, `wc-reg120`) | will be `data-raw/wc-regression-validation/results-2000-*-summary.csv` | User (collect), then Codex |
-| G | TODO 1c: subject-count × gap-count null grid | **Blocked: HPC run 8.** Script written: `data-raw/wc-logrank-null-grid/` | will be `data-raw/wc-logrank-null-grid/results-summary.csv` | User (HPC), then Codex |
+| G | TODO 1c: subject-count × gap-count null grid | **Ready** (run 8 done) | `data-raw/wc-logrank-null-grid/results-summary.csv`; findings in `docs/small-sample-correction.md` ("Subject-count x gap-count null grid") | Codex |
 | H | TODO 5a: real PSG workflow | **Blocked on the user**: data access (e.g. an NSRR data-use agreement) and decisions on bout and used-gap rules | — | User |
 | I | TODO 5b: state-specific RCIF | **Blocked: new code** (origin-state input to `ss_rcif()`, tests) | roadmap 5b | Claude/user; probably a later paper |
 | J | Citation checks the user must do | **User** (needs the papers) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
@@ -91,21 +91,26 @@ draft upstream report is in `docs/quantreg-crq-issue.md`; it is not sent.
 - The `wc_curve_test()` default, now `statistic = "cvm"`.
 - That truncation (`tau`) is not applied by default.
 
-## Item G: the null-grid script (written 2026-12-16; run 8 in hpc-next-runs.md)
+## Item G: null grid results (run 8 done, 2026-12-16)
 
-`data-raw/wc-logrank-null-grid/simulate.R` should cover:
+Resolve TODO(roadmap 1c) with a table built in a chunk that reads
+`data-raw/wc-logrank-null-grid/results-summary.csv`. Rows are n; columns are
+gaps per subject; each cell shows the chi-square, jackknife and permutation
+sizes. Show rho = 0 in the main text and summarise rho = 1. Add three or four
+sentences, taken from `docs/small-sample-correction.md` ("Subject-count x
+gap-count null grid"):
 
-- **Grid:** n ∈ {14, 28, 60, 135, 270} total subjects (1:3 arms) × mean
-  completed gaps per subject ∈ {20, 200, 2000}, obtained by scaling the window.
-- **Replicates:** 2,000 null replicates per cell.
-- **Methods:** asymptotic, jackknife_df and permutation (B = 999). Skip
-  permutation for n·m > about 10⁵ gaps per arm, if too slow.
-- **Records per replicate:** $\hat\nu$ and the kurtosis of $\psi$.
-- **Infrastructure:** use `data-raw/sim-progress.R` for progress and
-  checkpoints, with one SLURM array task per cell.
-- **Claim to test:** size depends on n (and on the kurtosis), not on m.
-  Proposition 5 / Corollary 6 of `docs/jackknife-theory.md` predicts this:
-  $\hat\nu/n \to 2/(\kappa-1)$ does not involve m.
+- permutation holds in every cell;
+- the jackknife is conservative with 3 vs 9 subjects and over-rejects at
+  rho = 0 in most cells with ν̂ < 20 (5 of 7 outside 4.4–6.0%), but is
+  within 4.4–6.0% in every cell with ν̂ ≥ 20;
+- at rho = 1, size depends on n and not on gaps per subject, as the theory
+  predicts (ν̂/n = 2/(κ−1));
+- at rho = 0 without truncation, the kurtosis keeps growing with n, so
+  convergence is slower.
+
+This qualifies the earlier "4.8–5.7%" sentence: it holds for those designs,
+not for all n. Do not claim more than that.
 
 ## Guardrails for Codex
 
@@ -122,7 +127,7 @@ draft upstream report is in `docs/quantreg-crq-issue.md`; it is not sent.
   `/Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto render vignettes/jss-manuscript.qmd`.
   Check that tracked files under `vignettes/` (e.g. `figure-html/` PNGs) are
   not deleted by the render; restore them with `git checkout` if they are.
-- Leave a TODO marker in place for every blocked item (F, G). Replace H and
+- Leave a TODO marker in place for every blocked item (F). Replace H and
   I with Discussion sentences, unless told otherwise.
 
 ## Prompt to paste into Codex
@@ -133,7 +138,7 @@ package recurSurvTests (branch manuscript-revamp). Read AGENTS.md,
 docs/manuscript-style-guide.md and docs/codex-next-steps.md first; the
 latter is your task list and its "Guardrails for Codex" section is binding.
 
-Do items A–E of docs/codex-next-steps.md, in that order:
+Do items A–E and G of docs/codex-next-steps.md, in that order:
 A. Replace the "justified by the simulations" sentence in the Inference
    section with the theory paragraph in docs/jackknife-theory.md §6 and add
    the bib entries you cite to vignettes/references.bib (DOIs are given).
@@ -147,8 +152,10 @@ D. Add a quantile-regression results paragraph from
    data-raw/wc-quantreg-validation/results-summary.csv.
 E. Update the Software section for the defaults and functions listed in
    item E (see NEWS.md 0.0.2).
+G. Resolve TODO(roadmap 1c) with the subject-count x gap-count table and
+   sentences described in item G (data-raw/wc-logrank-null-grid/results-summary.csv).
 Then replace TODO(roadmap 5a) and TODO(roadmap 5b) with one or two
-future-work sentences in the Discussion. Leave TODO(roadmap 1c) and add
+future-work sentences in the Discussion. Add
 TODO(run 5) where the weighted-Cox results will go.
 
 Every number must be read from a results file in a chunk or be traceable to

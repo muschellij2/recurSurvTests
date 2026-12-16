@@ -250,6 +250,41 @@ Check against the HPC run (`data-raw/wc-logrank-k-diagnostics/results.csv`,
   the scores are *lighter*-tailed than normal ($\kappa<3$), and the reference
   is then slightly more liberal than $t_n$.
 
+**Null-grid check (HPC run 8, `data-raw/wc-logrank-null-grid/results-summary.csv`).**
+Two arms, 1:3, n = 12–272 subjects, about 20, 200 and 2,000 gaps per subject,
+2,000 replicates per cell. Observed median $\hat\nu/n$ against $2/(\hat\kappa-1)$:
+
+- **$\rho = 1$: Corollary 6 holds as stated.**
+  - The kurtosis settles at about 5.5 for every gap count.
+  - $\hat\nu/n \to 0.44$, matching the prediction to two decimals at 272
+    subjects (0.436 vs 0.436). The fitted growth is $\hat\nu \propto n^{0.87}$
+    over n = 28–272.
+  - The number of gaps per subject has no effect: $\hat\nu$ = 61, 60, 61 at
+    136 subjects.
+- **$\rho = 0$: the formula still matches cell by cell** (e.g. 0.147 vs 0.151
+    at 272 subjects with 20 gaps), **but $\hat\kappa$ is not converging.** It
+    rises from 3.6 to 14.3 (20 gaps) and from 3.7 to 10.1 (2,000 gaps) as n
+    goes from 12 to 272. $\hat\nu$ grows only like $n^{0.53}$.
+  - This is what one expects when $E\psi^4$ is infinite or very large.
+  - With `tau = Inf` the integral runs to the largest observed gap. There
+    the weighted risk set is nearly empty and condition (R) fails.
+  - At $\rho = 1$ the weight $\hat S(t-)$ shrinks those late increments and
+    restores the moment condition.
+  - Larger n reaches further into the tail, so the sample kurtosis keeps
+    growing.
+
+Consequences:
+
+- At $\rho = 0$ without truncation, Proposition 7 still applies as long as
+  $\hat\nu \to \infty$, which the grid shows. But the rate is slower than
+  $n$, so the F correction stays needed at larger n than at $\rho = 1$.
+- Corollary 6's "constant $\kappa$" form should be stated under (R), i.e.
+  with $\tau$ inside the support.
+- A truncation $\tau$ (for example the 90th percentile of pooled gaps) would
+  give a finite $\kappa$ and $\hat\nu \propto n$ at $\rho = 0$ too. This is
+  an argument for reporting a truncated sensitivity analysis, not for
+  changing the default.
+
 **Proposition 7** (asymptotic validity). Under (R) and $H_0$,
 $T^2 = G^\top V_J^{-}G \to_d \chi^2_q$ (Propositions 1–2). By Corollary 6,
 $\hat\nu \to \infty$ in probability, and

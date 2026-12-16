@@ -181,6 +181,68 @@ per design, B = 999), `data-raw/wc-logrank-power/results.csv` (80 cells) and
   and 15–30% larger SD. 4 of 1,000 fits at n = 40, tau = 0.75 were not
   estimable; they are now returned as `NA`.
 
+### Subject-count x gap-count null grid (HPC run 8, 2026-12-16)
+
+Source: `data-raw/wc-logrank-null-grid/results-summary.csv`.
+
+- Design: 15 cells, 2,000 null replicates each, B = 999.
+- Subjects: n = 12–272, arms 1:3.
+- Gaps per subject: about 20, 200 and 2,000, set by scaling the window of the
+  PSG-shaped generator.
+- Arms are exchangeable; MC SE is about 0.5 points.
+
+Rejection % at 0.05 for rho = 0, shown as chi-square / jackknife /
+permutation; ν̂ is the cell median.
+
+| n | 20 gaps | 200 gaps | 2,000 gaps | ν̂ (20 / 200 / 2,000) |
+|---|---|---|---|---|
+| 12  | 3.7 / 2.2 / 5.2 | 3.6 / 2.4 / 5.0 | 2.9 / 1.4 / 4.4 | 10 / 10 / 10 |
+| 28  | 9.1 / 7.2 / 5.2 | 6.4 / 5.2 / 4.4 | 7.5 / 5.9 / 5.4 | 14 / 15 / 16 |
+| 60  | 8.9 / 7.6 / 5.9 | 7.2 / 5.7 / 4.9 | 7.3 / 6.0 / 5.4 | 18 / 22 / 22 |
+| 136 | 7.3 / 6.0 / 5.4 | 6.0 / 5.1 / 4.7 | 6.2 / 4.9 / 4.9 | 27 / 34 / 36 |
+| 272 | 6.0 / 5.2 / 5.0 | 5.2 / 4.6 / 4.5 | 4.9 / 4.4 / 4.2 | 40 / 54 / 59 |
+
+At rho = 1 every cell with n ≥ 28 gives:
+
+- chi-square 4.3–6.1%;
+- jackknife 3.7–5.1%;
+- permutation 4.4–5.7%.
+
+ν̂ is 17, 29, 61 and 119 at n = 28, 60, 136 and 272, the same for all three
+gap counts.
+
+Findings:
+
+1. **Permutation holds everywhere with exchangeable arms: 4.2–5.9%.** This
+   includes 3 vs 9 subjects, where both analytic references fail.
+2. **The jackknife is conservative at 3 vs 9 (1.2–2.4%).** This is the
+   Efron–Stein upward bias at its largest.
+3. **At rho = 0 with few subjects, the jackknife still over-rejects:** 7.2% at
+   28 and 7.6% at 60 subjects with 20 gaps each. This is outside the
+   4.8–5.7% reported above for the k-diagnostics designs, which have about
+   150 gaps per subject.
+   - Every rho = 0 cell with median ν̂ ≥ 20 gave a jackknife size of
+     4.4–6.0%.
+   - Of the 7 cells with ν̂ < 20, 5 were outside 4.4–6.0%. Three were
+     conservative (1.4–2.4% at 12 subjects) and two over-rejected (7.2% and
+     7.6%).
+   - So the documented rule "use permutation when ν̂ < 20" is supported, at
+     the level of cell medians.
+4. **The number of gaps per subject matters only through the tail weight of
+   the subject scores.**
+   - At rho = 1 the kurtosis settles at about 5.5 and ν̂/n tends to 0.44,
+     whatever the gap count. That is exactly 2/(κ−1) (0.436 vs 0.436 at 272
+     subjects), so size depends on n only.
+   - At rho = 0 the kurtosis keeps growing with n (3.6 → 14.3 with 20 gaps,
+     3.7 → 10.1 with 2,000). ν̂ grows only like n^0.53 instead of n, and
+     fewer gaps per subject make the tail heavier.
+   - See `docs/jackknife-theory.md`, "Null-grid check", for why: with no
+     truncation, late event times where the weighted risk set is nearly empty
+     dominate the rho = 0 score.
+5. **Asymptotic validity is not in doubt** (ν̂ still grows), but at rho = 0
+   convergence is slow. The chi-square test is still at 6.0% with 272
+     subjects and 20 gaps each.
+
 ### Decision (2026-12-15)
 
 - `wc_logrank()` and `wc_logrank_k()` now default to `"jackknife_df"`;

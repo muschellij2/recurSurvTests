@@ -1,8 +1,8 @@
 # HPC runs needed before the paper makes calibration claims
 
-**Status (2026-12-16):** runs 1, 2, 3, 4, 6 and 7 are done and summarised in
-`docs/small-sample-correction.md` ("HPC results"). Run 5 (regression) was
-still running.
+**Status (2026-12-16):** runs 1, 2, 3, 4, 6, 7 and 8 are done and summarised
+in `docs/small-sample-correction.md` ("HPC results" and "Subject-count x
+gap-count null grid"). Run 5 (regression) was still running.
 
 All commands run from the repository root on the `manuscript-revamp`
 branch (the same commit as `roadmap-integration`).
