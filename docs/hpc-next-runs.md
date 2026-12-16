@@ -2,7 +2,9 @@
 
 **Status (2026-12-16):** runs 1, 2, 3, 4, 6, 7 and 8 are done and summarised
 in `docs/small-sample-correction.md` ("HPC results" and "Subject-count x
-gap-count null grid"). Run 5 (regression) was still running.
+gap-count null grid"). Run 5 (regression) was at 23 of 24 hours on
+2026-12-16 with the old script, so it will almost certainly time out; submit
+the per-design array (below) now. Run 9 (truncated grid) is new.
 
 All commands run from the repository root on the `manuscript-revamp`
 branch (the same commit as `roadmap-integration`).
@@ -185,6 +187,29 @@ takes about 25 s per replicate per core (about 2 h on 8 cores); the rest are
 much faster. Progress and checkpoints as described above; resubmit one cell
 with `--array=<k>`. It settles whether size depends on n but not on the
 number of gaps per subject, as the theory predicts.
+
+## 9. Null grid truncated at the 90th percentile of pooled gaps (15 cells)
+
+```sh
+sbatch --export=ALL,GRID_TAU_Q=0.9 --job-name=wc-grid-tau90 \
+  data-raw/wc-logrank-null-grid/simulation.sbatch
+# after all 15 tasks:
+TAU_SUFFIX=-tau90 Rscript data-raw/wc-logrank-null-grid/aggregate.R
+git add data-raw/wc-logrank-null-grid/results-summary-tau90.csv
+```
+
+Same grid, seeds and settings as run 8. Each data set is truncated at the
+90th percentile of its own pooled completed gaps. That cutoff uses no
+labels, so permutation stays exact. The output files carry a `-tau90`
+suffix, so run 8's results are not touched.
+
+`docs/jackknife-theory.md` (Appendix A.2) proves that at rho = 0 the subject
+scores are bounded only when tau is inside the support. A 6-replicate smoke
+test at 272 subjects and 20 gaps each gave score kurtosis 7.3 (untruncated:
+14.3) and nu_hat / n 0.32 (untruncated: 0.15). The run settles whether
+truncation brings the rho = 0 sizes into line at moderate n. If it does, the
+paper can recommend reporting a truncated analysis as a sensitivity check;
+truncation stays off by default.
 
 ## Not needed
 

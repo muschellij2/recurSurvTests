@@ -25,6 +25,10 @@
 #   GRID_B      permutations (default 999); 0 skips the permutation test
 #   GRID_CORES  cores (default: SLURM_CPUS_PER_TASK or 1)
 #   GRID_SEED   base seed (default 20261216)
+#   GRID_TAU_Q  optional truncation: tau = this quantile of the pooled completed
+#               gaps of each data set (label-free, so permutation stays exact),
+#               e.g. 0.9. Default: no truncation (tau = Inf). Output files get a
+#               "-tau90"-style suffix so they do not overwrite the main run.
 # Output: data-raw/wc-logrank-null-grid/results/<cell>-raw.rds and
 #         <cell>-summary.csv (rejection % at 0.05 with MC SE, median nu_hat/n,
 #         median kurtosis). Combine with aggregate.R.
@@ -41,12 +45,16 @@ reps <- as.integer(Sys.getenv("GRID_REPS", "2000"))
 B <- as.integer(Sys.getenv("GRID_B", "999"))
 cores <- as.integer(Sys.getenv("GRID_CORES", Sys.getenv("SLURM_CPUS_PER_TASK", "1")))
 seed <- as.integer(Sys.getenv("GRID_SEED", "20261216"))
+tau_q <- suppressWarnings(as.numeric(Sys.getenv("GRID_TAU_Q", "")))
+if (length(tau_q) != 1L || is.na(tau_q)) tau_q <- NA_real_
+if (!is.na(tau_q) && (tau_q <= 0 || tau_q >= 1)) stop("GRID_TAU_Q must be in (0, 1).")
+suffix <- if (is.na(tau_q)) "" else sprintf("-tau%02d", round(100 * tau_q))
 out_dir <- file.path("data-raw", "wc-logrank-null-grid", "results")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 grid <- expand.grid(n_total = c(12L, 28L, 60L, 136L, 272L),
                     m_target = c(20L, 200L, 2000L))
-grid$cell <- sprintf("n%03d_m%04d", grid$n_total, grid$m_target)
+grid$cell <- sprintf("n%03d_m%04d%s", grid$n_total, grid$m_target, suffix)
 
 # Gaps per unit of recording window, estimated once with a fixed seed so every
 # array task uses the same window scale.
@@ -61,7 +69,7 @@ if (anyNA(cells) || !all(cells %in% seq_len(nrow(grid)))) {
 
 sim_header("wc-logrank-null-grid",
            list(cells = paste(grid$cell[cells], collapse = "+"), reps = reps,
-                B = B, cores = cores, seed = seed,
+                B = B, cores = cores, seed = seed, tau_q = tau_q,
                 gaps_per_unit_window = signif(rate, 4)))
 
 kurt <- function(x) mean(x^4) / mean(x^2)^2
@@ -73,19 +81,21 @@ one_rep <- function(r, k) {
   n_a <- g$n_total / 4
   d <- simulate(n = c(A = n_a, B = 3 * n_a),
                 win = list(A = win, B = win))
+  tau <- if (is.na(tau_q)) Inf else
+    unname(stats::quantile(d$gap[d$status == 1], tau_q, type = 1))
   out <- list()
   for (rho in c(0, 1)) {
-    asy <- wc_logrank(d, "arm", episode = "episode", rho = rho,
+    asy <- wc_logrank(d, "arm", episode = "episode", rho = rho, tau = tau,
                       inference = "asymptotic")
-    jk <- wc_logrank(d, "arm", episode = "episode", rho = rho,
+    jk <- wc_logrank(d, "arm", episode = "episode", rho = rho, tau = tau,
                      inference = "jackknife_df")
     pm <- if (B > 0) {
-      wc_logrank(d, "arm", episode = "episode", rho = rho,
+      wc_logrank(d, "arm", episode = "episode", rho = rho, tau = tau,
                  inference = "permutation", B = B)$p.value
     } else NA_real_
     out[[length(out) + 1]] <- data.frame(
       cell = g$cell, n_total = g$n_total, m_target = g$m_target, rep = r,
-      rho = rho, mean_gaps = nrow(d) / g$n_total,
+      rho = rho, tau_q = tau_q, mean_gaps = nrow(d) / g$n_total,
       p_asymptotic = asy$p.value, p_jackknife = jk$p.value, p_permutation = pm,
       nu_hat = jk$nu_hat, kurtosis_psi = kurt(asy$subject_influence$psi)
     )
@@ -101,7 +111,7 @@ summarise_cell <- function(res) {
     }
     a <- rr(z$p_asymptotic); j <- rr(z$p_jackknife); p <- rr(z$p_permutation)
     data.frame(cell = z$cell[1], n_total = z$n_total[1], m_target = z$m_target[1],
-               rho = z$rho[1], reps = nrow(z),
+               rho = z$rho[1], tau_q = z$tau_q[1], reps = nrow(z),
                mean_gaps = mean(z$mean_gaps),
                asymptotic_pct = a[1], asymptotic_mcse = a[2],
                jackknife_pct = j[1], jackknife_mcse = j[2],

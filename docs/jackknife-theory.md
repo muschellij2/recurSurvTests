@@ -21,7 +21,11 @@ than by a published theorem". Part of it can be proved; part of it cannot.
   published approximate Hotelling tests for cluster-robust variances.
 
 The precise statements and proof sketches follow. Section 6 gives suggested
-manuscript wording.
+manuscript wording. Appendix A gives full proofs for gap times on a finite
+(epoch) grid. It also proves that every subject score is bounded by
+$1 + 1/\rho$ for $\rho > 0$, with no truncation needed. At $\rho = 0$ the
+bound is $1 + \Lambda(\tau)$, which is unbounded when $\tau = \infty$; this
+is the reason for the slow convergence seen in the null grid.
 
 ## 1. Setting
 
@@ -392,15 +396,248 @@ Bib entries to add (DOIs verified on Crossref, 2026-12-16):
 - fay2001: Fay MP, Graubard BI (2001). *Biometrics* 57(4):1198–1206.
   doi:10.1111/j.0006-341X.2001.01198.x
 
-**Open points for the authors.**
+**Open points for the authors.** Appendix A (added 2026-12-16) settles
+points 1 and 2 for gap times recorded on a finite grid, which is the PSG case
+(30-second epochs). It also proves a moment bound that explains the null-grid
+results.
 
-1. Proposition 1 rests on Luo & Huang's (2011) asymptotics. Confirm that
-   their regularity conditions match (R), especially bounded $m_i$ in
-   $[0,\tau]$.
-2. The Fréchet-differentiability step in Proposition 2 is standard for
-   log-rank functionals with the risk set bounded away from zero. A fully
-   written proof would follow Shao & Tu (1995), Section 2.2.
-3. The Hall (1992) expansion is for a studentized mean. Applying it to
-   $G/\sqrt{V_J}$ needs the delta-method extension (Hall 1992, Section 2.4).
-   The claim in Section 5 should stay qualitative ("captures the kurtosis
-   term, not the skewness term") unless that extension is written out.
+1. ~~Proposition 1 rests on Luo & Huang's (2011) asymptotics.~~ Proved
+   directly in Appendix A.2, without Luo & Huang's conditions, for a finite
+   grid. For continuous times it still rests on Hadamard differentiability
+   (Andersen et al. 1993); a remark in A.2 gives the route.
+2. ~~Fréchet-differentiability step in Proposition 2.~~ Proved in A.3 with
+   explicit rates. $V_J$ matches the exact-gradient variance to relative
+   $O_p(n^{-1})$ and the package's plug-in variance to $O_p(n^{-1/2})$, with
+   constants growing like $\mu_Y(\tau)^{-2}$.
+3. Still open. The Edgeworth claim in Section 5 needs Cramér's condition,
+   which lattice (epoch-grid) data do not satisfy in general (A.5). Keep it
+   qualitative.
+
+## Appendix A. Proofs for gap times on a finite grid
+
+### A.1 Setting and a boundedness lemma
+
+Gap times are recorded on a finite grid $0 < t_1 < \dots < t_T$, e.g.
+multiples of the epoch length up to the longest recording. Fix
+$\tau \le t_T$ and let $T_\tau$ be the number of grid points in $(0,\tau]$.
+For subject $i$ write:
+
+- $w_i = 1/m_i^*$ for the per-gap weight;
+- $Y_i(t) = w_i\#\{\text{used gaps} \ge t\}$ for the weighted at-risk count;
+- $dN_i(t) = w_i\#\{\text{completed used gaps} = t\}$ for the weighted events;
+- $Z_i \in \{0,1\}$ for the group label.
+
+Collect them in the vector
+
+$$
+f(X_i) = \big(Y_i(t), Z_iY_i(t), dN_i(t), Z_i\,dN_i(t)\big)_{t \le \tau}
+\in \mathbb R^{4T_\tau}.
+$$
+
+**Lemma A.1** (bounded summands). Each coordinate of $f(X_i)$ lies in
+$[0,1]$.
+
+*Proof.* Subject $i$ has exactly $m_i^*$ used gaps, each of weight
+$1/m_i^*$, so $0 \le Y_i(t) \le 1$ and $\sum_t dN_i(t) \le 1$.
+
+This is what the $1/m^*$ weighting buys. A subject contributes at most one
+unit, however many gaps it has, so every moment of $f$ exists whatever the
+distribution of $m_i$, including frailty-driven, informative gap counts.
+
+Write $\mu = \mathbb E f(X)$ and $\bar f = n^{-1}\sum_i f(X_i)$. The pooled
+quantities are coordinates of $\bar f$:
+
+- $Y^w = \sum_i Y_i/n$ and $Y^w_1$ for the pooled and group-1 risk sets;
+- $N^w$ and $N^w_1$ for the pooled and group-1 events.
+
+The statistic is $G = \Phi(\bar f)$ with
+
+$$
+\Phi(y, y_1, n, n_1) = \sum_{t \le \tau} W(t)\Big\{n_1(t) - \frac{y_1(t)}{y(t)}\,n(t)\Big\},
+\qquad
+W(t) = \prod_{s<t}\Big(1 - \frac{n(s)}{y(s)}\Big)^{\rho},
+$$
+
+using the package's convention $0/0 = 0$.
+
+**Condition (R′).** $\mu_Y(\tau) = \mathbb E\, Y_i(\tau) > 0$. That is, a
+positive fraction of subject weight is still at risk at $\tau$. On the open
+set $\{y(t) > 0 \text{ for all } t \le \tau\}$, $\Phi$ is a rational
+function of finitely many arguments, hence $C^\infty$.
+
+**Lemma A.2** (score bound). Define
+
+$$
+\psi_i = \sum_{t\le\tau} W(t)\{Z_i - e(t)\}\{dN_i(t) - Y_i(t)\,d\Lambda(t)\},
+\qquad e = y_1/y,\quad d\Lambda = n/y.
+$$
+
+This holds both at population values ($y = \mu_Y$, etc.) and at plug-in
+values (the package's $\hat\psi_i$). Then
+
+$$
+|\psi_i| \le 1 + \sum_{t\le\tau} W(t)\,d\Lambda(t).
+$$
+
+- For $\rho = 0$ the bound is $1 + \Lambda(\tau)$.
+- For $\rho > 0$ the bound is at most $1 + 1/\rho$, **for every $\tau$,
+  including $\tau = \infty$**.
+- For $\rho = 1$ it is at most 2.
+
+*Proof.* $|Z_i - e| \le 1$, $0 \le W \le 1$, $\sum_t dN_i \le 1$ and
+$Y_i \le 1$ give the first display. For $\rho > 0$, write $S(t) =
+\prod_{s\le t}(1 - d\Lambda(s))$, so that $S(t^-) - S(t) = S(t^-)\,d\Lambda(t)$.
+For $0 < \rho \le 1$,
+
+$$
+S(t^-)^\rho\,d\Lambda(t) = S(t^-)^{\rho-1}\{S(t^-) - S(t)\}
+\le \int_{S(t)}^{S(t^-)} u^{\rho-1}\,du ,
+$$
+
+because $u^{\rho-1}$ is non-increasing in $u$. Summing over $t$ telescopes to
+$\int_0^1 u^{\rho-1}du = 1/\rho$. For $\rho > 1$, $S^\rho \le S$ and the
+bound is 1.
+
+**Consequences.**
+
+- At $\rho \ge 1$, all moments of $\psi$ exist without any truncation.
+- At $\rho = 0$ they exist if and only if $\Lambda(\tau) < \infty$, i.e.
+  under (R′).
+- With `tau = Inf` the plug-in $\hat\Lambda$ at the largest observed gap
+  grows with $n$. The last few event times have weighted risk sets of order
+  $1/n$ of the total, so each adds an increment of order one. So
+  $\max_i|\hat\psi_i|$ grows, and the sample kurtosis drifts upward.
+- This is exactly the null-grid finding: at $\rho = 0$ the kurtosis rose from
+  3.6 to 14.3, while at $\rho = 1$ it settled at 5.5.
+
+### A.2 Proposition 1 (asymptotic linearity), proof
+
+Under $H_0$ the two groups share the marginal hazard, so $\mu_{N_1}(t) =
+e(t)\,\mu_N(t)$ with $e = \mu_{Y_1}/\mu_Y$. Hence $\Phi(\mu) = 0$. By
+Lemma A.1, $\sqrt n(\bar f - \mu) \to_d N(0, \operatorname{Var} f)$ (the
+multivariate CLT; all moments exist). By (R′), $\Phi$ is $C^1$ at $\mu$. The
+delta method gives
+
+$$
+\sqrt n\,G = \nabla\Phi(\mu)^\top \sqrt n(\bar f - \mu) + o_p(1).
+$$
+
+**Computing the gradient.** Perturb $G = \sum_t W\{dN_1 - e\,dN\}$ in a
+direction $\delta$. The term from $\delta W$ multiplies $dN_1 - e\,dN$,
+which is zero at $\mu$, so it drops out. The remaining terms are
+
+$$
+\delta G = \sum_t W\{d\delta N_1 - e\,d\delta N\} - \sum_t W\,\delta e\,dN,
+\qquad \delta e = \frac{\delta Y_1 - e\,\delta Y}{Y}.
+$$
+
+Since $dN = Y\,d\Lambda$, the second sum is $\sum_t W(\delta Y_1 - e\,\delta Y)\,d\Lambda$.
+Set $\delta = f(X_i) - \mu$. The part from $f(X_i)$ is
+$\sum_t W\{dN_{1i} - e\,dN_i\} - \sum_t W(Z_iY_i - eY_i)\,d\Lambda$. The part
+from $\mu$ is $\sum_t W\{d\mu_{N_1} - e\,d\mu_N\} - \sum_t W(\mu_{Y_1} - e\mu_Y)\,d\Lambda$,
+which is $0 - 0$: the first sum vanishes under $H_0$, and the second by the
+definition of $e$. Hence
+
+$$
+\nabla\Phi(\mu)^\top (f(X_i) - \mu) = \sum_t W(Z_i - e)\{dN_i - Y_i\,d\Lambda\} = \psi_i.
+$$
+
+This is Proposition 1, and it is the same $\psi_i$ that the package computes
+with plug-in $W$, $e$ and $\Lambda$ (`.wrs_psi`). The estimated weight $W$
+and the estimated fraction $e$ do not contribute to first order, as in the
+ordinary log-rank test. $\square$
+
+*Remark (continuous times).* With continuous gap times, $f$ becomes a
+process indexed by $t \in [0,\tau]$. Its coordinates are indicators of
+monotone sets, bounded by Lemma A.1, so the class is Donsker. The maps
+$(Y,N)\mapsto\Lambda$, $\Lambda \mapsto$ product integral and $(W,N)\mapsto
+\int W\,dN$ are Hadamard differentiable when $Y$ is bounded away from zero
+(Andersen et al. 1993, Section II.8; van der Vaart & Wellner 1996, Section
+3.9). The functional delta method then gives the same $\psi_i$. The finite
+grid avoids all of this and matches how PSG data are recorded.
+
+### A.3 Proposition 2 (jackknife), proof with a rate
+
+The leave-one-out mean is $\bar f_{(-i)} = \bar f - (f(X_i) - \bar f)/(n-1)$,
+and $\lVert f(X_i) - \bar f\rVert_\infty \le 1$ by Lemma A.1. On the event
+$E_n = \{\min_{t\le\tau}\bar Y(t) \ge \mu_Y(\tau)/2\}$, whose probability
+tends to one, every $\bar f_{(-i)}$ with $n \ge 4/\mu_Y(\tau) + 1$ lies in a
+compact set where $y \ge \mu_Y(\tau)/4$. There the Hessian of $\Phi$ is
+bounded by a constant $H$ of order $\mu_Y(\tau)^{-2}$. Taylor's theorem then
+gives, uniformly in $i$,
+
+$$
+(n-1)\big(G - G_{(-i)}\big) = \hat\psi_i - \bar{\hat\psi} + r_i,
+\qquad |r_i| \le \frac{c\,H}{n-1},
+$$
+
+where $\tilde\psi_i = \nabla\Phi(\bar f)^\top f(X_i)$ is the exact
+empirical gradient score, $\bar{\tilde\psi}$ its mean, and $c$ depends only
+on $T_\tau$. Squaring and summing,
+
+$$
+V_J = \frac{n-1}{n}\sum_i\big(G_{(-i)} - \bar G_{(-)}\big)^2
+= \frac{1}{n(n-1)}\sum_i(\tilde\psi_i - \bar{\tilde\psi})^2 + O_p(n^{-2}),
+$$
+
+so $V_J$ agrees with the exact-gradient variance up to a relative
+$O_p(n^{-1})$, with a constant proportional to $H \asymp \mu_Y(\tau)^{-2}$.
+
+The package's plug-in score $\hat\psi_i$ (`.wrs_psi`) is $\tilde\psi_i$
+without the derivative with respect to $W$. At $\bar f$ that derivative
+multiplies the empirical integrand $dN_1 - \hat e\,dN$, whose sum is $G$.
+So it is $O_p(n^{-1/2})$ per subject under $H_0$, and the centred plug-in
+variance $V_c$ satisfies $V_J/V_c = 1 + O_p(n^{-1/2})$. Both remainders are
+large when the late-time risk set is thin.
+
+The numerical ratio (1.12 at $n = 28$, 1.045 at 112, 1.013 at 448)
+shrinks by a factor of 2.7, then 3.5, per fourfold increase in $n$. That lies
+between the $n^{-1/2}$ and $n^{-1}$ rates. Consistency $nV_J \to_p \operatorname{Var}\psi$
+follows from $nV_c \to_p \operatorname{Var}\psi$ (law of large numbers, using
+the continuity of $\nabla\Phi$). This is the smooth-function-of-means case
+of jackknife consistency (Shao & Tu 1995, Chapter 2), here with an explicit
+rate. $\square$
+
+### A.4 Corollary 6 and Proposition 7, proof
+
+Assume (R′), or $\rho > 0$. By Lemma A.2, $\psi$ is bounded, so
+$m_r = \mathbb E\psi^r$ is finite for every $r$. By A.3 and the law of large
+numbers, the plug-in moments $\hat m_2$ and $\hat m_4$ of the HC0 or
+jackknife contributions converge to $m_2$ and $m_4$. Corollary 6 (for
+$q = 1$) is then the identity $\hat\nu = 2n\hat m_2^2/(\hat m_4 - \hat m_2^2)$
+from Section 4, so $\hat\nu/n \to_p 2/(\kappa - 1) \in (0, \infty)$.
+
+The limit is finite and positive because $\kappa \ge 1$, with equality only
+if $|\psi|$ is constant, which is excluded when $\operatorname{Var}\psi > 0$.
+Proposition 7 follows as stated in Section 4.
+
+For $\rho = 0$ with $\tau = \infty$, (R′) fails. Lemma A.2 then gives no
+uniform bound, and the null grid shows $\hat\nu$ growing like $n^{0.53}$
+rather than $n$. Asymptotic validity then needs $\hat\nu \to \infty$, which
+the grid supports but which this appendix does not prove. A data-dependent
+truncation at a pooled-gap quantile restores (R′):
+
+- the cutoff uses no group labels, so it is a valid choice under $H_0$ and
+  for permutation;
+- the cutoff converges to a point inside the support, so the argument above
+  applies with $\tau$ replaced by its limit, by a standard
+  plug-in-of-$\tau$ argument.
+
+### A.5 What the appendix does not cover
+
+- **Edgeworth expansion (Section 5).** On a finite grid,
+  $G/\sqrt{V_c}$ is a smooth function of the means of $(f, ff^\top)$, i.e.
+  Hall's (1992, Section 2.4) "smooth function model". The expansion's
+  validity, however, requires Cramér's condition. That condition fails for
+  lattice summands, and grid-recorded data can be close to lattice. So the
+  claim "the df correction captures the kurtosis term but not the skewness
+  term" stays a heuristic, supported by $\operatorname{cor}(G^2, V) < 0$ in
+  the simulations.
+- **K > 2 groups.** Everything in A.1–A.4 carries over coordinate-wise.
+  Corollary 6's closed form does not: for $q > 1$, $\hat\nu$ involves the
+  cross fourth moments (Lemma 4 / Proposition 5).
+
+Additional reference for the appendix:
+
+- van der Vaart AW, Wellner JA (1996). *Weak Convergence and Empirical
+  Processes.* Springer. doi:10.1007/978-1-4757-2545-2
