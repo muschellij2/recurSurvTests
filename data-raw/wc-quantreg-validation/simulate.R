@@ -9,6 +9,8 @@ reps <- as.integer(Sys.getenv("REPS", "200"))
 B <- as.integer(Sys.getenv("BOOT", "200"))
 cores <- as.integer(Sys.getenv("CORES", 6))
 taus <- c(0.25, 0.5, 0.75)
+source("data-raw/sim-progress.R")
+sim_header("wc-quantreg-validation", list(reps = reps, B = B, cores = cores))
 gen <- function(n, frail_sd = 0.7, beta = 0.5, window = 8) {
   do.call(rbind, lapply(seq_len(n), function(i) {
     x <- i %% 2
@@ -50,7 +52,10 @@ one <- function(r, n) {
              unweighted = unname(u), truth = truth[2, ])
 }
 res <- do.call(rbind, lapply(c(40, 100), function(n)
-  do.call(rbind, parallel::mclapply(seq_len(reps), one, n = n, mc.cores = cores))))
+  do.call(rbind, sim_ok(sim_lapply(seq_len(reps), one, n = n, cores = cores,
+    label = sprintf("n=%d", n),
+    checkpoint = sprintf("data-raw/wc-quantreg-validation/checkpoints/n%d-reps%d-B%d.rds",
+                         n, reps, B))))))
 saveRDS(res, "data-raw/wc-quantreg-validation/results-raw.rds")
 summ <- do.call(rbind, lapply(split(res, list(res$n, res$tau)), function(s) data.frame(
   n = s$n[1], tau = s$tau[1], truth = s$truth[1], reps = nrow(s),

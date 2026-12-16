@@ -28,6 +28,9 @@ n_subj <- if (length(args) >= 2) as.integer(args[2]) else 20L
 B <- if (length(args) >= 3) as.integer(args[3]) else 199L
 cores <- if (length(args) >= 4) as.integer(args[4]) else 6L
 alpha <- 0.05
+source(file.path("data-raw", "sim-progress.R"))
+sim_header("diagnostics-validation",
+           list(nrep = nrep, n = n_subj, B = B, cores = cores))
 
 # One subject: lognormal gaps (sdlog 0.9) with median scale `sc`, observed in
 # a window C ~ U(40, 60). Returns long gap-format rows.
@@ -89,10 +92,13 @@ one_rep <- function(scenario, frail_sd, r) {
 t0 <- Sys.time()
 res <- do.call(rbind, lapply(seq_len(nrow(scenarios)), function(k) {
   sc <- scenarios[k, ]
-  p <- parallel::mclapply(seq_len(nrep), function(r) {
+  p <- sim_lapply(seq_len(nrep), function(r) {
     one_rep(sc$scenario, sc$frail_sd, r)
-  }, mc.cores = cores)
-  p <- do.call(rbind, p)
+  }, cores = cores, label = sprintf("%s frail_sd=%s", sc$scenario, sc$frail_sd),
+  checkpoint = file.path("data-raw", "diagnostics-validation", "checkpoints",
+                         sprintf("%s-%s-n%d-reps%d-B%d.rds", sc$scenario,
+                                 sc$frail_sd, n_subj, nrep, B)))
+  p <- do.call(rbind, sim_ok(p))
   tests <- setdiff(colnames(p), "mean_gaps")
   rej <- colMeans(p[, tests] < alpha, na.rm = TRUE)
   data.frame(

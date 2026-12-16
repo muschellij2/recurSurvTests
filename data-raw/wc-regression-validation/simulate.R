@@ -114,6 +114,7 @@ designs <- list(
 # Optional: run one design only (name or index), e.g. one SLURM array task per
 # design via WC_REG_DESIGN=${SLURM_ARRAY_TASK_ID}. Seeds depend only on the
 # design and replicate, so the results match the all-design run.
+all_designs <- names(designs) # fixed order; seeds use the position here
 design_sel <- Sys.getenv("WC_REG_DESIGN", "")
 if (nzchar(design_sel)) {
   k <- suppressWarnings(as.integer(design_sel))
@@ -127,7 +128,7 @@ if (nzchar(design_sel)) {
 
 one_rep <- function(r, dname) {
   design <- designs[[dname]]
-  set.seed(1e5 * match(dname, names(designs)) + r)
+  set.seed(1e5 * match(dname, all_designs) + r)
   dat <- gen_data(design)
   m <- table(dat$id)
   res <- tryCatch(
@@ -166,12 +167,18 @@ one_rep <- function(r, dname) {
   res
 }
 
+source(file.path("data-raw", "sim-progress.R"))
+sim_header("wc-regression-validation",
+           list(reps = reps, n = n_sub, B = B, cores = cores,
+                designs = paste(names(designs), collapse = "+")))
+
 run_design <- function(dname) {
-  parts <- parallel::mclapply(seq_len(reps), one_rep,
-    dname = dname,
-    mc.cores = cores
+  parts <- sim_lapply(seq_len(reps), one_rep,
+    dname = dname, cores = cores, label = dname,
+    checkpoint = file.path(out_dir, "checkpoints",
+                           sprintf("%s-n%d-reps%d-B%d.rds", dname, n_sub, reps, B))
   )
-  do.call(plyr_rbind, parts)
+  do.call(plyr_rbind, sim_ok(parts))
 }
 
 plyr_rbind <- function(...) {

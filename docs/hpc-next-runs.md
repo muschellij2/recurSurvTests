@@ -26,6 +26,39 @@ everything starts at once: about 176 cores; SLURM queues whatever exceeds
 your limits. Consider `--time=24:00:00` for run 2, since it now fits the
 jackknife as well.
 
+## Checking progress and resuming
+
+Runs 3–7 log through `data-raw/sim-progress.R`. Each job prints a header
+(node, R version, SLURM job and task ids, settings) and then one timestamped
+line per chunk (about 20 per design):
+
+```
+[2026-12-16 14:02:11] PH-PS: 480/2000 (24.0%) elapsed 31.2 min, ETA 98.8 min, 0 error(s)
+```
+
+```sh
+squeue -u $USER                                   # what is queued / running
+sacct -u $USER -S today --format=JobID,JobName%20,State,Elapsed,MaxRSS
+tail -f data-raw/slurm-logs/wc-reg-arr-<jobid>_<task>.out   # live progress
+grep -h "ETA" data-raw/slurm-logs/*.out | tail    # latest line of every job
+```
+
+After every chunk the completed replicates are saved to
+`data-raw/<study>/checkpoints/` (gitignored). If a job hits TIMEOUT or is
+killed, **resubmit the identical command**: it reads the checkpoint, prints
+`resuming from checkpoint ... with k/n done`, and runs only the rest (seeds
+depend on the replicate number, so the results are the same as an
+uninterrupted run). The checkpoint is deleted after a clean finish. Set
+`SIM_CHECKPOINT=false` to turn checkpointing off, `SIM_CHUNKS=50` for finer
+progress, or `SIM_KEEP_CHECKPOINT=true` to keep the file.
+
+Runs 1 and 2 predate the helper: they print a text progress bar and a message
+every few hundred replicates, and save only at the end of each array task.
+
+The two regression jobs submitted on 2026-12-16 (`wc-reg`, `wc-reg120`) use
+the older script and have no progress lines or checkpoints. Pull before any
+resubmission.
+
 Priorities: 1 and 2 decide whether the new `jackknife_df` default stands; 3
 decides the defaults of the comparison tests; 4–7 support claims made for new
 functions.
@@ -103,9 +136,10 @@ sbatch --job-name=wc-reg120 --cpus-per-task=16 --mem=16G --time=24:00:00 --outpu
   --wrap 'source ~/.bash_profile; Rscript data-raw/wc-regression-validation/simulate.R 2000 120 999 16'
 ```
 
-If those jobs time out (the all-design run saves nothing until every design
-finishes), rerun with one array task per design instead; each task saves its
-own files and the seeds match the all-design run:
+If those jobs time out (the old all-design script saved nothing until every
+design finished), pull and rerun with one array task per design instead; each
+task saves its own files, checkpoints every chunk, and the seeds match the
+all-design run:
 
 ```sh
 sbatch --export=ALL,N_SUB=60  data-raw/wc-regression-validation/simulation.sbatch

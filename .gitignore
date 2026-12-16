@@ -22,3 +22,5 @@ data-raw/ss-rcif-tables/
 data-raw/zhao-2020-table-simulations-zhao_eq6/
 tests/testthat/Rplots.pdf
 Rplots.pdf
+data-raw/*/checkpoints/
+data-raw/*/results/checkpoints/

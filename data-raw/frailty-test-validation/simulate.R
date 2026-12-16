@@ -3,9 +3,11 @@
 # Run from the package root:  Rscript data-raw/frailty-test-validation/simulate.R
 suppressMessages(pkgload::load_all(".", quiet = TRUE))
 source("data-raw/exploratory/small-sample/gen.R")
+source("data-raw/sim-progress.R")
 reps <- as.integer(Sys.getenv("REPS", "500"))
 B <- as.integer(Sys.getenv("BOOT", "199"))
 cores <- as.integer(Sys.getenv("CORES", max(1, parallel::detectCores() - 2)))
+sim_header("frailty-test-validation", list(reps = reps, B = B, cores = cores))
 designs <- expand.grid(
   n = c(20, 60),
   scenario = c("null_iid", "frailty_0.3", "frailty_0.55", "serial_no_frailty"),
@@ -27,8 +29,10 @@ one <- function(r, n, scenario) {
 out <- do.call(rbind, lapply(seq_len(nrow(designs)), function(k) {
   n <- designs$n[k]; s <- designs$scenario[k]
   t0 <- Sys.time()
-  ps <- do.call(rbind, parallel::mclapply(seq_len(reps), one, n = n,
-                                          scenario = s, mc.cores = cores))
+  ps <- do.call(rbind, sim_ok(sim_lapply(seq_len(reps), one, n = n,
+    scenario = s, cores = cores, label = sprintf("%s n=%d", s, n),
+    checkpoint = sprintf("data-raw/frailty-test-validation/checkpoints/%s-n%d-reps%d-B%d.rds",
+                         s, n, reps, B))))
   res <- data.frame(n = n, scenario = s, reps = nrow(ps),
                     t(colMeans(ps <= 0.05, na.rm = TRUE)))
   message(sprintf("%s n=%d done in %.1f min", s, n,

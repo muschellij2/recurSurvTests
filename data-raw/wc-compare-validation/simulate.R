@@ -30,6 +30,7 @@ if (Sys.getenv("RUN_WC_COMPARE_VALIDATION") != "true") {
 } else {
   devtools::load_all(".", quiet = TRUE)
   source("data-raw/wc-compare-validation/gen.R")
+  source("data-raw/sim-progress.R")
   n_sim <- as.integer(Sys.getenv("WC_COMPARE_N_SIM", "200"))
   B <- as.integer(Sys.getenv("WC_COMPARE_B", "199"))
   cores <- as.integer(Sys.getenv("WC_COMPARE_CORES", "1"))
@@ -111,11 +112,14 @@ if (Sys.getenv("RUN_WC_COMPARE_VALIDATION") != "true") {
 
   jobs <- expand.grid(cell = names(cells), r = seq_len(n_sim),
                       stringsAsFactors = FALSE)
+  sim_header("wc-compare-validation", list(cells = tag, n_sim = n_sim, B = B,
+                                            cores = cores, seed = seed))
   t0 <- Sys.time()
-  res <- parallel::mclapply(seq_len(nrow(jobs)), function(j) {
+  res <- sim_lapply(seq_len(nrow(jobs)), function(j) {
     one_rep(jobs$cell[j], jobs$r[j])
-  }, mc.cores = cores, mc.preschedule = FALSE)
-  res <- do.call(rbind, res)
+  }, cores = cores, label = tag,
+  checkpoint = file.path(out_dir, "checkpoints", paste0(tag, ".rds")))
+  res <- do.call(rbind, sim_ok(res))
   message("elapsed: ", format(Sys.time() - t0))
   saveRDS(list(res = res, q75 = q75, tau = tau, B = B, n_sim = n_sim),
           file.path(out_dir, paste0(tag, ".rds")))
