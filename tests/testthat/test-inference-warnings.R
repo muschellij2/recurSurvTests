@@ -53,3 +53,29 @@ test_that("internal callers do not emit the warnings", {
                                             seed = 1))
   })
 })
+
+test_that("effective-df references warn when nu_hat is small", {
+  d <- warn_data(6)
+  with_opts(list(recurSurvTests.min_nu = 1e6), {
+    expect_warning(wc_logrank(d, "arm", episode = "episode"),
+                   "Effective degrees of freedom nu_hat")
+    expect_warning(wc_logrank(d, "arm", episode = "episode",
+                              inference = "hc0_df"),
+                   class = "recurSurvTests_inference_warning")
+    expect_warning(wc_logrank_k(d, "arm", episode = "episode"),
+                   class = "recurSurvTests_inference_warning")
+    expect_warning(wc_fh_test(d, "arm", episode = "episode",
+                              inference = "jackknife_df"),
+                   class = "recurSurvTests_inference_warning")
+    expect_warning(wc_rmst_test(d, "arm", tau = 2, episode = "episode",
+                                inference = "jackknife_df"),
+                   class = "recurSurvTests_inference_warning")
+    expect_no_warning(wc_logrank(d, "arm", episode = "episode",
+                                 inference = "asymptotic"))
+    expect_no_warning(wc_logrank(d, "arm", episode = "episode",
+                                 inference = "permutation", B = 19, seed = 1))
+  })
+  with_opts(list(recurSurvTests.min_nu = 0), {
+    expect_no_warning(wc_logrank(d, "arm", episode = "episode"))
+  })
+})

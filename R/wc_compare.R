@@ -532,6 +532,7 @@ wc_fh_test <- function(data, group, id = "id", gap = "gap", status = "status",
     }, n)
     se <- sqrt(jk$V[1, 1])
     nu <- jk$nu
+    .inference_nu_check(nu, inference)
     z <- if (se > 0) G / se else NA_real_
     p <- 2 * stats::pt(abs(z), df = nu, lower.tail = FALSE)
   } else {
@@ -680,6 +681,7 @@ wc_maxcombo_test <- function(data, group, id = "id", gap = "gap",
     }, n)
     V <- jk$V
     nu <- jk$nu
+    .inference_nu_check(nu, inference)
   }
   se <- sqrt(diag(V))
   z <- G / se
@@ -831,6 +833,7 @@ wc_rmst_test <- function(data, group, tau, id = "id", gap = "gap",
     p <- 2 * stats::pnorm(-abs(zst))
   } else if (inference == "jackknife_df") {
     nu <- .wcc_nu_two(st$rmst_pseudo$a0, st$rmst_pseudo$a1)
+    .inference_nu_check(nu, inference)
     p <- 2 * stats::pt(abs(zst), nu, lower.tail = FALSE)
   } else {
     .wcc_check_B(B)
@@ -1100,6 +1103,7 @@ wc_curve_test <- function(data, group, id = "id", gap = "gap",
       integrated = {
         if (inference == "jackknife_df") {
           nu <- .wcc_nu_two(st$integrated_pseudo$a0, st$integrated_pseudo$a1)
+          .inference_nu_check(nu, inference)
           2 * stats::pt(obs, nu, lower.tail = FALSE)
         } else {
           2 * stats::pnorm(-obs)
@@ -1233,6 +1237,7 @@ wc_interval_test <- function(data, group, id = "id", gap = "gap",
     }, n)
     V <- jk$V
     nu <- jk$nu
+    .inference_nu_check(nu, inference)
   }
   wd <- .wcc_wald(G, V, nu)
   p <- wd$p.value

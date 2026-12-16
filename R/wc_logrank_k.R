@@ -64,6 +64,7 @@ wc_logrank_k <- function(data, group, id = "id", gap = "gap",
   Z <- vapply(lev[-1], function(g) as.numeric(grp == g), numeric(length(grp)))
   Z <- matrix(Z, nrow = length(grp))
   inf <- .wrs_inference(cc, Z, rho, inference = inference, B = B, seed = seed)
+  .inference_nu_check(inf$nu_hat, inference)
 
   out <- list(
     method = "K-group Luo-Huang WRS G_rho* omnibus test (score-vector extension)",

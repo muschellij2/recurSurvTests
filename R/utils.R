@@ -354,6 +354,38 @@
   invisible(NULL)
 }
 
+#' Warn when the effective degrees of freedom are too small for an F/t reference
+#'
+#' Signals a `"recurSurvTests_inference_warning"` when an effective-df
+#' reference (`"jackknife_df"` or `"hc0_df"`) has `nu_hat` below
+#' `getOption("recurSurvTests.min_nu", 20)`. In the package's
+#' subject-count x gap-count null grid (2,000 replicates per cell) the
+#' jackknife reference was within 4.4-6.0% in every cell with median
+#' `nu_hat >= 20`, and outside that range in 5 of 7 cells below it (too
+#' conservative with 3 vs 9 subjects, 7.2-7.6% with 28-60 subjects and 20 gaps
+#' each); the permutation reference held in every cell.
+#'
+#' @param nu The effective degrees of freedom.
+#' @param inference The resolved `inference` argument.
+#' @keywords internal
+#' @noRd
+.inference_nu_check <- function(nu, inference) {
+  min_nu <- getOption("recurSurvTests.min_nu", 20)
+  if (inference %in% c("jackknife_df", "hc0_df") && length(nu) == 1L &&
+      is.finite(nu) && nu < min_nu) {
+    warning(structure(
+      class = c("recurSurvTests_inference_warning", "warning", "condition"),
+      list(message = paste0(
+        "Effective degrees of freedom nu_hat = ", format(signif(nu, 3)),
+        " (< ", min_nu, "): a few subjects dominate the variance and the ",
+        "F/t reference can be too liberal or too conservative; consider ",
+        "inference = \"permutation\". Set options(recurSurvTests.min_nu = 0) ",
+        "to silence."), call = sys.call(-1))
+    ))
+  }
+  invisible(NULL)
+}
+
 #' Evaluate an expression, muffling the package's sample-size warnings
 #' @keywords internal
 #' @noRd

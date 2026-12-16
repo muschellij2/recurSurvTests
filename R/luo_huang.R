@@ -99,7 +99,13 @@
 #' `inference = "asymptotic"` to reproduce the published Luo-Huang test and
 #' results from versions before 0.0.2. With fewer than 15 subjects in the
 #' smallest group the analytic options warn and suggest `"permutation"`
-#' (threshold set by `options(recurSurvTests.min_arm = )`). The permutation
+#' (threshold set by `options(recurSurvTests.min_arm = )`). The
+#' effective-df options (`"jackknife_df"`, `"hc0_df"`) also warn when
+#' `nu_hat < 20` (`options(recurSurvTests.min_nu = )`): in the package's
+#' subject-count by gap-count null grid
+#' (`data-raw/wc-logrank-null-grid/results-summary.csv`) the jackknife was
+#' within 4.4-6.0% in every cell with median `nu_hat >= 20` and outside that
+#' range in 5 of 7 cells below it, while permutation held in every cell. The permutation
 #' option warns above 2000 subjects (`options(recurSurvTests.perm_warn_n = )`),
 #' where it is slow and agrees with the analytic options.
 #'
@@ -256,6 +262,7 @@ wc_logrank <- function(data, group, id = "id", gap = "gap", status = "status",
     weight = w
   )
 
+  .inference_nu_check(inf$nu_hat, inference)
   list(
     method = "Luo-Huang WRS G_rho*",
     rho = rho,

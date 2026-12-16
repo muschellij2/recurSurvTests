@@ -131,7 +131,13 @@ driven by a few subjects; it is returned for every option.
 \code{inference = "asymptotic"} to reproduce the published Luo-Huang test and
 results from versions before 0.0.2. With fewer than 15 subjects in the
 smallest group the analytic options warn and suggest \code{"permutation"}
-(threshold set by \code{options(recurSurvTests.min_arm = )}). The permutation
+(threshold set by \code{options(recurSurvTests.min_arm = )}). The
+effective-df options (\code{"jackknife_df"}, \code{"hc0_df"}) also warn when
+\code{nu_hat < 20} (\code{options(recurSurvTests.min_nu = )}): in the package's
+subject-count by gap-count null grid
+(\code{data-raw/wc-logrank-null-grid/results-summary.csv}) the jackknife was
+within 4.4-6.0\% in every cell with median \code{nu_hat >= 20} and outside that
+range in 5 of 7 cells below it, while permutation held in every cell. The permutation
 option warns above 2000 subjects (\code{options(recurSurvTests.perm_warn_n = )}),
 where it is slow and agrees with the analytic options.
 

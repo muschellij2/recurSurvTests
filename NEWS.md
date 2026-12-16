@@ -11,6 +11,10 @@
 * Analytic references warn when the smallest group has fewer than 15 subjects
   (`options(recurSurvTests.min_arm = )`). Permutation references warn above
   2000 subjects (`options(recurSurvTests.perm_warn_n = )`).
+* Effective-df references (`"jackknife_df"`, `"hc0_df"`) warn when
+  `nu_hat < 20` and suggest `"permutation"` (`options(recurSurvTests.min_nu = )`),
+  based on the subject-count by gap-count null grid in
+  `data-raw/wc-logrank-null-grid/`.
 
 * `wc_curve_test()` defaults to `statistic = "cvm"` (Cramer-von Mises with a
   permutation reference): it was the best-calibrated curve statistic when
