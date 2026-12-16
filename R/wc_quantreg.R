@@ -212,7 +212,8 @@ wc_quantreg <- function(formula, data, taus = c(0.25, 0.5, 0.75), id = "id",
 #' `NA` on the right while labelling columns in sorted order, so a tau below
 #' the solved range shifts every later column one place left under the wrong
 #' label. Here each requested tau is linearly interpolated between solved taus
-#' (exact at solved taus); taus outside the solved range give `NA`.
+#' (exact at solved taus); taus outside the solved range, and non-finite
+#' solutions, give `NA`.
 #' @keywords internal
 #' @noRd
 .wcq_coef <- function(sol, taus) {
@@ -229,6 +230,9 @@ wc_quantreg <- function(formula, data, taus = c(0.25, 0.5, 0.75), id = "id",
     (1 - w) * B[, j] + w * B[, j + 1]
   }, numeric(nrow(B)))
   out <- matrix(out, nrow = nrow(B))
+  # A quantile that is not identified in some covariate group can give
+  # non-finite solutions; report those as not estimable.
+  out[!is.finite(out)] <- NA_real_
   rownames(out) <- rownames(B)
   out
 }

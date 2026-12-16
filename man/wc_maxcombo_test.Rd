@@ -78,6 +78,23 @@ version rejected 11.5\% (7 vs 21) and 9\% (30 vs 90) of null data sets, and
 the jackknife multivariate-\code{t} version 9.5\% and 8\%. The studentized
 permutation version held its level (4-4.5\%) and is the recommended choice.
 }
+\section{Calibration in package simulations}{
+
+Null rejection rates at the 5\% level from 5,000 replicates of PSG-shaped
+data (B = 999; \verb{data-raw/wc-compare-validation/}). Exchangeable arms: equal
+frailty spread in both arms. Unequal spread: frailty SD 0.9 in the small arm
+and 0.3 in the large arm, with the same marginal gap distribution.\tabular{lllll}{
+   Reference \tab 7 vs 21 \tab 30 vs 90 \tab Unequal spread, 7 vs 21 \tab Unequal spread, 28 vs 84 \cr
+   permutation \tab 5.0 \tab 5.2 \tab 28.9 \tab 12.7 \cr
+   jackknife \tab 9.5 \tab 7.3 \tab 20.9 \tab 11.0 \cr
+   asymptotic (mvtnorm) \tab 10.6 \tab 8.4 \tab 26.4 \tab 13.7 \cr
+}
+
+
+Use the permutation reference, and avoid MaxCombo when the arms may
+differ in frailty spread: its late-weighted components over-reject.
+}
+
 \examples{
 dat <- data.frame(
   id = rep(1:6, each = 3), episode = rep(1:3, 6),

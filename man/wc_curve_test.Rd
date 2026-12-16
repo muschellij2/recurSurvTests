@@ -11,7 +11,7 @@ wc_curve_test(
   gap = "gap",
   status = "status",
   episode = NULL,
-  statistic = c("ks", "l2", "cvm", "integrated"),
+  statistic = c("cvm", "ks", "l2", "integrated"),
   tau = Inf,
   inference = c("permutation", "asymptotic", "jackknife_df"),
   local = FALSE,
@@ -131,6 +131,29 @@ restricted mean gap-time difference up to \code{tau} (compare \code{\link[=wc_rm
 None of these statistics is a log-rank test; they contrast survival curves,
 not hazards.
 }
+\section{Calibration in package simulations}{
+
+Null rejection rates at the 5\% level from 5,000 replicates of PSG-shaped
+data (B = 999; \verb{data-raw/wc-compare-validation/}). Exchangeable arms: equal
+frailty spread in both arms. Unequal spread: frailty SD 0.9 in the small arm
+and 0.3 in the large arm, with the same marginal gap distribution.\tabular{lllll}{
+   Statistic, reference \tab 7 vs 21 \tab 30 vs 90 \tab Unequal spread, 7 vs 21 \tab Unequal spread, 28 vs 84 \cr
+   CvM, permutation \tab 4.9 \tab 5.1 \tab 6.7 \tab 5.5 \cr
+   L2, permutation \tab 5.0 \tab 4.9 \tab 9.0 \tab 5.8 \cr
+   L2, Welch-Satterthwaite \tab 9.6 \tab 5.8 \tab 13.7 \tab 6.7 \cr
+   integrated, permutation \tab 5.1 \tab 5.0 \tab 9.2 \tab 5.6 \cr
+   KS, permutation \tab 5.4 \tab 4.7 \tab 56.0 \tab 20.7 \cr
+   KS, multiplier \tab 12.1 \tab 8.8 \tab 58.9 \tab 22.7 \cr
+}
+
+
+The default statistic is \code{"cvm"}: it was the best calibrated under
+unequal frailty spread and had more power than KS against a proportional
+change in gap scale (43.8\% vs 34.2\% at 30 vs 90). KS had more power
+for a change confined to the upper tail (17.0\% vs 4.7\%), but it is not
+robust to unequal frailty spread.
+}
+
 \examples{
 dat <- data.frame(
   id = rep(1:6, each = 3), episode = rep(1:3, 6),

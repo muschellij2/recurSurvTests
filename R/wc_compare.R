@@ -457,6 +457,22 @@ print.wc_compare_test <- function(x, ...) {
 #' at 7 vs 21 subjects and 10.5% at 30 vs 90, against 4-4.5% for the
 #' permutation version. Use `"permutation"` whenever `gamma > 0`.
 #'
+#' @section Calibration in package simulations:
+#' Null rejection rates at the 5% level from 5,000 replicates of PSG-shaped
+#' data (B = 999; `data-raw/wc-compare-validation/`). Exchangeable arms: equal
+#' frailty spread in both arms. Unequal spread: frailty SD 0.9 in the small arm
+#' and 0.3 in the large arm, with the same marginal gap distribution.
+#'
+#' | Test | 7 vs 21 | 30 vs 90 | Unequal spread, 7 vs 21 | Unequal spread, 28 vs 84 |
+#' |---|---|---|---|---|
+#' | FH(0,0) permutation | 5.2 | 4.6 | 11.7 | 6.5 |
+#' | FH(0,0) jackknife | 5.7 | 5.1 | 9.3 | 5.7 |
+#' | FH(0,1) permutation | 4.9 | 5.1 | 29.1 | 13.5 |
+#' | FH(0,1) asymptotic | 14.1 | 9.7 | 30.1 | 15.2 |
+#'
+#' Late-weighted tests (`gamma > 0`) are not robust to unequal frailty
+#' spread between arms, even with permutation and 28 vs 84 subjects.
+#'
 #' @references
 #' Harrington DP, Fleming TR (1982). A class of rank test procedures for
 #' censored survival data. *Biometrika*, 69, 553-566.
@@ -585,6 +601,21 @@ wc_fh_test <- function(data, group, id = "id", gap = "gap", status = "status",
 #' version rejected 11.5% (7 vs 21) and 9% (30 vs 90) of null data sets, and
 #' the jackknife multivariate-`t` version 9.5% and 8%. The studentized
 #' permutation version held its level (4-4.5%) and is the recommended choice.
+#'
+#' @section Calibration in package simulations:
+#' Null rejection rates at the 5% level from 5,000 replicates of PSG-shaped
+#' data (B = 999; `data-raw/wc-compare-validation/`). Exchangeable arms: equal
+#' frailty spread in both arms. Unequal spread: frailty SD 0.9 in the small arm
+#' and 0.3 in the large arm, with the same marginal gap distribution.
+#'
+#' | Reference | 7 vs 21 | 30 vs 90 | Unequal spread, 7 vs 21 | Unequal spread, 28 vs 84 |
+#' |---|---|---|---|---|
+#' | permutation | 5.0 | 5.2 | 28.9 | 12.7 |
+#' | jackknife | 9.5 | 7.3 | 20.9 | 11.0 |
+#' | asymptotic (mvtnorm) | 10.6 | 8.4 | 26.4 | 13.7 |
+#'
+#' Use the permutation reference, and avoid MaxCombo when the arms may
+#' differ in frailty spread: its late-weighted components over-reject.
 #'
 #' @references
 #' Lin RS, Lin J, Roychoudhury S, Anderson KM, Hu T, Huang B, et al. (2020).
@@ -734,6 +765,20 @@ wc_maxcombo_test <- function(data, group, id = "id", gap = "gap",
 #' Welch-Satterthwaite df and a moment-matched (kurtosis-sensitive) df
 #' computed from the squared pseudo-value contributions. `tau` should lie
 #' within the support of completed gaps of both groups.
+#'
+#' @section Calibration in package simulations:
+#' Null rejection rates at the 5% level from 5,000 replicates of PSG-shaped
+#' data (B = 999; `data-raw/wc-compare-validation/`). Exchangeable arms: equal
+#' frailty spread in both arms. Unequal spread: frailty SD 0.9 in the small arm
+#' and 0.3 in the large arm, with the same marginal gap distribution.
+#'
+#' | Reference | 7 vs 21 | 30 vs 90 | Unequal spread, 7 vs 21 | Unequal spread, 28 vs 84 |
+#' |---|---|---|---|---|
+#' | permutation | 5.0 | 5.0 | 9.3 | 5.5 |
+#' | jackknife | 5.8 | 5.1 | 8.3 | 5.3 |
+#' | asymptotic | 8.1 | 5.6 | 12.1 | 6.2 |
+#'
+#' The RMST difference was among the most robust tests in these designs.
 #'
 #' @references
 #' Wang MC, Chang SH (1999). *Journal of the American Statistical
@@ -926,6 +971,27 @@ wc_rmst_test <- function(data, group, tau, id = "id", gap = "gap",
 #' None of these statistics is a log-rank test; they contrast survival curves,
 #' not hazards.
 #'
+#' @section Calibration in package simulations:
+#' Null rejection rates at the 5% level from 5,000 replicates of PSG-shaped
+#' data (B = 999; `data-raw/wc-compare-validation/`). Exchangeable arms: equal
+#' frailty spread in both arms. Unequal spread: frailty SD 0.9 in the small arm
+#' and 0.3 in the large arm, with the same marginal gap distribution.
+#'
+#' | Statistic, reference | 7 vs 21 | 30 vs 90 | Unequal spread, 7 vs 21 | Unequal spread, 28 vs 84 |
+#' |---|---|---|---|---|
+#' | CvM, permutation | 4.9 | 5.1 | 6.7 | 5.5 |
+#' | L2, permutation | 5.0 | 4.9 | 9.0 | 5.8 |
+#' | L2, Welch-Satterthwaite | 9.6 | 5.8 | 13.7 | 6.7 |
+#' | integrated, permutation | 5.1 | 5.0 | 9.2 | 5.6 |
+#' | KS, permutation | 5.4 | 4.7 | 56.0 | 20.7 |
+#' | KS, multiplier | 12.1 | 8.8 | 58.9 | 22.7 |
+#'
+#' The default statistic is `"cvm"`: it was the best calibrated under
+#' unequal frailty spread and had more power than KS against a proportional
+#' change in gap scale (43.8% vs 34.2% at 30 vs 90). KS had more power
+#' for a change confined to the upper tail (17.0% vs 4.7%), but it is not
+#' robust to unequal frailty spread.
+#'
 #' @references
 #' Wang MC, Chang SH (1999). *Journal of the American Statistical
 #' Association*, 94, 146-153.
@@ -973,7 +1039,7 @@ wc_rmst_test <- function(data, group, tau, id = "id", gap = "gap",
 #' @export
 wc_curve_test <- function(data, group, id = "id", gap = "gap",
                           status = "status", episode = NULL,
-                          statistic = c("ks", "l2", "cvm", "integrated"),
+                          statistic = c("cvm", "ks", "l2", "integrated"),
                           tau = Inf,
                           inference = c("permutation", "asymptotic", "jackknife_df"),
                           local = FALSE, conf.level = 0.95, B = 999, seed = NULL) {

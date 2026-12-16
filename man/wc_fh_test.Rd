@@ -83,6 +83,24 @@ badly anti-conservative: in a PSG-shaped smoke test
 at 7 vs 21 subjects and 10.5\% at 30 vs 90, against 4-4.5\% for the
 permutation version. Use \code{"permutation"} whenever \code{gamma > 0}.
 }
+\section{Calibration in package simulations}{
+
+Null rejection rates at the 5\% level from 5,000 replicates of PSG-shaped
+data (B = 999; \verb{data-raw/wc-compare-validation/}). Exchangeable arms: equal
+frailty spread in both arms. Unequal spread: frailty SD 0.9 in the small arm
+and 0.3 in the large arm, with the same marginal gap distribution.\tabular{lllll}{
+   Test \tab 7 vs 21 \tab 30 vs 90 \tab Unequal spread, 7 vs 21 \tab Unequal spread, 28 vs 84 \cr
+   FH(0,0) permutation \tab 5.2 \tab 4.6 \tab 11.7 \tab 6.5 \cr
+   FH(0,0) jackknife \tab 5.7 \tab 5.1 \tab 9.3 \tab 5.7 \cr
+   FH(0,1) permutation \tab 4.9 \tab 5.1 \tab 29.1 \tab 13.5 \cr
+   FH(0,1) asymptotic \tab 14.1 \tab 9.7 \tab 30.1 \tab 15.2 \cr
+}
+
+
+Late-weighted tests (\code{gamma > 0}) are not robust to unequal frailty
+spread between arms, even with permutation and 28 vs 84 subjects.
+}
+
 \examples{
 dat <- data.frame(
   id = rep(1:6, each = 3), episode = rep(1:3, 6),

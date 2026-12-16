@@ -53,8 +53,8 @@
 #' dominate the late-time contributions `psi_i`, so the sandwich is noisy (its
 #' effective degrees of freedom are far below `n`) and the chi-square test
 #' over-rejects. In package simulations of PSG-shaped null data, the
-#' `"asymptotic"` test rejected about 7\% of samples at the 5\% level for 7 vs
-#' 21 subjects and 9\% for 14 vs 14 subjects.
+#' `"asymptotic"` test rejected about 7% of samples at the 5% level for 7 vs
+#' 21 subjects and 9% for 14 vs 14 subjects.
 #'
 #' The options other than `"asymptotic"` are **package extensions, not part of
 #' Luo and Huang (2011)**. Their calibration is supported by package
@@ -101,11 +101,30 @@
 #' smallest group the analytic options warn and suggest `"permutation"`
 #' (threshold set by `options(recurSurvTests.min_arm = )`). The permutation
 #' option warns above 2000 subjects (`options(recurSurvTests.perm_warn_n = )`),
-#' where it is slow and agrees with the analytic options. No option is
-#' calibrated when a small group also has a much larger frailty spread than a
-#' large group: in package simulations with 7 high-frailty-spread subjects
-#' against 21 low-spread subjects, all options, including permutation,
-#' rejected 13-16\% of null samples at the 5\% level.
+#' where it is slow and agrees with the analytic options.
+#'
+#' **Calibration (5,000 null replicates per design, PSG-shaped data,
+#' `data-raw/wc-logrank-k-diagnostics/results.csv`).** Rejection rates at the
+#' 5% level, `rho = 0`:
+#'
+#' | Design | asymptotic | jackknife_df | hc0_df | permutation |
+#' |---|---|---|---|---|
+#' | K = 3, 30/45/60 subjects | 6.7 | 5.1 | 4.9 | 4.5 |
+#' | K = 3, 45/45/45 | 6.9 | 5.2 | 5.2 | 4.7 |
+#' | K = 3, 60/90/120 | 6.7 | 5.7 | 5.8 | 5.4 |
+#' | K = 3, 120/180/240 | 5.4 | 4.8 | 4.9 | 4.6 |
+#' | 2 groups, 7 vs 21, unequal frailty spread | 5.6 | 3.8 | 4.2 | 3.4 |
+#' | same, large spread in the small group | 12.3 | 9.2 | 7.6 | 11.6 |
+#'
+#' At `rho = 1` every option was within 4.5-5.4% except in the last design
+#' (asymptotic 7.6, jackknife 5.5, permutation 7.3). No option is calibrated
+#' when a small group has a much larger frailty spread than a large group;
+#' with 28 vs 84 subjects the jackknife returned to 5.7%
+#' (`data-raw/wc-compare-validation/`). In an 80-cell power study the
+#' jackknife held 4.7-6.5% under the null where the chi-square test gave
+#' 5.2-8.2%. Its power was about 4% lower on average, mostly with 25
+#' subjects per group, where part of the chi-square test's apparent power
+#' comes from its excess size.
 #'
 #' @references
 #' Luo X, Huang CY (2011). Analysis of recurrent gap time data using the weighted

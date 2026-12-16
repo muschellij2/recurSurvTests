@@ -97,10 +97,10 @@ pooled curve keeps it, so \code{I} has a small bias even without frailty. The
 centred bootstrap cannot see that bias. With dense data (many gaps per
 subject) the bias is comparable to the standard error and grows relative to
 it with the number of subjects. In package simulations of PSG-shaped null
-data (about 140 gaps per subject), this bootstrap test rejected about 21\\%
-of null samples at the 5\\% level with 20 and with 60 subjects, while
+data (about 140 gaps per subject), this bootstrap test rejected about 21\%
+of null samples at the 5\% level with 20 and with 60 subjects, while
 \code{\link[=gap_frailty_test]{gap_frailty_test()}}, which simulates the null within each subject's
-window, rejected 5-7\\%. Use this function for the curves and their
+window, rejected 5-7\%. Use this function for the curves and their
 difference, and \code{\link[=gap_frailty_test]{gap_frailty_test()}} for the p-value. For the
 integrated statistic a jackknife-\code{t} p-value, \code{I / se_jack} referred to a
 \code{t} distribution with \code{n - 1} degrees of freedom, is also reported; in

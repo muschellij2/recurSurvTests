@@ -336,10 +336,10 @@ wc_truncate_window <- function(data, window = "common", id = "id",
 #' centred bootstrap cannot see that bias. With dense data (many gaps per
 #' subject) the bias is comparable to the standard error and grows relative to
 #' it with the number of subjects. In package simulations of PSG-shaped null
-#' data (about 140 gaps per subject), this bootstrap test rejected about 21\%
-#' of null samples at the 5\% level with 20 and with 60 subjects, while
+#' data (about 140 gaps per subject), this bootstrap test rejected about 21%
+#' of null samples at the 5% level with 20 and with 60 subjects, while
 #' [gap_frailty_test()], which simulates the null within each subject's
-#' window, rejected 5-7\%. Use this function for the curves and their
+#' window, rejected 5-7%. Use this function for the curves and their
 #' difference, and [gap_frailty_test()] for the p-value. For the
 #' integrated statistic a jackknife-`t` p-value, `I / se_jack` referred to a
 #' `t` distribution with `n - 1` degrees of freedom, is also reported; in
@@ -1215,8 +1215,8 @@ print.wc_diagnostic <- function(x, ...) {
 #' "no frailty". Serial dependence between successive gaps, elapsed-time
 #' drift, or a first gap with a different distribution can also produce
 #' rejections. In package simulations of PSG-shaped data with a persistent
-#' two-state gap process and no frailty, the test rejected 93-95\% of samples
-#' with 20 subjects and 100\% with 60. Check those with [gap_serial_association()],
+#' two-state gap process and no frailty, the test rejected 93-95% of samples
+#' with 20 subjects and 100% with 60. Check those with [gap_serial_association()],
 #' [gap_drift_test()] and [gap_order_test()] before attributing a rejection
 #' to frailty.
 #'

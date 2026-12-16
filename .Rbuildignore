@@ -21,3 +21,7 @@
 ^aggregate\.R$
 ^simulate\.R$
 ^simulation\.sbatch$
+^\.claude$
+^results$
+^Nonparametric Estimation of a Recurrent Survival Function\.pdf$
+^vignettes/\.quarto$

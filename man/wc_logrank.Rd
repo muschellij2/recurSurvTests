@@ -85,8 +85,8 @@ With few subjects, frailty, and \code{rho = 0}, a few subjects with long gaps
 dominate the late-time contributions \code{psi_i}, so the sandwich is noisy (its
 effective degrees of freedom are far below \code{n}) and the chi-square test
 over-rejects. In package simulations of PSG-shaped null data, the
-\code{"asymptotic"} test rejected about 7\\% of samples at the 5\\% level for 7 vs
-21 subjects and 9\\% for 14 vs 14 subjects.
+\code{"asymptotic"} test rejected about 7\% of samples at the 5\% level for 7 vs
+21 subjects and 9\% for 14 vs 14 subjects.
 
 The options other than \code{"asymptotic"} are \strong{package extensions, not part of
 Luo and Huang (2011)}. Their calibration is supported by package
@@ -133,11 +133,30 @@ results from versions before 0.0.2. With fewer than 15 subjects in the
 smallest group the analytic options warn and suggest \code{"permutation"}
 (threshold set by \code{options(recurSurvTests.min_arm = )}). The permutation
 option warns above 2000 subjects (\code{options(recurSurvTests.perm_warn_n = )}),
-where it is slow and agrees with the analytic options. No option is
-calibrated when a small group also has a much larger frailty spread than a
-large group: in package simulations with 7 high-frailty-spread subjects
-against 21 low-spread subjects, all options, including permutation,
-rejected 13-16\\% of null samples at the 5\\% level.
+where it is slow and agrees with the analytic options.
+
+\strong{Calibration (5,000 null replicates per design, PSG-shaped data,
+\code{data-raw/wc-logrank-k-diagnostics/results.csv}).} Rejection rates at the
+5\% level, \code{rho = 0}:\tabular{lllll}{
+   Design \tab asymptotic \tab jackknife_df \tab hc0_df \tab permutation \cr
+   K = 3, 30/45/60 subjects \tab 6.7 \tab 5.1 \tab 4.9 \tab 4.5 \cr
+   K = 3, 45/45/45 \tab 6.9 \tab 5.2 \tab 5.2 \tab 4.7 \cr
+   K = 3, 60/90/120 \tab 6.7 \tab 5.7 \tab 5.8 \tab 5.4 \cr
+   K = 3, 120/180/240 \tab 5.4 \tab 4.8 \tab 4.9 \tab 4.6 \cr
+   2 groups, 7 vs 21, unequal frailty spread \tab 5.6 \tab 3.8 \tab 4.2 \tab 3.4 \cr
+   same, large spread in the small group \tab 12.3 \tab 9.2 \tab 7.6 \tab 11.6 \cr
+}
+
+
+At \code{rho = 1} every option was within 4.5-5.4\% except in the last design
+(asymptotic 7.6, jackknife 5.5, permutation 7.3). No option is calibrated
+when a small group has a much larger frailty spread than a large group;
+with 28 vs 84 subjects the jackknife returned to 5.7\%
+(\verb{data-raw/wc-compare-validation/}). In an 80-cell power study the
+jackknife held 4.7-6.5\% under the null where the chi-square test gave
+5.2-8.2\%. Its power was about 4\% lower on average, mostly with 25
+subjects per group, where part of the chi-square test's apparent power
+comes from its excess size.
 }
 
 \examples{

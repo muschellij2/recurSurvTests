@@ -12,6 +12,13 @@
   (`options(recurSurvTests.min_arm = )`). Permutation references warn above
   2000 subjects (`options(recurSurvTests.perm_warn_n = )`).
 
+* `wc_curve_test()` defaults to `statistic = "cvm"` (Cramer-von Mises with a
+  permutation reference): it was the best-calibrated curve statistic when
+  arms differ in frailty spread and more powerful than KS for a
+  proportional change. Calibration tables from the HPC runs are in the help
+  pages of `wc_logrank()`, `wc_fh_test()`, `wc_maxcombo_test()`,
+  `wc_rmst_test()` and `wc_curve_test()`.
+
 ## New functions
 
 * Two-group comparison tests (permutation reference by default):

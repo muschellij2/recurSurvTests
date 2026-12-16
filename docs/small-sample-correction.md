@@ -142,6 +142,45 @@ permutation.**
 the test is driven by a few subjects. That is useful information in its own
 right for dense PSG data.
 
+### HPC results (2026-12-16)
+
+Source: `data-raw/wc-logrank-k-diagnostics/results.csv` (5,000 replicates
+per design, B = 999), `data-raw/wc-logrank-power/results.csv` (80 cells) and
+`data-raw/wc-compare-validation/results/`.
+
+- **The jackknife default holds.** At rho = 0, the K = 3 designs gave
+  4.8–5.7% (chi-square 5.4–6.9%). 7 vs 21 with equal frailty spread gave
+  5.7% (chi-square 7.5%); 30 vs 90 gave 5.1% (6.1%). The power-study nulls
+  gave 4.7–6.5% (5.2–8.2%). The one cell whose confidence interval excludes
+  5% is K = 3 at 60/90/120: 5.7% (5.1–6.4%).
+- **Power cost.** The jackknife's power was about 4% lower than the
+  chi-square test's on average (rho = 0), concentrated at 25 subjects per
+  group (19.2% vs 22.1%), where the chi-square test's size is 6.5–8.2%.
+- **Permutation is exact only for exchangeable arms.**
+  - Exchangeable arms: 4.5–5.4%.
+  - Unequal frailty spread with the small spread in the small arm: 3.4%
+    (conservative).
+  - Large spread in the small arm: 11.6%, worse than the jackknife (9.2%)
+    and HC0-df (7.6%). Plain (unstudentized) permutation gave 24%.
+  - That design is the one remaining failure, and it shrinks with n: at
+    28 vs 84 the jackknife gives 5.7% and permutation 6.5%.
+- **Comparison tests.**
+  - Late-weighted and supremum statistics (FH(0,1), KS, MaxCombo) are fine
+    with permutation when the arms are exchangeable (4.9–5.4%).
+  - They fail badly under unequal frailty spread: 29%, 56% and 29% at 7 vs
+    21; still 13.5%, 21% and 13% at 28 vs 84.
+  - The integrated statistics stay close to nominal in that design: RMST
+    (permutation 9.3% → 5.5%; jackknife 8.3% → 5.3%), CvM (6.7% → 5.5%),
+    L2 and the integrated difference (about 9% → 5.6–5.8%).
+  - So `wc_curve_test()` now defaults to `statistic = "cvm"`.
+- **Frailty test (2,000 replicates).** `gap_frailty_test()` gave 5.85% and
+  4.5% at 20 subjects and 5.05% and 4.95% at 60 (overdispersion, area), with
+  100% power. The old subject bootstrap gave 19.6–21.5%.
+- **Quantile regression (1,000 replicates).** `wc_quantreg()` coverage was
+  94.4–95.7%, with bias at most 0.02. The unweighted fit had bias 0.012–0.032
+  and 15–30% larger SD. 4 of 1,000 fits at n = 40, tau = 0.75 were not
+  estimable; they are now returned as `NA`.
+
 ### Decision (2026-12-15)
 
 - `wc_logrank()` and `wc_logrank_k()` now default to `"jackknife_df"`;

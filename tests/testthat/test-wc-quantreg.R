@@ -77,3 +77,11 @@ test_that("coefficients come from the solution matrix, avoiding coef.crq mislabe
   mid <- recurSurvTests:::.wcq_coef(sol, 0.305)
   expect_equal(unname(mid[, 1]), unname((sol[2:3, 30] + sol[2:3, 31]) / 2))
 })
+
+test_that("non-finite Peng-Huang solutions are reported as NA", {
+  sol <- rbind(tau = c(0.1, 0.2, 0.3), a = c(1, 2, Inf), b = c(0, 1, NaN),
+               Qhat = c(0, 0, 0))
+  out <- recurSurvTests:::.wcq_coef(sol, c(0.2, 0.25, 0.3, 0.4))
+  expect_equal(out[, 1], c(a = 2, b = 1))
+  expect_true(all(is.na(out[, 2:4])))
+})
