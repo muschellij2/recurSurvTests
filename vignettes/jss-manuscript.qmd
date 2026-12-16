@@ -225,7 +225,8 @@ $\hat\nu < 20$ (`recurSurvTests.min_nu`). Permutation warns above 2,000 subjects
 integrated Cramér–von Mises statistic (`wc_curve_test(statistic = "cvm")`).
 
 `gap_frailty_test()` and `wc_diagnostics()` assess the renewal model and
-its assumptions. `wc_coxph()` fits a WC-weighted Cox model,
+its assumptions. `wc_coxph()` fits the WC-weighted marginal Cox model of
+@huang2003,
 `wc_ph_test()` checks proportional hazards, and `wc_quantreg()` fits a
 WC-weighted censored quantile model. These functions preserve the subject
 as the independent unit. A common-window truncation is available through
@@ -308,8 +309,12 @@ state-specific terminal history.
 
 `gap_frailty_test()` simulates a renewal null by drawing gaps from the pooled
 Kaplan–Meier curve within each subject's observed window. It tests an
-overdispersion score of the Commenges–Andersen type and the signed area
-between WC and pooled PSH curves [@commenges1995]. In 2,000 null datasets,
+overdispersion score and the signed area between WC and pooled PSH curves.
+The overdispersion score is the leading term of the @commenges1995 frailty
+score statistic, $\sum_i(\sum_j \hat M_{ij})^2$, with subjects as groups and
+gaps as members, divided by the number of events. Their variance formula
+assumes parallel censoring within a group, whereas recurrent gaps are
+censored serially, so we calibrate the score by simulation. In 2,000 null datasets,
 the two statistics rejected 5.85% and 4.5% at 20 subjects, and 5.05% and
 4.95% at 60 subjects (Monte Carlo standard errors 0.5, 0.5, 0.5 and 0.5
 percentage points, respectively). With subject frailty of standard
@@ -319,8 +324,9 @@ deviation 0.3 or 0.55, both statistics rejected at least 99.9% at 20 or
 frailty: with serial dependence but no frailty, the two renewal-null tests
 rejected 91.5%–100% across these designs.
 
-`wc_quantreg()` applies Peng–Huang censored quantile regression to used gaps
-with $1/m_i^*$ case weights and a whole-subject bootstrap [@peng2008]. In
+`wc_quantreg()` implements the weighted risk-set quantile regression of
+@luo2013: Peng–Huang censored quantile regression [@peng2008] on the used gaps
+with $1/m_i^*$ case weights, with a whole-subject bootstrap. In
 1,000 simulated datasets per cell with informative gap counts, its 95%
 bootstrap intervals covered the target log-gap treatment coefficient
 94.4%–95.7% across quantiles 0.25, 0.5 and 0.75 at 40 and 100 subjects

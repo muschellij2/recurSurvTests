@@ -21,7 +21,7 @@ up yet. This file:
 | G | TODO 1c: subject-count × gap-count null grid | **Ready** (run 8 done) | `data-raw/wc-logrank-null-grid/results-summary.csv`; findings in `docs/small-sample-correction.md` ("Subject-count x gap-count null grid") | Codex |
 | H | TODO 5a: real PSG workflow | **Blocked on the user**: data access (e.g. an NSRR data-use agreement) and decisions on bout and used-gap rules | — | User |
 | I | TODO 5b: state-specific RCIF | **Blocked: new code** (origin-state input to `ss_rcif()`, tests) | roadmap 5b | Claude/user; probably a later paper |
-| J | Citation checks the user must do | **User** (needs the papers) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
+| J | Citation checks | **Done 2026-12-16** (papers read; wording updated in code and manuscript) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
 
 Recommendation for H and I: replace both TODO markers with one or two
 sentences of future work in the Discussion, and drop them from this paper's

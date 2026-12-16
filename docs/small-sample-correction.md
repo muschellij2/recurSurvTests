@@ -247,6 +247,44 @@ Findings:
    convergence is slow. The chi-square test is still at 6.0% with 272
      subjects and 20 gaps each.
 
+### Working-model degrees of freedom (prototype, 2026-12-16)
+
+Script and results: `data-raw/exploratory/working-model-df/` (local run,
+2,000 replicates per cell, MC SE about 0.5 points).
+
+The idea comes from the Pustejovsky–Tipton AHT test: replace the noisy
+empirical fourth moments in ν̂ by model-based per-subject variances $s_i$ of
+the scores, then use $\nu = (\sum s_i)^2 / \sum s_i^2$. Two working models:
+
+- "Poisson": independent gaps, so $s_i$ is the predictable variation of $\psi_i$.
+- "Cluster": fully dependent gaps, so $s_i$ is the squared compensator.
+
+Both give nearly the same ν, about half the empirical ν̂.
+
+| Cell | Empirical ν̂ | Working-model (cluster) | Median ν̂ / ν_wm |
+|---|---|---|---|
+| 28 subjects, 20 gaps, rho 0 | 6.95% | 4.0% | 14.3 / 6.3 |
+| 60 subjects, 20 gaps, rho 0 | 6.75% | 5.45% | 17.7 / 11.0 |
+| 136 subjects, 20 gaps, rho 0 | 5.4% | 5.2% | 26.6 / 20.9 |
+| 12 subjects, 200 gaps, rho 0 | 1.85% | 0.35% | 10.6 / 3.7 |
+| 28 subjects, 200 gaps, rho 0 | 6.15% | 3.5% | 15.5 / 7.1 |
+| 60 subjects, 200 gaps, rho 1 | 4.65% | 4.3% | 29.4 / 20.2 |
+| Unequal spread, reversed, 7 vs 21 | 10.3% | **6.3%** | 8.8 / 4.6 |
+
+Findings:
+
+- The working-model ν removes the over-rejection at low ν̂ (6.95% → 4.0%),
+  but it is too conservative with very few subjects (0.35% at 3 vs 9).
+- With exchangeable arms it is no better than the existing rule (permutation
+  when ν̂ < 20), since permutation gave 4.2–5.9% in every such cell.
+- **Its one clear gain is the non-exchangeable design.** There permutation
+  (11.5%) and the empirical jackknife (9.3–10.3%) both fail, and the
+  working-model ν gives 6.3%, the best of any reference tried.
+
+Decision: do not change the default. Record it as a candidate for a
+separate "small arms with unequal heterogeneity" option, to be validated on
+the Behrens–Fisher cells at scale (HPC) before it enters the package.
+
 ### Decision (2026-12-15)
 
 - `wc_logrank()` and `wc_logrank_k()` now default to `"jackknife_df"`;

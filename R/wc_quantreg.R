@@ -36,13 +36,18 @@
 #' `Q_tau(log T | x) = x' beta(tau)` for the marginal gap-time distribution
 #' that [wc_surv()] estimates, so `beta(tau)` compares quantiles of the
 #' Wang-Chang curves of covariate groups. With an intercept-only formula the
-#' fitted quantiles are those of the Wang-Chang weighted risk set. The
-#' weighting follows the weighted risk-set idea of Luo and Huang (2011); Luo,
-#' Huang and Wang (2013) develop quantile regression for recurrent gap times
-#' along these lines. This function is the Peng-Huang estimator with `1/m*`
-#' case weights, computed by [quantreg::crq()]; it is not a line-by-line
-#' implementation of the Luo-Huang-Wang estimating equation, whose exact form
-#' should be checked against the paper before the two are equated.
+#' fitted quantiles are those of the Wang-Chang weighted risk set. This is the
+#' weighted risk-set (WRS) estimator of Luo, Huang and Wang (2013). Their
+#' estimating equation (their Equations 3-4) is the Peng-Huang (2008) equation
+#' with case weight `1/m*` on each used gap (the terminal censored gap is
+#' dropped for subjects with at least one completed gap), and their Section 5
+#' computes it with [quantreg::crq()] on that working data set with the weight
+#' vector `1/m*`, as here. With `log_gap = TRUE` the model is their
+#' `Q_tau(T | Z) = exp(Z' beta(tau))`. Like their bootstrap, ours resamples
+#' whole subjects. Their assumptions are that gaps are i.i.d. given a subject
+#' frailty and the covariates (a conditional renewal process) and that the
+#' observation window is independent of the frailty and the gaps given the
+#' covariates.
 #'
 #' **Why the weights.** Unweighted censored quantile regression on all gaps
 #' gives subjects with many short gaps more influence, so under frailty it

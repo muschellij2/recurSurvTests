@@ -69,10 +69,16 @@ last gap and small-sample bias are all reproduced.
 \code{M_ij} has mean zero and the subject sum \verb{sum_j M_ij} has variance
 \code{E(N_i)}, so \verb{E(sum_i (sum_j M_ij)^2) = E(sum_i N_i)}. A shared frailty
 makes a subject's gaps all short or all long, so the subject sums are
-overdispersed and \code{D > 1}. This is the score idea of Commenges and Andersen
-(1995) for a frailty variance of zero, applied to gap times without
-covariates; here it is calibrated by simulation rather than by their
-asymptotic variance. The \code{wc_vs_psh} statistic measures the consequence of
+overdispersed and \code{D > 1}. The numerator \verb{sum_i (sum_j M_ij)^2} is the
+leading term of the Commenges and Andersen (1995) score statistic for a
+frailty variance of zero, \verb{T = sum_i (sum_j M_ij)^2 - N + int sum_i p_i^2 dN} (their Equation 2), with subjects as their groups and gaps as group
+members. \code{D} scales by the number of events \code{N} instead of subtracting \code{N}
+and the small correction term. Without covariates their statistic reduces
+to the within-group pairwise correlation of martingale residuals (their
+Section 4), so \code{D - 1} measures the within-subject correlation of gap
+residuals. Their asymptotic variance assumes parallel censoring within a
+group; recurrent gaps are censored serially, so \code{D} is calibrated here by
+simulating the renewal null instead. The \code{wc_vs_psh} statistic measures the consequence of
 frailty for estimation: in a fixed window, subjects with short gaps
 contribute more gaps, so the pooled curve sits below the Wang-Chang curve.
 

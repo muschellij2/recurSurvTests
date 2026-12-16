@@ -47,11 +47,15 @@ utils::globalVariables(c(".wc_gap", ".wc_status", ".wc_w", ".wc_id"))
 #' with \eqn{m \ge 2} observed gaps contributes its first \eqn{m^* = m-1}
 #' completed gaps, and the terminal censored gap is dropped. A subject with a
 #' single (censored) gap contributes that gap, with \eqn{m^* = 1}. Each used
-#' gap has case weight \eqn{1/m^*}. The weighted estimating equation is
-#' Huang and Chen's (2003) marginal regression for gaps, in the weighted
-#' risk-set form of Luo and Huang (2011). With weights that are not frequency
-#' weights, the model-based (`naive`) variance is invalid. Only the robust
-#' variance is reported.
+#' gap has case weight \eqn{1/m^*}. This is the estimator of Huang and Chen
+#' (2003): their estimating function (their Equation 1) averages over a
+#' subject's \eqn{S_i = \max(M_i - 1, 1)} used gaps and then over subjects,
+#' which is exactly these weights, and their baseline-hazard estimator reduces
+#' to the Wang-Chang estimator without covariates. Luo and Huang (2011) give the
+#' same estimator in weighted risk-set form. The subject-level robust variance
+#' corresponds to Huang and Chen's model-free variance. With weights that are
+#' not frequency weights, the model-based (`naive`) variance is invalid. Only
+#' the robust variance is reported.
 #'
 #' @section Relation to `wc_logrank()`:
 #' Take a single binary subject-level covariate, Breslow ties and
