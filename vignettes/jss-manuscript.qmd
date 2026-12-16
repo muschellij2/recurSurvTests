@@ -30,6 +30,7 @@ execute:
 here::i_am("vignettes/jss-manuscript.qmd")
 repo_root <- here::here()
 pkgload::load_all(repo_root, quiet = TRUE)
+options(recurSurvTests.min_arm = 0)  # toy examples have two subjects per arm
 options(width = 100)
 ```
 
@@ -136,12 +137,44 @@ log-rank analogue. At `rho = 1`, it weights an event at time `t`
 by the pooled WC survival immediately before `t`. Its covariance
 aggregates observed-minus-expected increments within subjects.
 `wc_logrank_k()` extends the score vector to three or more groups.
-With `inference = "asymptotic"` both use Luo–Huang's chi-square Wald
-reference; the observed K-group null rejection below, computed with that
-reference, exceeds its nominal level. The package default is a jackknife
-covariance with an effective-degrees-of-freedom F reference.
-<!-- TODO(roadmap 1): describe the jackknife_df default and its calibration
-(docs/small-sample-correction.md) once the HPC runs are in. -->
+With `inference = "asymptotic"` both functions refer the Wald statistic
+$T^2 = G^\top V^{-} G$ to a chi-square distribution, where $V$ is
+Luo–Huang's subject-level sandwich $V = n^{-2}\sum_i \psi_i\psi_i^\top$.
+
+With few subjects this reference over-rejects. The cause is not bias in
+$V$: its mean is close to the variance of $G$ in our simulations. The
+cause is noise. Late in the gap-time axis the score depends on the few
+subjects with long gaps, the $\psi_i$ are heavy-tailed (kurtosis 6–9 at
+`rho = 0` in the PSG-shaped designs), and $V$ behaves like a variance
+estimate with far fewer degrees of freedom than subjects.
+
+The package default, `inference = "jackknife_df"`, treats $V$
+accordingly. It replaces $V$ by the delete-one-subject jackknife
+covariance $V_J = \frac{n-1}{n}\sum_i (G_{(-i)} - \bar G_{(-)})
+(G_{(-i)} - \bar G_{(-)})^\top$, where each $G_{(-i)}$ recomputes the
+pooled risk set, hazard, rank weight and group fractions without
+subject $i$. Writing $V_J = \sum_i c_i c_i^\top$, it estimates the
+effective degrees of freedom by matching $V_J$ to a scaled Wishart
+distribution,
+$$
+\hat\nu = \frac{\operatorname{tr}(V_J^2) + \operatorname{tr}(V_J)^2}
+{\sum_i \lVert c_i c_i^\top - V_J/n \rVert_F^2},
+$$
+in the spirit of @satterthwaite1946 and @bell2002, and refers
+$T^2(\hat\nu - q + 1)/(\hat\nu q)$ to an $F(q, \hat\nu - q + 1)$
+distribution, where $q$ is the rank of $V_J$. For two groups this is a
+$t$ test with $\hat\nu$ degrees of freedom. The function returns
+$\hat\nu$ with every result; a value far below $n$ shows that a few
+subjects drive the test. This reference is our construction, justified
+by the simulations below rather than by a published theorem for $G_\rho^*$.
+
+`inference = "permutation"` permutes group labels across subjects and
+recomputes the studentized statistic. It is exact when subjects are
+exchangeable between groups under the null, and studentization keeps it
+asymptotically valid when they are not [@janssen1997; @pauly2015;
+@brendel2014]. Because the pooled hazard and rank weights do not depend
+on the labels, each permutation costs one matrix product. The analytic
+references warn when the smallest group has fewer than 15 subjects.
 
 `zhao_rank_test()` implements Zhao et al.'s extended log-rank,
 Gehan–Breslow, and Peto–Prentice scores [@zhao2020]. Its
@@ -258,9 +291,77 @@ A separate K-group design used 30, 45, and 60 subjects, 360–480
 minute windows, and 20,000 datasets per scenario. The chi-square
 Wald test rejected 6.775% under the null (95% binomial interval
 6.43%–7.13%); the ordered alternative gave 88.2% power (Monte Carlo
-SE 0.0023). This is a calibration concern for the extension.
+SE 0.0023). That excess belongs to the chi-square reference; the
+calibrated references are compared below.
 
-<!-- TODO(roadmap 1a): add a calibrated reference only after deriving and validating it. -->
+We compared the three references in 5,000 null datasets per design,
+with 999 permutations per dataset (@tbl-calibration). The K-group
+designs reuse the generator above with 30/45/60, 45/45/45, 60/90/120
+and 120/180/240 subjects. The two-group designs use 360–480 minute
+windows. In the "unequal spread" designs both arms have the same marginal
+gap distribution, but subject frailty has standard deviation 0.9 in one
+arm and 0.3 in the other.
+
+```{r}
+#| label: tbl-calibration
+#| tbl-cap: "Null rejection percentages at the 5% level, 5,000 datasets per row, `rho = 0`. Monte Carlo standard errors are about 0.3 percentage points near 5% and 0.45 near 12%."
+#| echo: false
+kd <- read.csv(file.path(repo_root, "data-raw/wc-logrank-k-diagnostics/results.csv"))
+kd <- kd[kd$rho == 0 & kd$method %in% c("chisq", "jackknife_df", "permutation"), ]
+k_lab <- c(original_unbalanced = "K = 3, 30/45/60",
+           balanced_same_N = "K = 3, 45/45/45",
+           unbalanced_2xN = "K = 3, 60/90/120",
+           unbalanced_4xN = "K = 3, 120/180/240")
+kd <- kd[kd$design %in% names(k_lab), ]
+kw <- reshape(data.frame(design = k_lab[kd$design], method = kd$method,
+                         pct = 100 * kd$size),
+              idvar = "design", timevar = "method", direction = "wide")
+kw <- kw[match(k_lab, kw$design), ]
+cv_dir <- file.path(repo_root, "data-raw/wc-compare-validation/results")
+c_lab <- c(null_7v21 = "2 groups, 7 vs 21",
+           null_30v90 = "2 groups, 30 vs 90",
+           bf_7v21 = "7 vs 21, unequal spread (small spread in small arm)",
+           bf_7v21_reversed = "7 vs 21, unequal spread (large spread in small arm)",
+           bf_28v84_reversed = "28 vs 84, unequal spread (large spread in small arm)")
+cv <- do.call(rbind, lapply(names(c_lab), function(cl) {
+  z <- read.csv(file.path(cv_dir, paste0(cl, "-summary.csv")))
+  z <- z[z$method %in% c("lh_hc0", "lh_jk", "lh_perm"), ]
+  data.frame(design = c_lab[[cl]],
+             method = c(lh_hc0 = "chisq", lh_jk = "jackknife_df",
+                        lh_perm = "permutation")[z$method],
+             pct = z$reject_pct)
+}))
+cw <- reshape(cv, idvar = "design", timevar = "method", direction = "wide")
+tab <- rbind(kw, cw)
+names(tab) <- c("Design", "Chi-square", "Jackknife df", "Permutation")
+tab <- tab[, c("Design", "Chi-square", "Jackknife df", "Permutation")]
+tab[, -1] <- round(tab[, -1], 1)
+rownames(tab) <- NULL
+knitr::kable(tab, booktabs = TRUE)
+```
+
+With exchangeable arms, the jackknife reference rejected 4.8%–5.7%,
+compared with 5.4%–7.5% for the chi-square reference, and permutation
+rejected 4.5%–5.4%. At `rho = 1` all three references rejected
+4.6%–5.4% in the same K-group designs. Across the 16 null cells of an
+80-cell two-group power study with 25–200 subjects per arm, the jackknife
+reference rejected 4.7%–6.5% and the chi-square reference 5.2%–8.2%.
+Under the alternatives the jackknife's power was on average 4% lower
+(relative), mostly with 25 subjects per arm, where part of the chi-square
+test's power reflects its excess size.
+
+No reference is calibrated when the small arm also has the larger frailty
+spread. In that design, with 7 versus 21 subjects, the chi-square,
+jackknife and permutation references rejected 11.9%, 9.3% and 11.5%. With
+28 versus 84 subjects the jackknife rejected 5.7%. Supremum and
+late-weighted statistics fared worse in the same design, even with
+permutation: the studentized Kolmogorov–Smirnov contrast of WC curves
+rejected 56% at 7 versus 21 and 21% at 28 versus 84. Integrated contrasts
+(Cramér–von Mises and the restricted mean gap difference) stayed within
+5.5% at 28 versus 84. We therefore use the jackknife reference by default
+for $G_\rho^*$, permutation as a check when arms are small and plausibly
+exchangeable, and integrated rather than supremum contrasts when arms may
+differ in frailty spread.
 <!-- TODO(roadmap 1c): add a subject-count-by-gap-count null grid. -->
 
 The pooled-risk Zhao validation compared 120 cells with published
@@ -296,8 +397,11 @@ drift gave 0.051 (0.0070). The 0.425 result is a warning about the
 observation regime, not a type-I error estimate under equal marginal
 curves.
 
-The K-group Wald statistic needs calibration across subject counts,
-allocations, and gap processes. The Zhao printed Equation 6 and
+The jackknife reference corrects the small-sample excess of the
+Luo–Huang test across the subject counts and allocations we studied, but
+no reference we examined holds its size when a small arm has much larger
+between-subject heterogeneity than a large arm. Its calibration across
+gap counts per subject remains to be mapped. The Zhao printed Equation 6 and
 pooled-risk variance conventions require separate validation. A
 real PSG analysis also needs data access and state-aware bout rules.
 

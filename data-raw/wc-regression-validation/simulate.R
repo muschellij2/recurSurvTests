@@ -111,6 +111,20 @@ designs <- list(
   "NPH-fade" = list(frailty = "ps", h = "fade", truth = NA, null = FALSE)
 )
 
+# Optional: run one design only (name or index), e.g. one SLURM array task per
+# design via WC_REG_DESIGN=${SLURM_ARRAY_TASK_ID}. Seeds depend only on the
+# design and replicate, so the results match the all-design run.
+design_sel <- Sys.getenv("WC_REG_DESIGN", "")
+if (nzchar(design_sel)) {
+  k <- suppressWarnings(as.integer(design_sel))
+  keep <- if (!is.na(k)) names(designs)[k] else design_sel
+  if (anyNA(keep) || !all(keep %in% names(designs))) {
+    stop("WC_REG_DESIGN must name or index one of: ",
+         paste(names(designs), collapse = ", "))
+  }
+  designs <- designs[keep]
+}
+
 one_rep <- function(r, dname) {
   design <- designs[[dname]]
   set.seed(1e5 * match(dname, names(designs)) + r)
@@ -170,7 +184,13 @@ plyr_rbind <- function(...) {
 }
 
 t0 <- Sys.time()
-raw <- do.call(plyr_rbind, lapply(names(designs), run_design))
+raw <- do.call(plyr_rbind, lapply(names(designs), function(dn) {
+  t1 <- Sys.time()
+  res <- run_design(dn)
+  message(sprintf("%s finished in %.1f min", dn,
+                  as.numeric(difftime(Sys.time(), t1, units = "mins"))))
+  res
+}))
 elapsed <- difftime(Sys.time(), t0, units = "mins")
 if (is.null(raw$error)) raw$error <- NA_character_
 
@@ -220,5 +240,6 @@ if (any(!is.na(raw$error))) {
 # Default smoke settings keep the original file names.
 stem <- if (identical(args, character(0))) "smoke-results" else
   paste0("results-", paste(args, collapse = "-"))
+if (nzchar(design_sel)) stem <- paste0(stem, "-", names(designs))
 saveRDS(raw, file.path(out_dir, paste0(stem, "-raw.rds")))
 utils::write.csv(tab, file.path(out_dir, paste0(stem, "-summary.csv")), row.names = FALSE)

@@ -103,6 +103,15 @@ sbatch --job-name=wc-reg120 --cpus-per-task=16 --mem=16G --time=24:00:00 --outpu
   --wrap 'source ~/.bash_profile; Rscript data-raw/wc-regression-validation/simulate.R 2000 120 999 16'
 ```
 
+If those jobs time out (the all-design run saves nothing until every design
+finishes), rerun with one array task per design instead; each task saves its
+own files and the seeds match the all-design run:
+
+```sh
+sbatch --export=ALL,N_SUB=60  data-raw/wc-regression-validation/simulation.sbatch
+sbatch --export=ALL,N_SUB=120 data-raw/wc-regression-validation/simulation.sbatch
+```
+
 The arguments are reps, n, B and cores. Output goes to
 `results-<args>-summary.csv`. What it settles: whether the 7–9% size of
 `wc_ph_test()` without frailty is real, which would make a jackknife-type
