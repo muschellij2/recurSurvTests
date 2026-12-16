@@ -67,26 +67,51 @@ hinv <- list(
   }
 )
 
+# Positive-stable frailty has a very heavy tail: over the 360,000 subject draws
+# of the three PS designs (2,000 replicates x 60 subjects) the largest u is
+# about 1.6e7, i.e. tens of millions of gaps for one subject in [0, tau], which
+# never finishes. A subject is therefore followed until tau or until its
+# max_gaps-th completed gap, whichever comes first. Given u the gaps form a
+# renewal process, so the gaps before a fixed event count are i.i.d. draws from
+# the subject's gap distribution: the subject still contributes that
+# distribution with total weight one, and the Wang-Chang target (and the PS
+# truth alpha * beta) is unchanged. The capped subject's terminal censored gap
+# is a positive fraction of the next gap (it is dropped by the used-gap rule).
+# Only the unweighted gap-level comparison fit changes; `capped` records it.
+max_gaps <- as.integer(Sys.getenv("WC_REG_MAX_GAPS", "1000"))
+
 gen_subject <- function(i, x, u, hfun) {
-  gaps <- numeric(0)
+  gaps <- numeric(max_gaps)
+  m_ev <- 0L
   total <- 0
+  capped <- FALSE
   repeat {
-    k <- 50L
-    g <- hfun(stats::rexp(k) / u, x)
+    g <- hfun(stats::rexp(50L) / u, x)
     cs <- total + cumsum(g)
-    if (any(cs >= tau)) {
-      j <- which(cs >= tau)[1]
-      gaps <- c(gaps, g[seq_len(j - 1)])
+    hit <- which(cs >= tau)
+    k <- if (length(hit)) hit[1] - 1L else 50L # completed gaps inside [0, tau]
+    room <- max_gaps - m_ev
+    if (k >= room) {
+      # Cap reached: keep `room` gaps; the next gap is censored part-way.
+      if (room > 0) gaps[m_ev + seq_len(room)] <- g[seq_len(room)]
+      m_ev <- max_gaps
+      nxt <- if (room < 50L) g[room + 1L] else hfun(stats::rexp(1L) / u, x)
+      last <- nxt * stats::runif(1)
+      capped <- TRUE
       break
     }
-    gaps <- c(gaps, g)
-    total <- cs[k]
+    if (k > 0) gaps[m_ev + seq_len(k)] <- g[seq_len(k)]
+    m_ev <- m_ev + k
+    if (length(hit)) {
+      last <- tau - (if (k > 0) cs[k] else total)
+      break
+    }
+    total <- cs[50L]
   }
-  m_ev <- length(gaps)
-  g_all <- c(gaps, tau - sum(gaps))
+  g_all <- c(gaps[seq_len(m_ev)], last)
   data.frame(
     id = i, gap = g_all, status = c(rep(1, m_ev), 0), x = x,
-    ep = seq_along(g_all)
+    ep = seq_along(g_all), capped = capped
   )
 }
 
@@ -157,7 +182,8 @@ one_rep <- function(r, dname) {
         p_sch_km = sch_km$table$p.value[1],
         p_sch_log = sch_log$table$p.value[1],
         p_zph_unw = zph,
-        median_m = stats::median(m), max_m = max(m), share_m1 = mean(m == 1)
+        median_m = stats::median(m), max_m = max(m), share_m1 = mean(m == 1),
+        n_capped = sum(tapply(dat$capped, dat$id, any))
       )
     },
     error = function(e) {
@@ -169,7 +195,7 @@ one_rep <- function(r, dname) {
 
 source(file.path("data-raw", "sim-progress.R"))
 sim_header("wc-regression-validation",
-           list(reps = reps, n = n_sub, B = B, cores = cores,
+           list(reps = reps, n = n_sub, B = B, cores = cores, max_gaps = max_gaps,
                 designs = paste(names(designs), collapse = "+")))
 
 run_design <- function(dname) {
