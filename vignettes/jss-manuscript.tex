@@ -568,6 +568,84 @@ Four of the 1,000 fits at 40 subjects and quantile 0.75 had no finite
 estimate, because the solution path did not reach that quantile; they
 are excluded from the bias.
 
+We assessed WC-weighted Cox estimation and proportional-hazards (PH)
+checks in 2,000 datasets per design (Table~\ref{tbl-regression}).
+\texttt{wc\_coxph()} recovered the WC marginal log hazard ratio under
+positive-stable frailty (truth 0.4), with Wald coverage of
+93.4\%--94.0\%. Without frailty, the unweighted gap-level Cox fit was
+more precise; under frailty, its estimate targeted a size-biased
+quantity. Each subject was capped at 1,000 completed gaps in the
+generator. Under its renewal construction, later gaps have the same
+conditional distribution and WC gives each subject equal weight, so the
+cap leaves the WC target unchanged.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0677}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0677}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0451}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1053}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1128}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1579}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1805}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1805}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0827}}@{}}
+
+\caption{\label{tbl-regression}WC-weighted Cox estimates and PH-check
+rejection percentages. Truth is the WC marginal log hazard ratio (none
+under the fading effect, where PH fails). Each design has 2,000
+datasets; score-process checks use 999 multiplier draws. Rejection uses
+a 5\% level; parentheses give Monte Carlo standard errors in percentage
+points. G/R: Gaussian/Rademacher score process; KM/log: Schoenfeld time
+transform; naive: unweighted gap-level Cox diagnostic.}
+
+\tabularnewline
+
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Design
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Subjects
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Truth
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+WC mean (SD)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Wald cover (\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unweighted mean (SD)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Score G / R (\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Schoenfeld KM / log (\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Naive (\%)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+PH-none & 60 & 0.5 & 0.503 (0.144) & 93.6 & 0.503 (0.107) & 6.6 (0.6) /
+7.2 (0.6) & 8.2 (0.6) / 6.7 (0.6) & 4.9 (0.5) \\
+PH-none & 120 & 0.5 & 0.502 (0.104) & 93.5 & 0.503 (0.077) & 6.0 (0.5) /
+6.7 (0.6) & 6.7 (0.6) / 5.5 (0.5) & 5.3 (0.5) \\
+PH-PS & 60 & 0.4 & 0.405 (0.208) & 93.4 & 0.260 (0.644) & 6.7 (0.6) /
+7.6 (0.6) & 7.8 (0.6) / 6.3 (0.5) & 83.0 (0.8) \\
+PH-PS & 120 & 0.4 & 0.405 (0.146) & 94.0 & 0.225 (0.549) & 6.6 (0.6) /
+6.8 (0.6) & 7.1 (0.6) / 6.7 (0.6) & 88.9 (0.7) \\
+NPH-fade & 60 & --- & 0.453 (0.224) & --- & 0.481 (0.638) & 68.7 (1.0) /
+69.8 (1.0) & 52.9 (1.1) / 47.9 (1.1) & 89.6 (0.7) \\
+NPH-fade & 120 & --- & 0.444 (0.156) & --- & 0.433 (0.527) & 93.5 (0.5)
+/ 93.8 (0.5) & 80.4 (0.9) / 71.9 (1.0) & 93.2 (0.6) \\
+
+\end{longtable}
+
+The WC PH checks were slightly liberal under the PH null: rejection
+ranged from 6.3\% to 8.2\% at 60 subjects and from 5.5\% to 7.1\% at 120
+subjects (Monte Carlo standard errors 0.5--0.6 percentage points).
+Frailty did not increase these rates, while naive \texttt{cox.zph} on
+the unweighted fit rejected 83.0\%--88.9\%. Against a fading effect, the
+score process had greater power than the Schoenfeld checks.
+
 The independent two-arm PSG-shaped simulation has 7 control and 21
 treatment subjects, shared subject frailty, persistent burst/recovery
 states, and 420--800 minute recording windows. Paired visits share
@@ -745,25 +823,43 @@ used 2,000 datasets, about 20, 200, or 2,000 gaps per subject, a 1:3 arm
 allocation, and 999 permutations. Monte Carlo standard errors near 5\%
 are about 0.5 percentage points.
 
-\begin{longtable}[]{@{}rlll@{}}
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2933}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2933}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2933}}@{}}
 
 \caption{\label{tbl-null-grid}Null rejection percentages at the 5\%
-level for \texttt{rho\ =\ 0}: chi-square / jackknife df / permutation.
-Each cell has 2,000 datasets and 999 permutations.}
+level for \texttt{rho\ =\ 0}: chi-square / jackknife df / permutation /
+jackknife df with \texttt{tau} at the 90th percentile of pooled
+completed gaps. Each cell has 2,000 datasets and 999 permutations.}
 
 \tabularnewline
 
 \toprule\noalign{}
-Subjects & 20 gaps & 200 gaps & 2,000 gaps \\
+\begin{minipage}[b]{\linewidth}\raggedleft
+Subjects
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+20 gaps
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+200 gaps
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2,000 gaps
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-12 & 3.7 / 2.2 / 5.2 & 3.6 / 2.4 / 5.0 & 2.9 / 1.4 / 4.4 \\
-28 & 9.1 / 7.2 / 5.2 & 6.4 / 5.2 / 4.4 & 7.5 / 5.9 / 5.4 \\
-60 & 8.9 / 7.6 / 5.9 & 7.2 / 5.7 / 4.9 & 7.3 / 6.0 / 5.4 \\
-136 & 7.3 / 6.0 / 5.4 & 6.0 / 5.1 / 4.7 & 6.2 / 4.9 / 4.9 \\
-272 & 6.0 / 5.2 / 5.0 & 5.2 / 4.6 / 4.5 & 4.9 / 4.4 / 4.2 \\
+12 & 3.7 / 2.2 / 5.2 / 1.9 & 3.6 / 2.4 / 5.0 / 2.3 & 2.9 / 1.4 / 4.4 /
+1.6 \\
+28 & 9.1 / 7.2 / 5.2 / 5.8 & 6.4 / 5.2 / 4.4 / 4.4 & 7.5 / 5.9 / 5.4 /
+5.2 \\
+60 & 8.9 / 7.6 / 5.9 / 5.9 & 7.2 / 5.7 / 4.9 / 5.0 & 7.3 / 6.0 / 5.4 /
+5.5 \\
+136 & 7.3 / 6.0 / 5.4 / 5.4 & 6.0 / 5.1 / 4.7 / 4.7 & 6.2 / 4.9 / 4.9 /
+4.9 \\
+272 & 6.0 / 5.2 / 5.0 / 5.0 & 5.2 / 4.6 / 4.5 / 4.5 & 4.9 / 4.4 / 4.2 /
+4.0 \\
 
 \end{longtable}
 
@@ -778,7 +874,24 @@ were within that range. At \texttt{rho\ =\ 1}, jackknife rejection was
 subject-score kurtosis settled near 5.5 and \(\hat\nu/n\) approached
 \(2/(\kappa-1) \approx 0.44\). At \texttt{rho\ =\ 0} without truncation,
 kurtosis grew with subject count, consistent with slower convergence of
-the analytic references.
+the analytic references. With \texttt{tau} set to the 90th percentile of
+each dataset's pooled completed gaps, the \texttt{rho\ =\ 0} jackknife
+rejected 4.0\%--5.9\% for at least 28 subjects, including 5.8\% and
+5.9\% in the two cells that over-rejected without truncation. An
+independent replication of the cells with 28 or 60 subjects and 20 or
+200 gaps (2,000 new datasets each) gave 4.2\%--7.0\% with truncation and
+5.1\%--7.9\% without; the 7.0\% cell (28 subjects, 20 gaps) has median
+\(\hat\nu \approx 16\), where we recommend permutation anyway. In the
+same replication, truncation at the 90th percentile cost at most 1.9
+percentage points of permutation-test power when arm B's whole gap
+distribution was stretched by 1.5, and 1.3--5.5 points when only its
+long gaps were; the 75th percentile cost up to 14.3 points.
+Subject-score kurtosis then leveled off and effective degrees of freedom
+grew nearly in proportion to subject count, as predicted for bounded
+scores. At 12 subjects, the jackknife remained conservative; permutation
+is the recommended reference there. We recommend truncation as a
+sensitivity analysis for \texttt{rho\ =\ 0} with few subjects; it is not
+the default.
 
 The pooled-risk Zhao validation compared 120 cells with published Tables
 1--3. Under its stated exploratory Monte Carlo discrepancy screen, 38

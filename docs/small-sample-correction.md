@@ -354,6 +354,58 @@ Findings:
    percentile of pooled gaps) or rho > 0 as a sensitivity check when
    n ≤ 60 at rho = 0; truncation stays off by default.
 
+### Truncation: power cost and choice of quantile (local run, 2026-12-16)
+
+Source: `data-raw/wc-logrank-truncation-power/results-2000-999-summary.csv`
+(script `simulate.R` there; 14 cores, 68 min). Same PSG-shaped generator and
+window scaling as the null grid, arms 1:3, n = 28 and 60, about 20 and 200
+gaps per subject, 2,000 replicates per cell (new seeds), B = 999, rho = 0.
+Every truncation level is applied to the same data set. Scenarios: `null`;
+`scale` (arm B gaps x 1.5 in both states); `long` (arm B gaps x 1.5 only in
+the long-gap recovery state, the adversarial case for truncation).
+
+Null rejection % of the jackknife (permutation in brackets):
+
+| n, gaps | none | q75 | q90 | q95 |
+|---|---|---|---|---|
+| 28, 20  | 7.9 [6.1] | 5.3 [6.0] | 7.0 [5.7] | 7.4 [6.1] |
+| 60, 20  | 6.6 [5.3] | 4.8 [5.2] | 5.5 [5.1] | 6.0 [5.4] |
+| 28, 200 | 5.1 [4.1] | 3.9 [4.8] | 4.2 [4.0] | 4.8 [4.3] |
+| 60, 200 | 6.5 [5.5] | 4.6 [5.4] | 5.0 [5.4] | 5.5 [5.0] |
+
+Permutation power % (exact size, so differences are pure power):
+
+| scenario | n, gaps | none | q75 | q90 | q95 |
+|---|---|---|---|---|---|
+| scale | 28, 20  | 30.2 | 25.8 | 28.7 | 30.2 |
+| scale | 60, 20  | 48.0 | 44.1 | 47.3 | 47.0 |
+| scale | 28, 200 | 37.7 | 32.7 | 35.8 | 37.0 |
+| scale | 60, 200 | 63.3 | 62.6 | 63.6 | 63.2 |
+| long  | 28, 20  | 18.6 | 12.1 | 17.3 | 18.9 |
+| long  | 60, 20  | 35.7 | 21.9 | 30.3 | 33.4 |
+| long  | 28, 200 | 26.2 | 16.9 | 24.0 | 25.4 |
+| long  | 60, 200 | 44.5 | 30.3 | 40.7 | 42.6 |
+
+Findings:
+
+1. **Replication of run 8/9 at these cells.** Untruncated jackknife 5.1–7.9%
+   (run 8: 5.2–7.6%); q90 4.2–7.0% (run 9: 4.4–5.9%). The 28-subject,
+   20-gap cell came out at 7.0% with q90 here against 5.8% in run 9 (difference
+   about 1.5 combined MC SE). Pooled over both runs that cell is about 6.4%,
+   so truncation at q90 reduces but does not remove the over-rejection there;
+   its median ν̂ is about 15–16, below the ν̂ < 20 threshold where permutation
+   is recommended. At 60 subjects q90 gives 5.0–5.9% in both runs.
+2. **The quantile trades size for power.** q75 brings every null cell to
+   3.9–5.3% but costs up to 5 points of power for a whole-distribution shift
+   and 6–14 points when only long gaps differ. q95 barely helps size. q90
+   costs at most 1.9 points (scale) and 1.3–5.5 points (long) of exact-test
+   power.
+3. **Most of the jackknife's apparent power loss under truncation is the
+   removal of its size inflation:** e.g. scale, 28 subjects, 20 gaps:
+   jackknife 39.6% → 32.5% with q90, permutation 30.2% → 28.7%.
+4. Recommendation unchanged: q90 as a sensitivity analysis at rho = 0 with
+   few subjects; permutation when ν̂ < 20; truncation off by default.
+
 ### Working-model degrees of freedom (prototype, 2026-12-16)
 
 Script and results: `data-raw/exploratory/working-model-df/` (local run,

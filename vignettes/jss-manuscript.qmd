@@ -338,7 +338,54 @@ estimates were 14%–30% more variable at quantiles 0.25 and 0.5 but about
 quantile 0.75 had no finite estimate, because the solution path did not
 reach that quantile; they are excluded from the bias.
 
-<!-- TODO(run 5): add weighted Cox and proportional-hazards validation when complete. -->
+We assessed WC-weighted Cox estimation and proportional-hazards (PH) checks
+in 2,000 datasets per design (@tbl-regression). `wc_coxph()` recovered the
+WC marginal log hazard ratio under positive-stable frailty (truth 0.4), with
+Wald coverage of 93.4%–94.0%. Without frailty, the unweighted gap-level Cox
+fit was more precise; under frailty, its estimate targeted a size-biased
+quantity. Each subject was capped at 1,000 completed gaps in the generator.
+Under its renewal construction, later gaps have the same conditional
+distribution and WC gives each subject equal weight, so the cap leaves the
+WC target unchanged.
+
+```{r}
+#| label: tbl-regression
+#| tbl-cap: "WC-weighted Cox estimates and PH-check rejection percentages. Truth is the WC marginal log hazard ratio (none under the fading effect, where PH fails). Each design has 2,000 datasets; score-process checks use 999 multiplier draws. Rejection uses a 5% level; parentheses give Monte Carlo standard errors in percentage points. G/R: Gaussian/Rademacher score process; KM/log: Schoenfeld time transform; naive: unweighted gap-level Cox diagnostic."
+#| echo: false
+reg_dir <- file.path(repo_root, "data-raw/wc-regression-validation")
+reg <- do.call(rbind, lapply(c(60, 120), function(n) {
+  z <- read.csv(file.path(reg_dir,
+                          sprintf("results-2000-%d-999-14-summary.csv", n)))
+  z$n <- n
+  z
+}))
+reg <- reg[reg$design %in% c("PH-none", "PH-PS", "NPH-fade"), ]
+reg <- reg[order(match(reg$design, c("PH-none", "PH-PS", "NPH-fade")), reg$n), ]
+fmt_est <- function(mean, sd) sprintf("%.3f (%.3f)", mean, sd)
+reg_tab <- data.frame(
+  Design = reg$design,
+  Subjects = reg$n,
+  Truth = ifelse(is.na(reg$wc_truth), "—", sprintf("%.1f", reg$wc_truth)),
+  `WC mean (SD)` = fmt_est(reg$mean_beta_wc, reg$sd_beta_wc),
+  `Wald cover (%)` = ifelse(is.na(reg$wald_cover_wc), "—",
+                             sprintf("%.1f", 100 * reg$wald_cover_wc)),
+  `Unweighted mean (SD)` = fmt_est(reg$mean_beta_unw, reg$sd_beta_unw),
+  `Score G / R (%)` = paste(reg$score_proc_gauss, reg$score_proc_rade,
+                           sep = " / "),
+  `Schoenfeld KM / log (%)` = paste(reg$schoen_km, reg$schoen_log,
+                                    sep = " / "),
+  `Naive (%)` = reg$zph_unweighted_naive,
+  check.names = FALSE
+)
+knitr::kable(reg_tab, booktabs = TRUE)
+```
+
+The WC PH checks were slightly liberal under the PH null: rejection ranged
+from 6.3% to 8.2% at 60 subjects and from 5.5% to 7.1% at 120 subjects
+(Monte Carlo standard errors 0.5–0.6 percentage points). Frailty did not
+increase these rates, while naive `cox.zph` on the unweighted fit rejected
+83.0%–88.9%. Against a fading effect, the score process had greater power
+than the Schoenfeld checks.
 
 The independent two-arm PSG-shaped simulation has 7 control and 21
 treatment subjects, shared subject frailty, persistent burst/recovery
@@ -460,15 +507,20 @@ are about 0.5 percentage points.
 
 ```{r}
 #| label: tbl-null-grid
-#| tbl-cap: "Null rejection percentages at the 5% level for `rho = 0`: chi-square / jackknife df / permutation. Each cell has 2,000 datasets and 999 permutations."
+#| tbl-cap: "Null rejection percentages at the 5% level for `rho = 0`: chi-square / jackknife df / permutation / jackknife df with `tau` at the 90th percentile of pooled completed gaps. Each cell has 2,000 datasets and 999 permutations."
 #| echo: false
 grid <- read.csv(file.path(repo_root,
                            "data-raw/wc-logrank-null-grid/results-summary.csv"))
 grid <- grid[grid$rho == 0, ]
+grid_tau <- read.csv(file.path(repo_root,
+                               "data-raw/wc-logrank-null-grid/results-summary-tau90.csv"))
+grid_tau <- grid_tau[grid_tau$rho == 0 & grid_tau$tau_q == 0.9, ]
 grid_cell <- function(n, m) {
   z <- grid[grid$n_total == n & grid$m_target == m, ]
-  stopifnot(nrow(z) == 1L)
-  pct <- c(z$asymptotic_pct, z$jackknife_pct, z$permutation_pct)
+  z_tau <- grid_tau[grid_tau$n_total == n & grid_tau$m_target == m, ]
+  stopifnot(nrow(z) == 1L, nrow(z_tau) == 1L, z$reps == z_tau$reps)
+  pct <- c(z$asymptotic_pct, z$jackknife_pct, z$permutation_pct,
+           z_tau$jackknife_pct)
   paste(sprintf("%.1f", floor(10 * pct + 0.5) / 10), collapse = " / ")
 }
 n_grid <- sort(unique(grid$n_total))
@@ -493,6 +545,21 @@ $n \ge 28$ and varied little across gap counts: subject-score kurtosis
 settled near 5.5 and $\hat\nu/n$ approached $2/(\kappa-1) \approx 0.44$.
 At `rho = 0` without truncation, kurtosis grew with subject count,
 consistent with slower convergence of the analytic references.
+With `tau` set to the 90th percentile of each dataset's pooled completed
+gaps, the `rho = 0` jackknife rejected 4.0%–5.9% for at least 28 subjects,
+including 5.8% and 5.9% in the two cells that over-rejected without
+truncation. An independent replication of the cells with 28 or 60 subjects
+and 20 or 200 gaps (2,000 new datasets each) gave 4.2%–7.0% with truncation
+and 5.1%–7.9% without; the 7.0% cell (28 subjects, 20 gaps) has median
+$\hat\nu \approx 16$, where we recommend permutation anyway. In the same
+replication, truncation at the 90th percentile cost at most 1.9 percentage
+points of permutation-test power when arm B's whole gap distribution was
+stretched by 1.5, and 1.3–5.5 points when only its long gaps were; the
+75th percentile cost up to 14.3 points. Subject-score kurtosis then leveled off and effective degrees of
+freedom grew nearly in proportion to subject count, as predicted for bounded
+scores. At 12 subjects, the jackknife remained conservative; permutation is
+the recommended reference there. We recommend truncation as a sensitivity
+analysis for `rho = 0` with few subjects; it is not the default.
 
 The pooled-risk Zhao validation compared 120 cells with published
 Tables 1–3. Under its stated exploratory Monte Carlo discrepancy screen,
