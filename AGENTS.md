@@ -39,3 +39,10 @@ effective-df reference (`"jackknife_df"`, the default, or `"hc0_df"`) has
   `inference = "asymptotic"` explicitly.
 - Do not silence the warnings inside package code or tests other than through
   these options (tests already set them in `tests/testthat/setup-options.R`).
+
+## Current status (read before manuscript work)
+
+`docs/codex-next-steps.md` is the task list. Its section "Changes made
+outside Codex" lists changes made by others since your last session (code,
+simulations, manuscript wording). Read it before editing, and do not revert
+those changes.

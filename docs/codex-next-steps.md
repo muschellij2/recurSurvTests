@@ -8,6 +8,72 @@ up yet. This file:
   and what should leave this paper;
 - ends with a prompt that can be pasted into Codex.
 
+## Changes made outside Codex (read first; 2026-12-16/17)
+
+Claude made these changes after or alongside Codex's sessions. They are
+committed on `manuscript-revamp` (commits 80a3a20 to c4a548f). Do not undo
+them, and do not reintroduce the wording they replaced.
+
+**Manuscript (`vignettes/jss-manuscript.qmd`), on top of Codex's edits**
+
+- Review fixes to items A–E and G (80a3a20):
+  - the engine still stores n × T matrices; do not claim it "avoids dense
+    matrices";
+  - `wc_coxph()` cites @huang2003;
+  - the frailty paragraph describes `gap_frailty_test()` as the leading
+    term of the @commenges1995 statistic, with the serial-censoring note;
+  - the unweighted quantile-regression SD is 14–30% larger at tau 0.25 and
+    0.5 but about 10% smaller at 0.75.
+- Items F and K (c4a548f):
+  - `tbl-regression` has a `Truth` column;
+  - the null-grid caption says the truncation is `tau` at the 90th percentile
+    of pooled completed gaps;
+  - the null-grid paragraph now has a replication and power-cost sentence
+    from `data-raw/wc-logrank-truncation-power/` (below).
+- The PDF and TeX were re-rendered; the deleted `figure-html` PNGs were
+  restored.
+
+**Package code (`R/`)**
+
+- `.inference_nu_check()` (`R/utils.R`) warns when ν̂ < 20 for
+  `jackknife_df` and `hc0_df`, option `recurSurvTests.min_nu`; called from
+  `wc_logrank()`, `wc_logrank_k()` and the `wc_compare` tests. See
+  `AGENTS.md`, "Manuscript and vignette examples".
+- Roxygen wording settled from the papers (`docs/citations-audit.md`):
+  - `wc_coxph()` is the Huang & Chen (2003) Equation 1 estimator;
+  - `gap_frailty_test()` is the leading term of Commenges & Andersen (1995)
+    Equation 2, calibrated by simulation;
+  - `wc_quantreg()` is the Luo, Huang & Wang (2013) estimator (weighted
+    Peng–Huang).
+
+**Simulations and results (`data-raw/`)**
+
+- `data-raw/sim-progress.R`: `sim_lapply()` with progress lines and
+  checkpoints, used by every new simulation script. Use it for new ones.
+- Weighted Cox / PH checks (run 5): the generator caps each subject at 1,000
+  completed gaps (`WC_REG_MAX_GAPS`); results in
+  `data-raw/wc-regression-validation/results-2000-{60,120}-999-14-*`.
+- Truncated null grid (run 9):
+  `data-raw/wc-logrank-null-grid/results-summary-tau90.csv`.
+- New: `data-raw/wc-logrank-truncation-power/` (2,000 reps, B = 999). It
+  replicates the n = 28/60 null cells and measures the power cost of `tau`
+  at the 75th, 90th and 95th percentiles. Key point: q90 leaves 7.0% size
+  at 28 subjects with 20 gaps (run 9 gave 5.8%), so do not write that
+  truncation "fixes" size at n = 28; write that it reduces it, and that
+  permutation is recommended there (ν̂ < 20).
+- `data-raw/wc-quantreg-validation/summarise.R`: non-finite fits are `NA`
+  and counted in `n_nonfinite`.
+- `data-raw/exploratory/working-model-df/`: a prototype alternative df,
+  not adopted. Do not describe it as a package option.
+
+**Docs**
+
+- `docs/jackknife-theory.md`: Appendix A (proofs on a finite grid) and the
+  run 8/9 checks.
+- `docs/small-sample-correction.md`: results of runs 5, 8 and 9 and the
+  truncation power run; the source for any new manuscript claim about them.
+- `docs/hpc-next-runs.md`: runs 1–9 are all done.
+
 ## Status of every item
 
 | # | Item | Status | Inputs | Owner |
