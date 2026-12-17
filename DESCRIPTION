@@ -1,6 +1,6 @@
 Package: recurSurvTests
 Type: Package
-Title: Reference Methods for Recurrent Gap-Time Survival and Recurrent Competing Risks
+Title: Nonparametric Inference for Recurrent Gap-Time Data
 Version: 0.0.2
 Authors@R: person(
     given = "John",
@@ -8,20 +8,23 @@ Authors@R: person(
     role = c("aut", "cre"),
     email = "muschellij2@gmail.com"
   )
-Description: Reference implementations of nonparametric methods for recurrent
-    gap-time survival and recurrent competing risks. Included methods are a
-    Wang-Chang / weighted-risk-set survival estimator, the Luo-Huang recurrent
-    gap-time rank test (including the rho = 0 log-rank analogue), a
-    Pena-Strawderman-Hollander generalized product-limit estimator, Zhao et al.'s
-    extended recurrent gap-time rank tests and simulation diagnostics, the
-    Sivadasan-Sankaran recurrent cumulative-incidence estimator, and a
-    subject-bootstrap Wald reconstruction of the Sivadasan-Sankaran equal-cause
-    recurrent cumulative-incidence test. The implementations are intended to be
-    transparent and research-oriented; users should validate them against the
-    source papers and application-specific assumptions before production use.
+Description: Estimators and tests for recurrent gap times, where each
+    subject contributes a variable number of gaps between successive events.
+    Includes the Wang-Chang marginal gap-time survival estimator (Wang and
+    Chang, 1999) <doi:10.1080/01621459.1999.10473831>, the Luo-Huang weighted
+    risk-set rank test (Luo and Huang, 2011) <doi:10.1002/sim.4074> with
+    chi-square, delete-one-subject jackknife and studentized permutation
+    references, the Pena-Strawderman-Hollander pooled-gap estimator (Pena et
+    al., 2001) <doi:10.1198/016214501753381922>, an implementation of the
+    extended rank tests as printed in Zhao et al. (2020)
+    <doi:10.1080/19466315.2019.1601596>, weighted marginal
+    Cox (Huang and Chen, 2003) <doi:10.1023/A:1025892922453> and censored
+    quantile regression (Luo, Huang and Wang, 2013) <doi:10.1111/biom.12010>,
+    renewal-model diagnostics, and the recurrent cumulative-incidence
+    estimator of Sivadasan and Sankaran (2023)
+    <doi:10.6092/issn.1973-2201/11727> for recurrent competing risks.
 License: MIT + file LICENSE
 Encoding: UTF-8
-LazyData: true
 Roxygen: list(markdown = TRUE)
 Imports:
     graphics,
@@ -38,7 +41,7 @@ Suggests:
     roxygen2,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
-URL: https://muschellij2.github.io/recurSurvTests/, https://github.com/muschellij2/recurSurvTests
+URL: https://johnmuschelli.com/recurSurvTests/, https://github.com/muschellij2/recurSurvTests
 BugReports: https://github.com/muschellij2/recurSurvTests/issues
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.1

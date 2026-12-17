@@ -44,11 +44,14 @@ Peña–Strawderman–Hollander pooled-gap survival, a separately labelled Zhao
 extended-rank implementation, and recurrent cause-specific cumulative
 incidence. We explain each target, show executable examples, and evaluate
 small-sample behavior in simulations shaped by polysomnography recordings.
-In an unequal two-arm design with 7 and 21 subjects, the unweighted
-Luo–Huang test rejected 5.77% of null datasets (Monte Carlo SE 0.23
-percentage points). A three-group extension rejected 6.775% (95% binomial
-interval 6.43%–7.13%) in its separate design. These findings motivate
-calibration work before routine K-group inference.
+With few subjects, the published chi-square reference of the Luo–Huang
+test over-rejected (5.4%–7.5% at the 5% level in our exchangeable-arm
+designs). The package therefore defaults to a delete-one-subject jackknife
+covariance with an effective-degrees-of-freedom F reference, which rejected
+4.8%–5.7% in the same designs, and also offers a studentized permutation
+reference. No reference we examined holds its size when the smaller arm has
+much larger between-subject heterogeneity. The package also provides
+WC-weighted Cox and quantile regression and renewal-model diagnostics.
 
 **Keywords:** recurrent events, gap time, Wang–Chang estimator,
 polysomnography, clustered inference, R
@@ -85,7 +88,7 @@ appropriately shared hypnogram data.
 | Which cause ends a recurrent gap? | Recurrent cause-specific cumulative incidence | `ss_rcif()` | Equal-cause RCIF contrast |
 
 For each subject, the package expects completed gaps followed by one
-terminal censored gap. Let `m_i^*` be the number of completed gaps if
+terminal censored gap. Let $m_i^*$ be the number of completed gaps if
 positive, and one otherwise. The WC weighted risk and event increments are
 
 $$
@@ -275,7 +278,7 @@ timing_methods <- c(asym = "Asymptotic", jk = "Jackknife df",
 cols <- c("black", "royalblue3", "firebrick", "darkgreen", "purple",
           "darkorange3", "brown")
 timing_range <- range(as.matrix(timing[names(timing_methods)]), na.rm = TRUE)
-plot(range(timing$gaps), c(timing_range[1], 3 * timing_range[2]),
+plot(range(timing$gaps), c(timing_range[1], 40 * timing_range[2]),
      type = "n", log = "xy", xlab = "Number of gap records",
      ylab = "Elapsed time (seconds)")
 for (i in seq_along(timing_methods)) {
@@ -284,7 +287,7 @@ for (i in seq_along(timing_methods)) {
   lines(timing$gaps[ok], y[ok], type = "b", col = cols[i], pch = i)
 }
 legend("topleft", legend = unname(timing_methods), col = cols,
-       pch = seq_along(cols), lty = 1, cex = 0.72, bty = "n")
+       pch = seq_along(cols), lty = 1, cex = 0.72, bty = "n", ncol = 2)
 ```
 
 At 1,600 subjects and 227,243 gap records, the asymptotic and jackknife
@@ -305,7 +308,7 @@ state-specific terminal history.
 
 ## Simulation evidence
 
-### Renewal-model diagnostics and quantile regression
+### Renewal diagnostics and regression models
 
 `gap_frailty_test()` simulates a renewal null by drawing gaps from the pooled
 Kaplan–Meier curve within each subject's observed window. It tests an
@@ -350,7 +353,7 @@ WC target unchanged.
 
 ```{r}
 #| label: tbl-regression
-#| tbl-cap: "WC-weighted Cox estimates and PH-check rejection percentages. Truth is the WC marginal log hazard ratio (none under the fading effect, where PH fails). Each design has 2,000 datasets; score-process checks use 999 multiplier draws. Rejection uses a 5% level; parentheses give Monte Carlo standard errors in percentage points. G/R: Gaussian/Rademacher score process; KM/log: Schoenfeld time transform; naive: unweighted gap-level Cox diagnostic."
+#| tbl-cap: "WC-weighted Cox estimates and PH-check rejection percentages. Truth is the WC marginal log hazard ratio (none under the fading effect, where PH fails). Each design has 2,000 datasets; score-process checks use 999 multiplier draws. Rejection uses a 5% level; Monte Carlo standard errors of rejection percentages are at most 1.1 percentage points. Cover: Wald coverage; Unw.: unweighted gap-level Cox fit; Score G/R: Gaussian/Rademacher score process; Sch. KM/log: Schoenfeld with KM or log time; Naive: `cox.zph` on the unweighted fit."
 #| echo: false
 reg_dir <- file.path(repo_root, "data-raw/wc-regression-validation")
 reg <- do.call(rbind, lapply(c(60, 120), function(n) {
@@ -361,23 +364,23 @@ reg <- do.call(rbind, lapply(c(60, 120), function(n) {
 }))
 reg <- reg[reg$design %in% c("PH-none", "PH-PS", "NPH-fade"), ]
 reg <- reg[order(match(reg$design, c("PH-none", "PH-PS", "NPH-fade")), reg$n), ]
-fmt_est <- function(mean, sd) sprintf("%.3f (%.3f)", mean, sd)
+fmt_est <- function(mean, sd) sprintf("%.2f (%.2f)", mean, sd)
+pct <- function(x) sub(" \\(.*", "", x)  # drop the Monte Carlo SE
 reg_tab <- data.frame(
   Design = reg$design,
-  Subjects = reg$n,
+  n = reg$n,
   Truth = ifelse(is.na(reg$wc_truth), "—", sprintf("%.1f", reg$wc_truth)),
-  `WC mean (SD)` = fmt_est(reg$mean_beta_wc, reg$sd_beta_wc),
-  `Wald cover (%)` = ifelse(is.na(reg$wald_cover_wc), "—",
-                             sprintf("%.1f", 100 * reg$wald_cover_wc)),
-  `Unweighted mean (SD)` = fmt_est(reg$mean_beta_unw, reg$sd_beta_unw),
-  `Score G / R (%)` = paste(reg$score_proc_gauss, reg$score_proc_rade,
-                           sep = " / "),
-  `Schoenfeld KM / log (%)` = paste(reg$schoen_km, reg$schoen_log,
-                                    sep = " / "),
-  `Naive (%)` = reg$zph_unweighted_naive,
+  `WC (SD)` = fmt_est(reg$mean_beta_wc, reg$sd_beta_wc),
+  `Cover` = ifelse(is.na(reg$wald_cover_wc), "—",
+                   sprintf("%.1f", 100 * reg$wald_cover_wc)),
+  `Unw. (SD)` = fmt_est(reg$mean_beta_unw, reg$sd_beta_unw),
+  `Score G/R` = paste(pct(reg$score_proc_gauss), pct(reg$score_proc_rade),
+                      sep = "/"),
+  `Sch. KM/log` = paste(pct(reg$schoen_km), pct(reg$schoen_log), sep = "/"),
+  Naive = pct(reg$zph_unweighted_naive),
   check.names = FALSE
 )
-knitr::kable(reg_tab, booktabs = TRUE)
+knitr::kable(reg_tab, booktabs = TRUE, align = "lrrrrrrrr")
 ```
 
 The WC PH checks were slightly liberal under the PH null: rejection ranged
@@ -386,6 +389,8 @@ from 6.3% to 8.2% at 60 subjects and from 5.5% to 7.1% at 120 subjects
 increase these rates, while naive `cox.zph` on the unweighted fit rejected
 83.0%–88.9%. Against a fading effect, the score process had greater power
 than the Schoenfeld checks.
+
+### Calibration of the rank tests
 
 The independent two-arm PSG-shaped simulation has 7 control and 21
 treatment subjects, shared subject frailty, persistent burst/recovery
@@ -396,38 +401,61 @@ Paired tests use 999 random swaps.
 
 ```{r}
 #| label: tbl-psg
-#| tbl-cap: "PSG-shaped simulation rejection probabilities with Monte Carlo standard errors."
+#| tbl-cap: "PSG-shaped simulation rejection percentages at the 5% level (Monte Carlo standard errors in percentage points), 10,000 datasets per cell. Longer and shorter: treatment gap multipliers 1.25 and 0.80. Analytic rows use the chi-square reference."
 #| echo: false
 psg <- read.csv(file.path(repo_root, "data-raw/psg-validation-results.csv"))
-psg$rejection_rate <- round(psg$rejection_rate, 4)
-psg$monte_carlo_se <- round(psg$monte_carlo_se, 4)
-knitr::kable(psg[, c("design", "alternative", "method",
-                     "rejection_rate", "monte_carlo_se", "n_sim")],
-             booktabs = TRUE)
+psg$cell <- sprintf("%.1f (%.1f)", 100 * psg$rejection_rate,
+                    100 * psg$monte_carlo_se)
+psg_methods <- c(paired_perm_rho0 = "Paired permutation, rho = 0",
+                 paired_perm_rho1 = "Paired permutation, rho = 1",
+                 zhao_unpaired_sensitivity = "Zhao, ignoring pairing",
+                 wc_rho0 = "Luo–Huang, rho = 0",
+                 wc_rho1 = "Luo–Huang, rho = 1",
+                 zhao = "Zhao pooled-risk log-rank")
+psg_designs <- c(paired_visits = "Paired visits",
+                 independent_unequal_arms = "Independent, 7 vs 21")
+stopifnot(all(psg$method %in% names(psg_methods)),
+          all(psg$design %in% names(psg_designs)))
+psg_rows <- unique(psg[, c("design", "method")])
+psg_rows <- psg_rows[order(match(psg_rows$method, names(psg_methods))), ]
+psg_get <- function(d, m, a) {
+  z <- psg$cell[psg$design == d & psg$method == m & psg$alternative == a]
+  stopifnot(length(z) == 1L)
+  z
+}
+psg_tab <- data.frame(
+  Design = unname(psg_designs[psg_rows$design]),
+  Method = unname(psg_methods[psg_rows$method]),
+  Null = mapply(psg_get, psg_rows$design, psg_rows$method, "null"),
+  Longer = mapply(psg_get, psg_rows$design, psg_rows$method, "longer_bouts"),
+  Shorter = mapply(psg_get, psg_rows$design, psg_rows$method, "shorter_bouts"),
+  check.names = FALSE, row.names = NULL
+)
+knitr::kable(psg_tab, booktabs = TRUE, align = "llrrr")
 ```
 
-Under the null, paired permutation rejection was 0.0516 for
-`rho = 0` and 0.0503 for `rho = 1`; both are compatible
-with 0.05 at the simulation's precision. In the independent arms,
-`rho = 0` rejected 0.0577 (Monte Carlo SE 0.0023; 95% binomial
-interval 0.0532–0.0625), while `rho = 1` rejected 0.0481.
-The former is modest anti-conservatism in this small, unequal design.
+Under the null, paired permutation rejected 5.16% for `rho = 0` and 5.03%
+for `rho = 1`; both are compatible with 5% at the simulation's precision.
+In the independent arms, the chi-square reference at `rho = 0` rejected
+5.77% (Monte Carlo SE 0.23 percentage points; 95% binomial interval
+5.32%–6.25%), while `rho = 1` rejected 4.81%. The former is modest
+anti-conservatism in this small, unequal design.
 Its Zhao pooled-risk log-rank row has the same p-values algebraically.
 
-Under the 1.25 and 0.80 multipliers, paired `rho = 0`
-rejection was 0.373 and 0.415; paired `rho = 1` rejection was
-0.425 and 0.476. Independent-arm `rho = 0` rejection was
-0.171 and 0.093; `rho = 1` rejection was 0.122 and 0.110.
+Under the 1.25 and 0.80 multipliers, paired `rho = 0` rejection was
+37.3% and 41.5%; paired `rho = 1` rejection was 42.5% and 47.6%.
+Independent-arm `rho = 0` rejection was 17.1% and 9.3%; `rho = 1`
+rejection was 12.2% and 11.0%.
 These values describe power for this generator, not a universal ranking
 of weights. The unpaired Zhao sensitivity applied to paired visits
-rejected 0.0007 under the null and 0.0465 and 0.0512 under the
+rejected 0.07% under the null and 4.65% and 5.12% under the
 alternatives, illustrating the effect of ignoring pairing.
 
 A separate K-group design used 30, 45, and 60 subjects, 360–480
 minute windows, and 20,000 datasets per scenario. The chi-square
 Wald test rejected 6.775% under the null (95% binomial interval
 6.43%–7.13%); the ordered alternative gave 88.2% power (Monte Carlo
-SE 0.0023). That excess belongs to the chi-square reference; the
+SE 0.23 percentage points). That excess belongs to the chi-square reference; the
 calibrated references are compared below.
 
 We compared the three references in 5,000 null datasets per design,
@@ -548,18 +576,21 @@ consistent with slower convergence of the analytic references.
 With `tau` set to the 90th percentile of each dataset's pooled completed
 gaps, the `rho = 0` jackknife rejected 4.0%–5.9% for at least 28 subjects,
 including 5.8% and 5.9% in the two cells that over-rejected without
-truncation. An independent replication of the cells with 28 or 60 subjects
-and 20 or 200 gaps (2,000 new datasets each) gave 4.2%–7.0% with truncation
-and 5.1%–7.9% without; the 7.0% cell (28 subjects, 20 gaps) has median
+truncation. Subject-score kurtosis then leveled off and effective degrees
+of freedom grew nearly in proportion to subject count, as predicted for
+bounded scores. At 12 subjects, the jackknife remained conservative;
+permutation is the recommended reference there.
+
+An independent replication of the cells with 28 or 60 subjects and 20 or
+200 gaps (2,000 new datasets each) gave 4.2%–7.0% with truncation and
+5.1%–7.9% without; the 7.0% cell (28 subjects, 20 gaps) has median
 $\hat\nu \approx 16$, where we recommend permutation anyway. In the same
 replication, truncation at the 90th percentile cost at most 1.9 percentage
 points of permutation-test power when arm B's whole gap distribution was
 stretched by 1.5, and 1.3–5.5 points when only its long gaps were; the
-75th percentile cost up to 14.3 points. Subject-score kurtosis then leveled off and effective degrees of
-freedom grew nearly in proportion to subject count, as predicted for bounded
-scores. At 12 subjects, the jackknife remained conservative; permutation is
-the recommended reference there. We recommend truncation as a sensitivity
-analysis for `rho = 0` with few subjects; it is not the default.
+75th percentile cost up to 14.3 points. We therefore recommend truncation
+at the 90th percentile as a sensitivity analysis for `rho = 0` with few
+subjects; it is not the default.
 
 The pooled-risk Zhao validation compared 120 cells with published
 Tables 1–3. Under its stated exploratory Monte Carlo discrepancy screen,
@@ -587,10 +618,11 @@ state dependence and time-of-night drift can violate those conditions.
 
 In a pilot with the same conditional gap generator in both arms,
 different recording-window lengths plus time-of-night drift changed
-the observed marginal gap distribution. A 1,000-dataset check rejected
-0.425 (Monte Carlo SE 0.0156); removing drift while retaining unequal
-windows gave 0.049 (0.0068), and equalizing windows while retaining
-drift gave 0.051 (0.0070). The 0.425 result is a warning about the
+the observed marginal gap distribution. A 1,000-dataset check with the
+chi-square reference rejected 42.5% (Monte Carlo SE 1.56 percentage
+points); removing drift while retaining unequal windows gave 4.9% (0.68),
+and equalizing windows while retaining drift gave 5.1% (0.70). The 42.5%
+result is a warning about the
 observation regime, not a type-I error estimate under equal marginal
 curves.
 
@@ -598,8 +630,9 @@ The jackknife reference reduces the small-sample excess of the
 Luo–Huang test in the designs above, but can still over-reject when
 median $\hat\nu$ is low. In addition,
 no reference we examined holds its size when a small arm has much larger
-between-subject heterogeneity than a large arm. Its calibration across
-other gap-count and observation-window designs remains to be mapped.
+between-subject heterogeneity than a large arm. We mapped size over
+subject and gap counts (@tbl-null-grid); other observation-window
+designs remain to be mapped.
 The Zhao printed Equation 6 and
 pooled-risk variance conventions require separate validation. A
 real PSG analysis also needs data access and state-aware bout rules. A
@@ -613,8 +646,21 @@ risk-set engine locates gaps on the event-time grid by sorting and forms
 risk sets by cumulative sums, in $O(N\log T + nT)$ time for $N$ gaps, $n$
 subjects and $T$ distinct event times. It still stores
 subject-by-event-time matrices, so memory grows with $nT$; rounding gap
-times to the recording resolution keeps $T$ small. Reproduction commands, complete benchmark tables,
-reference checks, and source manifests are in the technical supplement.
+times to the recording resolution keeps $T$ small. The large simulation
+studies ran as Slurm job arrays on the Joint High Performance Computing
+Exchange (JHPCE) cluster at the Johns Hopkins Bloomberg School of Public
+Health (R 4.3.2); the remaining simulations, the timings and this
+manuscript used R 4.4.0 on a laptop. Every simulation script, with its
+seeds and settings, and every results file read by this manuscript are in
+the package source under `data-raw/`. Reproduction commands, complete
+benchmark tables, reference checks, and source manifests are in the
+technical supplement.
+
+## Acknowledgments
+
+The author acknowledges the Joint High Performance Computing Exchange
+(JHPCE) at the Johns Hopkins Bloomberg School of Public Health for
+providing computing resources used in this work.
 
 ## Use of AI-assisted development
 

@@ -26,3 +26,8 @@
 ^Nonparametric Estimation of a Recurrent Survival Function\.pdf$
 ^vignettes/\.quarto$
 ^[^/]+\.pdf$
+^vignettes/jss-manuscript\.(qmd|pdf|tex)$
+^vignettes/jss-supplement\.(qmd|pdf)$
+^vignettes/manuscript-helpers\.R$
+^vignettes/references\.bib$
+^cran-comments\.md$

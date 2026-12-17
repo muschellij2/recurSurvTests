@@ -77,7 +77,7 @@ Sivadasan, is indexed as "Sisuma" for this paper and "Sivadasan" for the
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://muschellij2.github.io/recurSurvTests/}
+  \item \url{https://johnmuschelli.com/recurSurvTests/}
   \item \url{https://github.com/muschellij2/recurSurvTests}
   \item Report bugs at \url{https://github.com/muschellij2/recurSurvTests/issues}
 }

@@ -12,6 +12,8 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"
 )
+# Toy examples: silence the small-sample warnings (see AGENTS.md).
+options(recurSurvTests.min_arm = 0, recurSurvTests.min_nu = 0)
 ```
 
 ```{r setup}

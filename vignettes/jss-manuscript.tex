@@ -224,12 +224,15 @@ It also provides Peña--Strawderman--Hollander pooled-gap survival, a
 separately labelled Zhao extended-rank implementation, and recurrent
 cause-specific cumulative incidence. We explain each target, show
 executable examples, and evaluate small-sample behavior in simulations
-shaped by polysomnography recordings. In an unequal two-arm design with
-7 and 21 subjects, the unweighted Luo--Huang test rejected 5.77\% of
-null datasets (Monte Carlo SE 0.23 percentage points). A three-group
-extension rejected 6.775\% (95\% binomial interval 6.43\%--7.13\%) in
-its separate design. These findings motivate calibration work before
-routine K-group inference.
+shaped by polysomnography recordings. With few subjects, the published
+chi-square reference of the Luo--Huang test over-rejected (5.4\%--7.5\%
+at the 5\% level in our exchangeable-arm designs). The package therefore
+defaults to a delete-one-subject jackknife covariance with an
+effective-degrees-of-freedom F reference, which rejected 4.8\%--5.7\% in
+the same designs, and also offers a studentized permutation reference.
+No reference we examined holds its size when the smaller arm has much
+larger between-subject heterogeneity. The package also provides
+WC-weighted Cox and quantile regression and renewal-model diagnostics.
 
 \textbf{Keywords:} recurrent events, gap time, Wang--Chang estimator,
 polysomnography, clustered inference, R
@@ -294,9 +297,9 @@ incidence & \texttt{ss\_rcif()} & Equal-cause RCIF contrast \\
 }
 
 For each subject, the package expects completed gaps followed by one
-terminal censored gap. Let \texttt{m\_i\^{}*} be the number of completed
-gaps if positive, and one otherwise. The WC weighted risk and event
-increments are
+terminal censored gap. Let \(m_i^*\) be the number of completed gaps if
+positive, and one otherwise. The WC weighted risk and event increments
+are
 
 \[
 R(t)=\sum_i\frac{1}{m_i^*}\sum_{j=1}^{m_i^*}I(Y_{ij}\ge t),
@@ -532,8 +535,8 @@ such state-specific terminal history.
 
 \subsection{Simulation evidence}\label{simulation-evidence}
 
-\subsubsection{Renewal-model diagnostics and quantile
-regression}\label{renewal-model-diagnostics-and-quantile-regression}
+\subsubsection{Renewal diagnostics and regression
+models}\label{renewal-diagnostics-and-regression-models}
 
 \texttt{gap\_frailty\_test()} simulates a renewal null by drawing gaps
 from the pooled Kaplan--Meier curve within each subject's observed
@@ -580,23 +583,25 @@ conditional distribution and WC gives each subject equal weight, so the
 cap leaves the WC target unchanged.
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0677}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0677}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0451}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1053}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1128}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1579}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1805}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1805}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0827}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1169}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0519}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0779}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1558}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0779}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1558}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1299}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1558}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0779}}@{}}
 
 \caption{\label{tbl-regression}WC-weighted Cox estimates and PH-check
 rejection percentages. Truth is the WC marginal log hazard ratio (none
 under the fading effect, where PH fails). Each design has 2,000
 datasets; score-process checks use 999 multiplier draws. Rejection uses
-a 5\% level; parentheses give Monte Carlo standard errors in percentage
-points. G/R: Gaussian/Rademacher score process; KM/log: Schoenfeld time
-transform; naive: unweighted gap-level Cox diagnostic.}
+a 5\% level; Monte Carlo standard errors of rejection percentages are at
+most 1.1 percentage points. Cover: Wald coverage; Unw.: unweighted
+gap-level Cox fit; Score G/R: Gaussian/Rademacher score process; Sch.
+KM/log: Schoenfeld with KM or log time; Naive: \texttt{cox.zph} on the
+unweighted fit.}
 
 \tabularnewline
 
@@ -604,38 +609,38 @@ transform; naive: unweighted gap-level Cox diagnostic.}
 \begin{minipage}[b]{\linewidth}\raggedright
 Design
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Subjects
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+n
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 Truth
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-WC mean (SD)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Wald cover (\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Unweighted mean (SD)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Score G / R (\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Schoenfeld KM / log (\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Naive (\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+WC (SD)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Cover
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Unw. (SD)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Score G/R
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Sch. KM/log
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Naive
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-PH-none & 60 & 0.5 & 0.503 (0.144) & 93.6 & 0.503 (0.107) & 6.6 (0.6) /
-7.2 (0.6) & 8.2 (0.6) / 6.7 (0.6) & 4.9 (0.5) \\
-PH-none & 120 & 0.5 & 0.502 (0.104) & 93.5 & 0.503 (0.077) & 6.0 (0.5) /
-6.7 (0.6) & 6.7 (0.6) / 5.5 (0.5) & 5.3 (0.5) \\
-PH-PS & 60 & 0.4 & 0.405 (0.208) & 93.4 & 0.260 (0.644) & 6.7 (0.6) /
-7.6 (0.6) & 7.8 (0.6) / 6.3 (0.5) & 83.0 (0.8) \\
-PH-PS & 120 & 0.4 & 0.405 (0.146) & 94.0 & 0.225 (0.549) & 6.6 (0.6) /
-6.8 (0.6) & 7.1 (0.6) / 6.7 (0.6) & 88.9 (0.7) \\
-NPH-fade & 60 & --- & 0.453 (0.224) & --- & 0.481 (0.638) & 68.7 (1.0) /
-69.8 (1.0) & 52.9 (1.1) / 47.9 (1.1) & 89.6 (0.7) \\
-NPH-fade & 120 & --- & 0.444 (0.156) & --- & 0.433 (0.527) & 93.5 (0.5)
-/ 93.8 (0.5) & 80.4 (0.9) / 71.9 (1.0) & 93.2 (0.6) \\
+PH-none & 60 & 0.5 & 0.50 (0.14) & 93.6 & 0.50 (0.11) & 6.6/7.2 &
+8.2/6.7 & 4.9 \\
+PH-none & 120 & 0.5 & 0.50 (0.10) & 93.5 & 0.50 (0.08) & 6.0/6.7 &
+6.7/5.5 & 5.3 \\
+PH-PS & 60 & 0.4 & 0.41 (0.21) & 93.4 & 0.26 (0.64) & 6.7/7.6 & 7.8/6.3
+& 83.0 \\
+PH-PS & 120 & 0.4 & 0.41 (0.15) & 94.0 & 0.23 (0.55) & 6.6/6.8 & 7.1/6.7
+& 88.9 \\
+NPH-fade & 60 & --- & 0.45 (0.22) & --- & 0.48 (0.64) & 68.7/69.8 &
+52.9/47.9 & 89.6 \\
+NPH-fade & 120 & --- & 0.44 (0.16) & --- & 0.43 (0.53) & 93.5/93.8 &
+80.4/71.9 & 93.2 \\
 
 \end{longtable}
 
@@ -646,6 +651,9 @@ Frailty did not increase these rates, while naive \texttt{cox.zph} on
 the unweighted fit rejected 83.0\%--88.9\%. Against a fading effect, the
 score process had greater power than the Schoenfeld checks.
 
+\subsubsection{Calibration of the rank
+tests}\label{calibration-of-the-rank-tests}
+
 The independent two-arm PSG-shaped simulation has 7 control and 21
 treatment subjects, shared subject frailty, persistent burst/recovery
 states, and 420--800 minute recording windows. Paired visits share
@@ -654,96 +662,74 @@ shifts on the log-gap scale. Each design--alternative cell has 10,000
 datasets. Paired tests use 999 random swaps.
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2475}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1386}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2574}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1485}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1485}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0594}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2593}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3457}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1235}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1358}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1358}}@{}}
 
-\caption{\label{tbl-psg}PSG-shaped simulation rejection probabilities
-with Monte Carlo standard errors.}
+\caption{\label{tbl-psg}PSG-shaped simulation rejection percentages at
+the 5\% level (Monte Carlo standard errors in percentage points), 10,000
+datasets per cell. Longer and shorter: treatment gap multipliers 1.25
+and 0.80. Analytic rows use the chi-square reference.}
 
 \tabularnewline
 
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-design
+Design
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-alternative
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-method
+Method
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-rejection\_rate
+Null
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-monte\_carlo\_se
+Longer
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-n\_sim
+Shorter
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-paired\_visits & longer\_bouts & paired\_perm\_rho0 & 0.3726 & 0.0048 &
-10000 \\
-paired\_visits & null & paired\_perm\_rho0 & 0.0516 & 0.0022 & 10000 \\
-paired\_visits & shorter\_bouts & paired\_perm\_rho0 & 0.4151 & 0.0049 &
-10000 \\
-paired\_visits & longer\_bouts & paired\_perm\_rho1 & 0.4248 & 0.0049 &
-10000 \\
-paired\_visits & null & paired\_perm\_rho1 & 0.0503 & 0.0022 & 10000 \\
-paired\_visits & shorter\_bouts & paired\_perm\_rho1 & 0.4761 & 0.0050 &
-10000 \\
-independent\_unequal\_arms & longer\_bouts & wc\_rho0 & 0.1707 & 0.0038
-& 10000 \\
-independent\_unequal\_arms & null & wc\_rho0 & 0.0577 & 0.0023 &
-10000 \\
-independent\_unequal\_arms & shorter\_bouts & wc\_rho0 & 0.0926 & 0.0029
-& 10000 \\
-independent\_unequal\_arms & longer\_bouts & wc\_rho1 & 0.1221 & 0.0033
-& 10000 \\
-independent\_unequal\_arms & null & wc\_rho1 & 0.0481 & 0.0021 &
-10000 \\
-independent\_unequal\_arms & shorter\_bouts & wc\_rho1 & 0.1100 & 0.0031
-& 10000 \\
-independent\_unequal\_arms & longer\_bouts & zhao & 0.1707 & 0.0038 &
-10000 \\
-independent\_unequal\_arms & null & zhao & 0.0577 & 0.0023 & 10000 \\
-independent\_unequal\_arms & shorter\_bouts & zhao & 0.0926 & 0.0029 &
-10000 \\
-paired\_visits & longer\_bouts & zhao\_unpaired\_sensitivity & 0.0465 &
-0.0021 & 10000 \\
-paired\_visits & null & zhao\_unpaired\_sensitivity & 0.0007 & 0.0003 &
-10000 \\
-paired\_visits & shorter\_bouts & zhao\_unpaired\_sensitivity & 0.0512 &
-0.0022 & 10000 \\
+Paired visits & Paired permutation, rho = 0 & 5.2 (0.2) & 37.3 (0.5) &
+41.5 (0.5) \\
+Paired visits & Paired permutation, rho = 1 & 5.0 (0.2) & 42.5 (0.5) &
+47.6 (0.5) \\
+Paired visits & Zhao, ignoring pairing & 0.1 (0.0) & 4.7 (0.2) & 5.1
+(0.2) \\
+Independent, 7 vs 21 & Luo--Huang, rho = 0 & 5.8 (0.2) & 17.1 (0.4) &
+9.3 (0.3) \\
+Independent, 7 vs 21 & Luo--Huang, rho = 1 & 4.8 (0.2) & 12.2 (0.3) &
+11.0 (0.3) \\
+Independent, 7 vs 21 & Zhao pooled-risk log-rank & 5.8 (0.2) & 17.1
+(0.4) & 9.3 (0.3) \\
 
 \end{longtable}
 
-Under the null, paired permutation rejection was 0.0516 for
-\texttt{rho\ =\ 0} and 0.0503 for \texttt{rho\ =\ 1}; both are
-compatible with 0.05 at the simulation's precision. In the independent
-arms, \texttt{rho\ =\ 0} rejected 0.0577 (Monte Carlo SE 0.0023; 95\%
-binomial interval 0.0532--0.0625), while \texttt{rho\ =\ 1} rejected
-0.0481. The former is modest anti-conservatism in this small, unequal
-design. Its Zhao pooled-risk log-rank row has the same p-values
-algebraically.
+Under the null, paired permutation rejected 5.16\% for
+\texttt{rho\ =\ 0} and 5.03\% for \texttt{rho\ =\ 1}; both are
+compatible with 5\% at the simulation's precision. In the independent
+arms, the chi-square reference at \texttt{rho\ =\ 0} rejected 5.77\%
+(Monte Carlo SE 0.23 percentage points; 95\% binomial interval
+5.32\%--6.25\%), while \texttt{rho\ =\ 1} rejected 4.81\%. The former is
+modest anti-conservatism in this small, unequal design. Its Zhao
+pooled-risk log-rank row has the same p-values algebraically.
 
 Under the 1.25 and 0.80 multipliers, paired \texttt{rho\ =\ 0} rejection
-was 0.373 and 0.415; paired \texttt{rho\ =\ 1} rejection was 0.425 and
-0.476. Independent-arm \texttt{rho\ =\ 0} rejection was 0.171 and 0.093;
-\texttt{rho\ =\ 1} rejection was 0.122 and 0.110. These values describe
-power for this generator, not a universal ranking of weights. The
-unpaired Zhao sensitivity applied to paired visits rejected 0.0007 under
-the null and 0.0465 and 0.0512 under the alternatives, illustrating the
-effect of ignoring pairing.
+was 37.3\% and 41.5\%; paired \texttt{rho\ =\ 1} rejection was 42.5\%
+and 47.6\%. Independent-arm \texttt{rho\ =\ 0} rejection was 17.1\% and
+9.3\%; \texttt{rho\ =\ 1} rejection was 12.2\% and 11.0\%. These values
+describe power for this generator, not a universal ranking of weights.
+The unpaired Zhao sensitivity applied to paired visits rejected 0.07\%
+under the null and 4.65\% and 5.12\% under the alternatives,
+illustrating the effect of ignoring pairing.
 
 A separate K-group design used 30, 45, and 60 subjects, 360--480 minute
 windows, and 20,000 datasets per scenario. The chi-square Wald test
 rejected 6.775\% under the null (95\% binomial interval 6.43\%--7.13\%);
-the ordered alternative gave 88.2\% power (Monte Carlo SE 0.0023). That
-excess belongs to the chi-square reference; the calibrated references
-are compared below.
+the ordered alternative gave 88.2\% power (Monte Carlo SE 0.23
+percentage points). That excess belongs to the chi-square reference; the
+calibrated references are compared below.
 
 We compared the three references in 5,000 null datasets per design, with
 999 permutations per dataset (Table~\ref{tbl-calibration}). The K-group
@@ -877,21 +863,22 @@ kurtosis grew with subject count, consistent with slower convergence of
 the analytic references. With \texttt{tau} set to the 90th percentile of
 each dataset's pooled completed gaps, the \texttt{rho\ =\ 0} jackknife
 rejected 4.0\%--5.9\% for at least 28 subjects, including 5.8\% and
-5.9\% in the two cells that over-rejected without truncation. An
-independent replication of the cells with 28 or 60 subjects and 20 or
+5.9\% in the two cells that over-rejected without truncation.
+Subject-score kurtosis then leveled off and effective degrees of freedom
+grew nearly in proportion to subject count, as predicted for bounded
+scores. At 12 subjects, the jackknife remained conservative; permutation
+is the recommended reference there.
+
+An independent replication of the cells with 28 or 60 subjects and 20 or
 200 gaps (2,000 new datasets each) gave 4.2\%--7.0\% with truncation and
 5.1\%--7.9\% without; the 7.0\% cell (28 subjects, 20 gaps) has median
 \(\hat\nu \approx 16\), where we recommend permutation anyway. In the
 same replication, truncation at the 90th percentile cost at most 1.9
 percentage points of permutation-test power when arm B's whole gap
 distribution was stretched by 1.5, and 1.3--5.5 points when only its
-long gaps were; the 75th percentile cost up to 14.3 points.
-Subject-score kurtosis then leveled off and effective degrees of freedom
-grew nearly in proportion to subject count, as predicted for bounded
-scores. At 12 subjects, the jackknife remained conservative; permutation
-is the recommended reference there. We recommend truncation as a
-sensitivity analysis for \texttt{rho\ =\ 0} with few subjects; it is not
-the default.
+long gaps were; the 75th percentile cost up to 14.3 points. We therefore
+recommend truncation at the 90th percentile as a sensitivity analysis
+for \texttt{rho\ =\ 0} with few subjects; it is not the default.
 
 The pooled-risk Zhao validation compared 120 cells with published Tables
 1--3. Under its stated exploratory Monte Carlo discrepancy screen, 38
@@ -920,23 +907,24 @@ dependence and time-of-night drift can violate those conditions.
 
 In a pilot with the same conditional gap generator in both arms,
 different recording-window lengths plus time-of-night drift changed the
-observed marginal gap distribution. A 1,000-dataset check rejected 0.425
-(Monte Carlo SE 0.0156); removing drift while retaining unequal windows
-gave 0.049 (0.0068), and equalizing windows while retaining drift gave
-0.051 (0.0070). The 0.425 result is a warning about the observation
-regime, not a type-I error estimate under equal marginal curves.
+observed marginal gap distribution. A 1,000-dataset check with the
+chi-square reference rejected 42.5\% (Monte Carlo SE 1.56 percentage
+points); removing drift while retaining unequal windows gave 4.9\%
+(0.68), and equalizing windows while retaining drift gave 5.1\% (0.70).
+The 42.5\% result is a warning about the observation regime, not a
+type-I error estimate under equal marginal curves.
 
 The jackknife reference reduces the small-sample excess of the
 Luo--Huang test in the designs above, but can still over-reject when
 median \(\hat\nu\) is low. In addition, no reference we examined holds
 its size when a small arm has much larger between-subject heterogeneity
-than a large arm. Its calibration across other gap-count and
-observation-window designs remains to be mapped. The Zhao printed
-Equation 6 and pooled-risk variance conventions require separate
-validation. A real PSG analysis also needs data access and state-aware
-bout rules. A future analysis can define those rules for shared
-hypnogram data and extend the RCIF input to identify the origin state of
-each bout.
+than a large arm. We mapped size over subject and gap counts
+(Table~\ref{tbl-null-grid}); other observation-window designs remain to
+be mapped. The Zhao printed Equation 6 and pooled-risk variance
+conventions require separate validation. A real PSG analysis also needs
+data access and state-aware bout rules. A future analysis can define
+those rules for shared hypnogram data and extend the RCIF input to
+identify the origin state of each bout.
 
 \subsection{Computational details}\label{computational-details}
 
@@ -945,9 +933,21 @@ risk-set engine locates gaps on the event-time grid by sorting and forms
 risk sets by cumulative sums, in \(O(N\log T + nT)\) time for \(N\)
 gaps, \(n\) subjects and \(T\) distinct event times. It still stores
 subject-by-event-time matrices, so memory grows with \(nT\); rounding
-gap times to the recording resolution keeps \(T\) small. Reproduction
+gap times to the recording resolution keeps \(T\) small. The large
+simulation studies ran as Slurm job arrays on the Joint High Performance
+Computing Exchange (JHPCE) cluster at the Johns Hopkins Bloomberg School
+of Public Health (R 4.3.2); the remaining simulations, the timings and
+this manuscript used R 4.4.0 on a laptop. Every simulation script, with
+its seeds and settings, and every results file read by this manuscript
+are in the package source under \texttt{data-raw/}. Reproduction
 commands, complete benchmark tables, reference checks, and source
 manifests are in the technical supplement.
+
+\subsection{Acknowledgments}\label{acknowledgments}
+
+The author acknowledges the Joint High Performance Computing Exchange
+(JHPCE) at the Johns Hopkins Bloomberg School of Public Health for
+providing computing resources used in this work.
 
 \subsection{Use of AI-assisted
 development}\label{use-of-ai-assisted-development}

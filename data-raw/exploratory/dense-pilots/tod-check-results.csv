@@ -1,0 +1,4 @@
+"design","reps","rejection","mc_se"
+"unequal_drift",1000,0.425,0.0156324982008635
+"unequal_stationary",1000,0.049,0.00682634602111554
+"equal_drift",1000,0.051,0.00695693898205238

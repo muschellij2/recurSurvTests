@@ -32,6 +32,27 @@ them, and do not reintroduce the wording they replaced.
     from `data-raw/wc-logrank-truncation-power/` (below).
 - The PDF and TeX were re-rendered; the deleted `figure-html` PNGs were
   restored.
+- Pre-submission pass (2026-12-17):
+  - abstract rewritten around the calibration results (chi-square
+    5.4–7.5%, jackknife 4.8–5.7%, permutation, the unequal-spread failure)
+    instead of "motivate calibration work";
+  - all rejection rates in the text are percentages (no proportions), with
+    Monte Carlo SEs in percentage points;
+  - `tbl-psg` is a formatted design × method table (null / longer / shorter);
+    `tbl-regression` has short headers and no MC SEs in cells;
+  - new subheading "Calibration of the rank tests"; the first subsection is
+    now "Renewal diagnostics and regression models";
+  - the null-grid replication and truncation recommendation form their own
+    paragraph;
+  - Computational details name the JHPCE cluster and R versions; a new
+    Acknowledgments section credits JHPCE;
+  - the drift pilot (`data-raw/exploratory/dense-pilots/tod-check.R`) now
+    pins `inference = "asymptotic"` and writes `tod-check-results.csv`; the
+    K-group summary `data-raw/wc-logrank-k-validation-results/wc-logrank-k-validation-results.csv`
+    is now committed (the rest of that folder stays ignored).
+- CRAN preparation: new Title and Description (with DOIs), `LazyData`
+  removed, the JSS files under `vignettes/` excluded from the build, and
+  `cran-comments.md` added.
 
 **Package code (`R/`)**
 

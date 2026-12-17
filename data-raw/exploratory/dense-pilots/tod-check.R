@@ -1,5 +1,10 @@
 # Seeded window/drift factorial check. Run from package root.
-suppressMessages(devtools::load_all(".", quiet = TRUE))
+# Reported in the manuscript (Discussion). inference = "asymptotic" is pinned:
+# the numbers were produced before jackknife_df became the default.
+# Output: data-raw/exploratory/dense-pilots/tod-check-results.csv
+suppressMessages(pkgload::load_all(".", quiet = TRUE))
+options(recurSurvTests.min_arm = 0)
+res <- list()
 one_subject <- function(id, arm, C, drift) {
   tot <- 0; g <- numeric()
   repeat {
@@ -21,8 +26,14 @@ for (design in c("unequal_drift", "unequal_stationary", "equal_drift")) {
            else runif(1, 440, 500)
       one_subject(i, arm, C, if (design == "unequal_stationary") 0 else 2)
     }))
-    wc_logrank(d, "arm", episode = "episode")$p.value
+    wc_logrank(d, "arm", episode = "episode",
+               inference = "asymptotic")$p.value
   })
   rate <- mean(p < .05)
   cat(design, B, rate, sqrt(rate * (1 - rate) / B), "\n")
+  res[[design]] <- data.frame(design = design, reps = B, rejection = rate,
+                              mc_se = sqrt(rate * (1 - rate) / B))
 }
+utils::write.csv(do.call(rbind, res),
+                 "data-raw/exploratory/dense-pilots/tod-check-results.csv",
+                 row.names = FALSE)
