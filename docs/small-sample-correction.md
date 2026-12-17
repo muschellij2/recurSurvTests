@@ -307,6 +307,53 @@ Findings:
    convergence is slow. The chi-square test is still at 6.0% with 272
      subjects and 20 gaps each.
 
+### Truncated null grid (HPC run 9, 2026-12-16)
+
+Source: `data-raw/wc-logrank-null-grid/results-summary-tau90.csv`. Same 15
+cells, seeds and settings as run 8, but each data set is truncated at the 90th
+percentile of its own pooled completed gaps (`tau`; it uses no arm labels, so
+permutation stays exact). 2,000 replicates per cell, B = 999.
+
+Rejection % at 0.05 for rho = 0 (chi-square / jackknife / permutation) and
+median ν̂:
+
+| n | 20 gaps | 200 gaps | 2,000 gaps | ν̂ (20 / 200 / 2,000) |
+|---|---|---|---|---|
+| 12  | 3.3 / 1.9 / 4.9 | 3.1 / 2.3 / 4.9 | 2.5 / 1.6 / 4.6 | 11 / 11 / 10 |
+| 28  | 7.1 / 5.8 / 5.4 | 5.2 / 4.4 / 4.2 | 6.0 / 5.2 / 5.6 | 16 / 17 / 18 |
+| 60  | 6.9 / 5.9 / 5.8 | 5.8 / 5.0 / 5.3 | 6.2 / 5.5 / 5.7 | 24 / 29 / 31 |
+| 136 | 5.9 / 5.4 / 5.3 | 4.9 / 4.7 / 4.7 | 5.4 / 4.9 / 5.0 | 45 / 56 / 62 |
+| 272 | 5.3 / 5.0 / 5.1 | 4.7 / 4.5 / 4.6 | 4.3 / 4.0 / 4.0 | 87 / 106 / 118 |
+
+At rho = 1 with n ≥ 28: chi-square 4.5–6.1%, jackknife 3.6–5.2%,
+permutation 4.3–5.6%, essentially unchanged from run 8 (the S(t-) weight
+already bounds the late increments).
+
+Findings:
+
+1. **Truncation removes the rho = 0 over-rejection of the jackknife.** With
+   n ≥ 28 it gives 4.0–5.9% (run 8: 4.4–7.6%). The two failing cells,
+   28 and 60 subjects with 20 gaps each, go from 7.2% and 7.6% to 5.8% and
+   5.9% (MC SE about 0.5). The chi-square test improves too (9.1 → 7.1,
+   8.9 → 6.9) but remains liberal at n ≤ 60.
+2. **The kurtosis now converges at rho = 0.** It rises to 7.3, 6.1 and 5.6 at
+   272 subjects for 20, 200 and 2,000 gaps (run 8: 14.3, 10.9, 10.1), and
+   ν̂/n levels off at 0.32–0.43. Fitted growth over n = 28–272 is
+   ν̂ ∝ n^0.75–0.83 at rho = 0 (run 8: about n^0.53) and n^0.87–0.90 at
+   rho = 1. 2/(κ−1) is within 0.015 of the median ν̂/n in every cell with
+   n ≥ 60. This is the bounded case of Lemma A.2 in
+   `docs/jackknife-theory.md`.
+3. **The cells with ν̂ < 20 are now n ≤ 28 only.** At 28 subjects the
+   jackknife gives 3.6–5.8% (all within 1.5 points of nominal); at 12
+   subjects it stays conservative (1.2–2.3%), and permutation (4.6–4.9%)
+   remains the right choice there.
+4. **Permutation is unaffected: 4.0–5.8% everywhere.**
+5. Consequence for the paper: the residual rho = 0 over-rejection in run 8
+   comes from the unbounded late tail of the subject scores, not from the
+   F reference. Recommend a truncated analysis (e.g. tau at the 90th
+   percentile of pooled gaps) or rho > 0 as a sensitivity check when
+   n ≤ 60 at rho = 0; truncation stays off by default.
+
 ### Working-model degrees of freedom (prototype, 2026-12-16)
 
 Script and results: `data-raw/exploratory/working-model-df/` (local run,

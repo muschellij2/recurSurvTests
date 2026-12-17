@@ -1,12 +1,13 @@
 # HPC runs needed before the paper makes calibration claims
 
-**Status (2026-12-16):** runs 1–8 are done and summarised in
+**Status (2026-12-16):** runs 1–9 are done and summarised in
 `docs/small-sample-correction.md` ("HPC results", "Weighted Cox and
 proportional-hazards checks" and "Subject-count x gap-count null grid").
 Run 5 hung on the cluster (one positive-stable frailty draw produced tens of
 millions of gaps); after capping gaps per subject it was run locally in under
 2 hours, so the HPC regression jobs should be cancelled and not resubmitted.
-Run 9 (truncated grid) is the only one outstanding.
+Run 9 (truncated grid) is done too (`results-summary-tau90.csv`, "Truncated
+null grid" in `docs/small-sample-correction.md`). No cluster runs are outstanding.
 
 All commands run from the repository root on the `manuscript-revamp`
 branch (the same commit as `roadmap-integration`).
@@ -195,6 +196,9 @@ with `--array=<k>`. It settles whether size depends on n but not on the
 number of gaps per subject, as the theory predicts.
 
 ## 9. Null grid truncated at the 90th percentile of pooled gaps (15 cells)
+
+**Done (2026-12-16, job 38368284).** Truncation brings the rho = 0
+jackknife sizes to 4.0–5.9% for n ≥ 28; see `docs/small-sample-correction.md`.
 
 ```sh
 sbatch --export=ALL,GRID_TAU_Q=0.9 --job-name=wc-grid-tau90 \

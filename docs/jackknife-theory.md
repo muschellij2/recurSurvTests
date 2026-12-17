@@ -289,6 +289,17 @@ Consequences:
   an argument for reporting a truncated sensitivity analysis, not for
   changing the default.
 
+**Truncated null-grid check (HPC run 9,
+`data-raw/wc-logrank-null-grid/results-summary-tau90.csv`).** The same grid
+with $\tau$ at the 90th percentile of pooled gaps confirms this. At
+$\rho = 0$ the kurtosis levels off (7.3, 6.1 and 5.6 at 272 subjects for
+20, 200 and 2,000 gaps, against 14.3, 10.9 and 10.1 untruncated),
+$\hat\nu/n$ settles at 0.32–0.43, and $2/(\hat\kappa-1)$ matches the median
+$\hat\nu/n$ to within 0.015 for n ≥ 60. Fitted growth is
+$\hat\nu \propto n^{0.75\text{–}0.83}$ over n = 28–272 (untruncated
+$n^{0.53}$). The jackknife sizes at $\rho = 0$ fall to 4.0–5.9% for
+n ≥ 28.
+
 **Proposition 7** (asymptotic validity). Under (R) and $H_0$,
 $T^2 = G^\top V_J^{-}G \to_d \chi^2_q$ (Propositions 1–2). By Corollary 6,
 $\hat\nu \to \infty$ in probability, and

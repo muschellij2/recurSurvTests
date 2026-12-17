@@ -19,6 +19,7 @@ up yet. This file:
 | E | Software section: new functions and defaults | **Ready** | `NEWS.md` (0.0.2), roxygen docs | Codex |
 | F | Weighted Cox / PH-check results | **Ready** (run 5 done locally, 2026-12-16) | `data-raw/wc-regression-validation/results-2000-{60,120}-999-14-summary.csv`; findings in `docs/small-sample-correction.md` ("Weighted Cox and proportional-hazards checks") | Codex |
 | G | TODO 1c: subject-count × gap-count null grid | **Ready** (run 8 done) | `data-raw/wc-logrank-null-grid/results-summary.csv`; findings in `docs/small-sample-correction.md` ("Subject-count x gap-count null grid") | Codex |
+| K | Truncated null grid (run 9) in the null-grid paragraph | **Ready** (run 9 done) | `data-raw/wc-logrank-null-grid/results-summary-tau90.csv`; findings in `docs/small-sample-correction.md` ("Truncated null grid") | Codex |
 | H | TODO 5a: real PSG workflow | **Blocked on the user**: data access (e.g. an NSRR data-use agreement) and decisions on bout and used-gap rules | — | User |
 | I | TODO 5b: state-specific RCIF | **Blocked: new code** (origin-state input to `ss_rcif()`, tests) | roadmap 5b | Claude/user; probably a later paper |
 | J | Citation checks | **Done 2026-12-16** (papers read; wording updated in code and manuscript) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
@@ -133,6 +134,23 @@ State that each subject was capped at 1,000 completed gaps in the generator
 and why this leaves the WC target unchanged. Call the PH checks "slightly
 liberal", not "calibrated".
 
+## Item K: truncated null grid (run 9 done, 2026-12-16)
+
+Extend the null-grid paragraph and table from item G (do not add a new
+section). Either add the truncated jackknife size as a fourth value in each
+rho = 0 cell, or add a short second table; read the numbers from
+`results-summary-tau90.csv` in the same chunk. Add two or three sentences:
+
+- with `tau` at the 90th percentile of pooled gaps, the rho = 0 jackknife
+  size is 4.0–5.9% for 28 or more subjects, including the two cells that
+  over-rejected without truncation;
+- the kurtosis of the subject scores then converges and the effective df
+  grow nearly in proportion to n, as the theory predicts for bounded scores;
+- at 12 subjects the jackknife stays conservative and permutation is the
+  recommended reference;
+- truncation is recommended as a sensitivity analysis at rho = 0 with few
+  subjects; it is not the default.
+
 ## Guardrails for Codex
 
 - Follow `AGENTS.md`:
@@ -163,12 +181,16 @@ package recurSurvTests (branch manuscript-revamp). Read AGENTS.md,
 docs/manuscript-style-guide.md and docs/codex-next-steps.md first; the
 latter is your task list and its "Guardrails for Codex" section is binding.
 
-Do item F of docs/codex-next-steps.md (items A–E and G are already done):
+Do items F and K of docs/codex-next-steps.md (items A–E and G are already done).
+For F:
 replace the TODO(run 5) comment with the weighted-Cox / PH-check paragraph
 and a table built in a chunk that reads
 data-raw/wc-regression-validation/results-2000-60-999-14-summary.csv and
 data-raw/wc-regression-validation/results-2000-120-999-14-summary.csv, as
-described under "Item F".
+described under "Item F". For K: extend the item G null-grid paragraph and
+table with the truncated results in
+data-raw/wc-logrank-null-grid/results-summary-tau90.csv, as described under
+"Item K".
 
 If you add an example that uses the default inference, put
 options(recurSurvTests.min_nu = 0) in the hidden setup chunk next to the
