@@ -31,3 +31,4 @@
 ^vignettes/manuscript-helpers\.R$
 ^vignettes/references\.bib$
 ^cran-comments\.md$
+^pubs$

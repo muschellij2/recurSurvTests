@@ -106,7 +106,8 @@ gap has case weight \eqn{1/m^*}. This is the estimator of Huang and Chen
 subject's \eqn{S_i = \max(M_i - 1, 1)} used gaps and then over subjects,
 which is exactly these weights, and their baseline-hazard estimator reduces
 to the Wang-Chang estimator without covariates. Luo and Huang (2011) give the
-same estimator in weighted risk-set form. The subject-level robust variance
+same estimator in weighted risk-set form, and Darlington and Dixon (2013)
+call the same weighting "event-weighted analysis". The subject-level robust variance
 corresponds to Huang and Chen's model-free variance. With weights that are
 not frequency weights, the model-based (\code{naive}) variance is invalid. Only
 the robust variance is reported.
@@ -165,6 +166,10 @@ Wang MC, Chang SH (1999). Nonparametric estimation of a recurrent survival
 function. \emph{Journal of the American Statistical Association}, 94, 146-153.
 \doi{10.1080/01621459.1999.10473831}.
 
+Darlington GA, Dixon SN (2013). Event-weighted proportional hazards
+modelling for recurrent gap time data. \emph{Statistics in Medicine}, 32,
+124-130. \doi{10.1002/sim.5522}.
+
 Luo X, Huang CY (2011). Analysis of recurrent gap time data using the
 weighted risk-set method and the modified within-cluster resampling method.
 \emph{Statistics in Medicine}, 30, 301-311. \doi{10.1002/sim.4074}.
@@ -178,5 +183,5 @@ from stable distributions. \emph{Biometrika}, 73, 387-396.
 \doi{10.1093/biomet/73.2.387}.
 }
 \seealso{
-\code{\link[=wc_ph_test]{wc_ph_test()}}, \code{\link[=wc_logrank]{wc_logrank()}}, \code{\link[=wc_surv]{wc_surv()}}.
+\code{\link[=wc_ph_test]{wc_ph_test()}}, \code{\link[=wc_cox_check]{wc_cox_check()}}, \code{\link[=wc_logrank]{wc_logrank()}}, \code{\link[=wc_surv]{wc_surv()}}.
 }

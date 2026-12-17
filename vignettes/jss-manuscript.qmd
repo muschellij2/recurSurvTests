@@ -229,9 +229,14 @@ integrated Cramér–von Mises statistic (`wc_curve_test(statistic = "cvm")`).
 
 `gap_frailty_test()` and `wc_diagnostics()` assess the renewal model and
 its assumptions. `wc_coxph()` fits the WC-weighted marginal Cox model of
-@huang2003,
-`wc_ph_test()` checks proportional hazards, and `wc_quantreg()` fits a
-WC-weighted censored quantile model. These functions preserve the subject
+@huang2003, the same $1/m_i^*$ weighting that @darlington2013 call event-weighted
+analysis. `wc_ph_test()` checks proportional hazards with the pseudo-score
+process of @huang2011check, an extension of @lin1993 to this model, or with
+a weighted Grambsch–Therneau test. `wc_cox_check()` implements the same
+paper's averaged-residual checks of covariate functional form, together with
+link-function and global checks and, optionally, the standardized supremum
+statistics of @choi2024. `wc_quantreg()` fits a WC-weighted censored
+quantile model. These functions preserve the subject
 as the independent unit. A common-window truncation is available through
 `wc_truncate_window()`; truncation by `tau` is not applied by default.
 
@@ -389,6 +394,26 @@ from 6.3% to 8.2% at 60 subjects and from 5.5% to 7.1% at 120 subjects
 increase these rates, while naive `cox.zph` on the unweighted fit rejected
 83.0%–88.9%. Against a fading effect, the score process had greater power
 than the Schoenfeld checks.
+
+We also reran the published simulations of @huang2011check: 1,000 datasets
+per cell, 50 or 100 subjects, within-subject correlation from 0 to 0.75 and
+about 25% of subjects without a completed gap. The comparison is the
+@lin1993 check on first gaps only. Under the null, the functional-form check
+in `wc_cox_check()` rejected 4.3%–5.9% (published: 3.1%–6.3%), and the
+`wc_ph_test()` score process rejected 4.6%–7.2% (published: 4.1%–5.6%).
+Against the published non-proportional alternatives, our power was within
+0.7 percentage points of theirs on average. Against the functional-form
+alternatives, our power and the first-gap test's power were both higher than
+published, by 6.1 and 5.3 points with 50 subjects and by 2.0 and 2.4 points
+with 100. The gain over the first-gap test was close to the published gain:
+6.4 against 5.6 points with 50 subjects, and 8.2 against 8.6 with 100. The
+weighted Schoenfeld test was slightly liberal (5.7%–7.3%) but more powerful
+against a log-time effect (69.8%–96.0%, against 53.8%–92.0% for the score
+process). Naive `cox.zph` on all gaps lost size as within-subject correlation
+grew, from 6.3% to 33.6% with 50 subjects and from 5.5% to 37.8% with 100. The
+standardized functional-form check of @choi2024 gained power but rejected
+7.1%–8.9% under the null, so it is not the default. The global check was
+conservative (2.6%–4.7%).
 
 ### Calibration of the rank tests
 

@@ -95,6 +95,27 @@ them, and do not reintroduce the wording they replaced.
   truncation power run; the source for any new manuscript claim about them.
 - `docs/hpc-next-runs.md`: runs 1–9 are all done.
 
+**Model checks and literature (2026-12-17)**
+
+- New exported `wc_cox_check()` (`R/wc_cox_check.R`) covers functional-form,
+  link-function and global checks of `wc_coxph()`. It uses the averaged
+  residuals of Huang, Luo and Follmann (2011, *Biostatistics*), with
+  optional standardization following Choi et al. (2024).
+  - `.wc_cox_engine()` now also returns `dM` and `R0`.
+  - Tests: `tests/testthat/test-wc-cox-check.R`. They include exact
+    agreement with `coxph` weighted martingale residuals and reduction to
+    Lin-Wei-Ying on first gaps.
+- `wc_ph_test(method = "score_process")` is the Huang, Luo and Follmann
+  pseudo-score test. The docs now say so and cite it. Do not describe it as
+  new. `wc_coxph()` docs cite Darlington and Dixon (2013), who use the same
+  weights.
+- The replication of their Tables 1 and 2 is in `data-raw/wc-cox-check-hlf/`;
+  results are in `docs/small-sample-correction.md`. Manuscript claims about
+  model checks must come from there.
+- `docs/pubs-review.md` reviews every paper in `pubs/` (gitignored). It
+  lists open extensions: the AFT averaged residual, a first-gap comparison
+  helper, use of the terminal gap, and a cure-fraction scenario.
+
 ## Status of every item
 
 | # | Item | Status | Inputs | Owner |

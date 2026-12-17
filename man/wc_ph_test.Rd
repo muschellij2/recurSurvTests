@@ -55,16 +55,18 @@ available, and both keep the subject as the resampling or clustering unit.
 }
 \section{Cumulative score process (\code{method = "score_process"})}{
 
-Following Lin, Wei and Ying (1993), extended to clustered data by
-Spiekerman and Lin (1996), the observed process is the weighted score
-process in gap time:
+This is the pseudo-score process test of Huang, Luo and Follmann (2011),
+who adapted the cumulative-residual checks of Lin, Wei and Ying (1993) and
+Spiekerman and Lin (1996) to the Huang-Chen estimator. The observed
+process is the weighted score process in gap time:
 \deqn{U_k(\hat\beta, t) = \sum_i \sum_{j \le m_i^*} m_i^{*-1}
   \int_0^t \{X_{ijk} - \bar X_k(\hat\beta, s)\}\, dN_{ij}(s),}
 which is the cumulative sum of weighted Schoenfeld residuals. Let
 \eqn{\psi_i(t)} be subject \eqn{i}'s aggregated martingale-residual score
 contribution up to \eqn{t}, and \eqn{I(\hat\beta,t)} the cumulative
 weighted information. The null distribution of \eqn{U} is approximated by
-the multiplier process
+the multiplier process (Huang, Luo and Follmann's \eqn{\hat\Psi_i} with
+\eqn{f(Z) = Z} and \eqn{z = \infty})
 \deqn{\tilde U(t) = \sum_i \xi_i \psi_i(t) - I(\hat\beta,t)
   I(\hat\beta,\infty)^{-1} \sum_i \xi_i \psi_i(\infty),}
 with i.i.d. subject-level multipliers \eqn{\xi_i}, either standard
@@ -73,15 +75,18 @@ subject, within-subject dependence among gaps is preserved. Each process
 is standardized by the robust score standard deviation
 \eqn{\{\sum_i \psi_{ik}(\infty)^2\}^{1/2}}. That constant does not change
 the p-values. The statistic for covariate \eqn{k} is
-\eqn{\sup_t |W_k(t)|}; the global statistic is the maximum over
-covariates. P-values are \eqn{(1 + \#\{T^*_b \ge T\})/(B + 1)}.
+\eqn{\sup_t |W_k(t)|}. The global statistic is the maximum over
+covariates; Huang, Luo and Follmann instead take the supremum of the sum of
+the standardized processes, and the two coincide for one covariate.
+Rademacher multipliers are an addition. P-values are \eqn{(1 + \#\{T^*_b \ge T\})/(B + 1)}.
 }
 
 \section{Weighted Schoenfeld test (\code{method = "schoenfeld"})}{
 
 A score test of \eqn{\theta = 0} in \eqn{\beta(t) = \beta + \theta g(t)},
 in the manner of Grambsch and Therneau (1994), but with 1/m* weights and a
-subject-level robust variance. The score for \eqn{\theta} is
+subject-level robust variance. It is not in Huang, Luo and Follmann
+(2011). The score for \eqn{\theta} is
 \eqn{\sum g(t)\, m^{*-1} \times} (Schoenfeld residual) over event gaps.
 The subject influence term is
 \eqn{\phi_i = \psi^g_i - I_{g\beta} I^{-1}\psi_i(\infty)}, which adjusts
@@ -117,6 +122,9 @@ power.
 
 \section{Scope}{
 
+Functional-form, link-function and global checks of the same model are in
+\code{\link[=wc_cox_check]{wc_cox_check()}}.
+
 Andersen-Gill, PWP, WLW or Lin-Wei-Yang-Ying diagnostics, such as
 \code{mets::gof.phreg()}, \code{goftte} and \code{reReg}, check models for other
 estimands (calendar-time intensities or mean functions). They are
@@ -140,6 +148,10 @@ wc_ph_test(fit, method = "schoenfeld")
 
 }
 \references{
+Huang CY, Luo X, Follmann DA (2011). A model checking method for the
+proportional hazards model with recurrent gap time data. \emph{Biostatistics},
+12, 535-547. \doi{10.1093/biostatistics/kxq071}.
+
 Lin DY, Wei LJ, Ying Z (1993). Checking the Cox model with cumulative sums
 of martingale-based residuals. \emph{Biometrika}, 80, 557-572.
 \doi{10.1093/biomet/80.3.557}.
@@ -157,5 +169,5 @@ events. \emph{Lifetime Data Analysis}, 9, 293-303.
 \doi{10.1023/A:1025892922453}.
 }
 \seealso{
-\code{\link[=wc_coxph]{wc_coxph()}}.
+\code{\link[=wc_coxph]{wc_coxph()}}, \code{\link[=wc_cox_check]{wc_cox_check()}}.
 }

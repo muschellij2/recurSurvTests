@@ -245,6 +245,78 @@ unweighted fit):
   the score process) would remove the last 1–2 points but is low priority;
   the default `method` should stay the score process.
 
+### Huang, Luo and Follmann (2011) replication: model checks (local run, 2026-12-17)
+
+**Files:** `data-raw/wc-cox-check-hlf/`
+- `simulate.R`;
+- `results-1000-1000-{raw.rds,summary.csv}`;
+- `hlf2011-published.csv`, the published Tables 1 and 2 transcribed;
+- `compare.R`, which writes `comparison-with-published.csv` and
+  `comparison-summary.csv`.
+
+The run took 151 min on 14 cores, with 1,000 data sets per cell, B = 1,000,
+and no failures.
+
+**Design:** the published one.
+- A_i ~ N(0, rho) and B_ij ~ N(0, 1 - rho), giving unit exponential gaps
+  that are correlated within subject and then transformed to each marginal
+  hazard.
+- C_i ~ U(0, tau_c), with tau_c calibrated so that 25% of subjects have no
+  completed gap.
+- n = 50 and 100; rho = 0, 0.25, 0.5 and 0.75.
+- "LWY" is the same check applied to first gaps only.
+- Mean gaps per subject match the published values (for example 2.90 and
+  3.53 for model b), so the data-generating process agrees.
+
+**Table 1 (functional form):**
+- **Null (model a):** `wc_cox_check()` rejected 4.3-5.9%; published
+  3.1-6.3%.
+- **Alternatives:** we are 6.1 points higher on average with n = 50 and 2.0
+  points with n = 100. The first-gap LWY test is higher by a similar amount
+  (5.3 and 2.4). The difference therefore lies in the data or the
+  calibration, not in the averaged check.
+- **Gain over LWY:** 6.4 against 5.6 points published with n = 50, and 8.2
+  against 8.6 with n = 100.
+- **Power falls with rho:** this replicates.
+
+**Table 2 (proportional hazards):**
+- **Null:** `wc_ph_test()` score process 4.6-7.2%; published 4.1-5.6%.
+  The one high cell is 7.2% at n = 100, rho = 0.5, where LWY also gave 6.4%.
+- **Alternatives:** within 0.7 points of the published values on average.
+
+**Beyond the paper:**
+- **Weighted Schoenfeld (KM):**
+  - null 5.7-7.3%, slightly liberal;
+  - more powerful against the log-time effect (model b): 69.8-96.0%,
+    against 53.8-92.0% for the score process;
+  - about equal for the step effect (model c).
+- **Naive `cox.zph`** on all gaps loses size as within-subject correlation
+  grows. Its size by rho:
+
+  | n | rho = 0 | 0.25 | 0.5 | 0.75 |
+  |---|---|---|---|---|
+  | 50 | 6.3% | 8.7% | 17.2% | 33.6% |
+  | 100 | 5.5% | 9.3% | 20.6% | 37.8% |
+
+- **Standardized checks (Choi et al. 2024):**
+  - **Functional form:** null 7.1-8.9%, which is liberal. Its power is up to
+    12.6 points higher (model b, the quadratic). Keep `standardize = FALSE`
+    as the default.
+  - **Global:** null 3.4-9.8%.
+- **Link check:** with one covariate and beta-hat > 0, the linear predictor
+  orders subjects exactly as Z does. The link check therefore equals the
+  functional-form check up to multiplier draws: the largest difference was
+  1.1 points.
+- **Global check:** conservative (2.6-4.7%), and 2.2-9.9 points less
+  powerful than the functional-form check.
+- **Logit link (model t1g, our addition):**
+  - functional-form check 24.3-56.3%;
+  - standardized 30.8-62.0%;
+  - LWY 19.7-39.6%.
+
+**Not replicated:** the Danish Psychiatric Central Register application,
+because the data are not public.
+
 ### Subject-count x gap-count null grid (HPC run 8, 2026-12-16)
 
 Source: `data-raw/wc-logrank-null-grid/results-summary.csv`.

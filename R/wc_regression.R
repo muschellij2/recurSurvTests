@@ -52,7 +52,8 @@ utils::globalVariables(c(".wc_gap", ".wc_status", ".wc_w", ".wc_id"))
 #' subject's \eqn{S_i = \max(M_i - 1, 1)} used gaps and then over subjects,
 #' which is exactly these weights, and their baseline-hazard estimator reduces
 #' to the Wang-Chang estimator without covariates. Luo and Huang (2011) give the
-#' same estimator in weighted risk-set form. The subject-level robust variance
+#' same estimator in weighted risk-set form, and Darlington and Dixon (2013)
+#' call the same weighting "event-weighted analysis". The subject-level robust variance
 #' corresponds to Huang and Chen's model-free variance. With weights that are
 #' not frequency weights, the model-based (`naive`) variance is invalid. Only
 #' the robust variance is reported.
@@ -123,6 +124,10 @@ utils::globalVariables(c(".wc_gap", ".wc_status", ".wc_w", ".wc_id"))
 #' function. *Journal of the American Statistical Association*, 94, 146-153.
 #' \doi{10.1080/01621459.1999.10473831}.
 #'
+#' Darlington GA, Dixon SN (2013). Event-weighted proportional hazards
+#' modelling for recurrent gap time data. *Statistics in Medicine*, 32,
+#' 124-130. \doi{10.1002/sim.5522}.
+#'
 #' Luo X, Huang CY (2011). Analysis of recurrent gap time data using the
 #' weighted risk-set method and the modified within-cluster resampling method.
 #' *Statistics in Medicine*, 30, 301-311. \doi{10.1002/sim.4074}.
@@ -135,7 +140,7 @@ utils::globalVariables(c(".wc_gap", ".wc_status", ".wc_w", ".wc_id"))
 #' from stable distributions. *Biometrika*, 73, 387-396.
 #' \doi{10.1093/biomet/73.2.387}.
 #'
-#' @seealso [wc_ph_test()], [wc_logrank()], [wc_surv()].
+#' @seealso [wc_ph_test()], [wc_cox_check()], [wc_logrank()], [wc_surv()].
 #'
 #' @examples
 #' set.seed(1)
@@ -525,9 +530,15 @@ tidy.wc_coxph <- function(x, exponentiate = FALSE, conf.int = FALSE,
   }
   colnames(schoen) <- colnames(X)
 
+  ## Averaged martingale-like residual increments (Huang, Luo and Follmann
+  ## 2011): dM_i(u) = dN_i*(u) - exp(eta_i) R_i*(u) dLambda_0(u), n x T.
+  dN <- .accum_matrix(w[ev], s[ev], K[ev], n, nt)
+  dM <- dN - sweep(R0, 2, dL, "*")
+
   list(
     times = tm, n = n, p = p, D = D, S0_unexp = colrev(w), dL = dL,
-    Ebar = Ebar, dI = dI, dpsi = dpsi, subject_id = levels(subj_f),
+    Ebar = Ebar, dI = dI, dpsi = dpsi, dM = dM, R0 = R0,
+    subject_id = levels(subj_f),
     schoenfeld = data.frame(
       id = ud$.wc_id[ev], time = Y[ev], weight = w[ev], schoen,
       check.names = FALSE
@@ -547,16 +558,18 @@ tidy.wc_coxph <- function(x, exponentiate = FALSE, conf.int = FALSE,
 #' available, and both keep the subject as the resampling or clustering unit.
 #'
 #' @section Cumulative score process (`method = "score_process"`):
-#' Following Lin, Wei and Ying (1993), extended to clustered data by
-#' Spiekerman and Lin (1996), the observed process is the weighted score
-#' process in gap time:
+#' This is the pseudo-score process test of Huang, Luo and Follmann (2011),
+#' who adapted the cumulative-residual checks of Lin, Wei and Ying (1993) and
+#' Spiekerman and Lin (1996) to the Huang-Chen estimator. The observed
+#' process is the weighted score process in gap time:
 #' \deqn{U_k(\hat\beta, t) = \sum_i \sum_{j \le m_i^*} m_i^{*-1}
 #'   \int_0^t \{X_{ijk} - \bar X_k(\hat\beta, s)\}\, dN_{ij}(s),}
 #' which is the cumulative sum of weighted Schoenfeld residuals. Let
 #' \eqn{\psi_i(t)} be subject \eqn{i}'s aggregated martingale-residual score
 #' contribution up to \eqn{t}, and \eqn{I(\hat\beta,t)} the cumulative
 #' weighted information. The null distribution of \eqn{U} is approximated by
-#' the multiplier process
+#' the multiplier process (Huang, Luo and Follmann's \eqn{\hat\Psi_i} with
+#' \eqn{f(Z) = Z} and \eqn{z = \infty})
 #' \deqn{\tilde U(t) = \sum_i \xi_i \psi_i(t) - I(\hat\beta,t)
 #'   I(\hat\beta,\infty)^{-1} \sum_i \xi_i \psi_i(\infty),}
 #' with i.i.d. subject-level multipliers \eqn{\xi_i}, either standard
@@ -565,13 +578,16 @@ tidy.wc_coxph <- function(x, exponentiate = FALSE, conf.int = FALSE,
 #' is standardized by the robust score standard deviation
 #' \eqn{\{\sum_i \psi_{ik}(\infty)^2\}^{1/2}}. That constant does not change
 #' the p-values. The statistic for covariate \eqn{k} is
-#' \eqn{\sup_t |W_k(t)|}; the global statistic is the maximum over
-#' covariates. P-values are \eqn{(1 + \#\{T^*_b \ge T\})/(B + 1)}.
+#' \eqn{\sup_t |W_k(t)|}. The global statistic is the maximum over
+#' covariates; Huang, Luo and Follmann instead take the supremum of the sum of
+#' the standardized processes, and the two coincide for one covariate.
+#' Rademacher multipliers are an addition. P-values are \eqn{(1 + \#\{T^*_b \ge T\})/(B + 1)}.
 #'
 #' @section Weighted Schoenfeld test (`method = "schoenfeld"`):
 #' A score test of \eqn{\theta = 0} in \eqn{\beta(t) = \beta + \theta g(t)},
 #' in the manner of Grambsch and Therneau (1994), but with 1/m* weights and a
-#' subject-level robust variance. The score for \eqn{\theta} is
+#' subject-level robust variance. It is not in Huang, Luo and Follmann
+#' (2011). The score for \eqn{\theta} is
 #' \eqn{\sum g(t)\, m^{*-1} \times} (Schoenfeld residual) over event gaps.
 #' The subject influence term is
 #' \eqn{\phi_i = \psi^g_i - I_{g\beta} I^{-1}\psi_i(\infty)}, which adjusts
@@ -599,6 +615,9 @@ tidy.wc_coxph <- function(x, exponentiate = FALSE, conf.int = FALSE,
 #'   power.
 #'
 #' @section Scope:
+#' Functional-form, link-function and global checks of the same model are in
+#' [wc_cox_check()].
+#'
 #' Andersen-Gill, PWP, WLW or Lin-Wei-Yang-Ying diagnostics, such as
 #' `mets::gof.phreg()`, `goftte` and `reReg`, check models for other
 #' estimands (calendar-time intensities or mean functions). They are
@@ -627,6 +646,10 @@ tidy.wc_coxph <- function(x, exponentiate = FALSE, conf.int = FALSE,
 #' Methods: `print()`, `plot()` and `broom::tidy()`.
 #'
 #' @references
+#' Huang CY, Luo X, Follmann DA (2011). A model checking method for the
+#' proportional hazards model with recurrent gap time data. *Biostatistics*,
+#' 12, 535-547. \doi{10.1093/biostatistics/kxq071}.
+#'
 #' Lin DY, Wei LJ, Ying Z (1993). Checking the Cox model with cumulative sums
 #' of martingale-based residuals. *Biometrika*, 80, 557-572.
 #' \doi{10.1093/biomet/80.3.557}.
@@ -643,7 +666,7 @@ tidy.wc_coxph <- function(x, exponentiate = FALSE, conf.int = FALSE,
 #' events. *Lifetime Data Analysis*, 9, 293-303.
 #' \doi{10.1023/A:1025892922453}.
 #'
-#' @seealso [wc_coxph()].
+#' @seealso [wc_coxph()], [wc_cox_check()].
 #'
 #' @examples
 #' set.seed(1)

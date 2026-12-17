@@ -36,7 +36,11 @@
   default) to restrict every subject to a common recording window.
 * Regression: `wc_coxph()` (Cox model with 1/m* weights and a robust variance;
   its robust score test equals `wc_logrank(inference = "asymptotic")`),
-  `wc_ph_test()` for proportional hazards, and `wc_quantreg()`
+  `wc_ph_test()` for proportional hazards (the pseudo-score process test of
+  Huang, Luo and Follmann 2011, or a weighted Grambsch-Therneau test),
+  `wc_cox_check()` for functional-form, link-function and global checks with
+  the averaged residuals of Huang, Luo and Follmann (2011), optionally
+  standardized as in Choi et al. (2024), and `wc_quantreg()`
   (Peng-Huang censored quantile regression with 1/m* weights and a subject
   bootstrap; needs `quantreg`).
 
