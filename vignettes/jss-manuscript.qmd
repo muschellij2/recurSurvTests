@@ -147,7 +147,7 @@ Luo–Huang's subject-level sandwich $V = n^{-2}\sum_i \psi_i\psi_i^\top$.
 With few subjects this reference over-rejects. The cause is not bias in
 $V$: its mean is close to the variance of $G$ in our simulations. The
 cause is noise. Late in the gap-time axis the score depends on the few
-subjects with long gaps, the $\psi_i$ are heavy-tailed (kurtosis 6–9 at
+subjects with long gaps, the $\psi_i$ are heavy-tailed (median kurtosis 6.5–9.1 at
 `rho = 0` in the PSG-shaped designs), and $V$ behaves like a variance
 estimate with far fewer degrees of freedom than subjects.
 
@@ -235,11 +235,8 @@ process of @huang2011check, an extension of @lin1993 to this model, or with
 a weighted Grambsch–Therneau test. `wc_cox_check()` implements the same
 paper's averaged-residual checks of covariate functional form, together with
 link-function and global checks and, optionally, the standardized supremum
-statistics of @choi2024. `wc_aft()` fits the accelerated failure time
-model $\log T_{ij} = Z_i^\top\beta + \epsilon_{ij}$ by a Gehan rank
-estimator [@jin2003] with the same weights, and `wc_aft_check()` applies the
-averaged residual that @huang2011check sketch for this model. Its null
-distribution comes from refits with random subject weights [@jin2001].
+statistics of @choi2024. `wc_aft()` and `wc_aft_check()` fit and check a
+WC-weighted accelerated failure time model, described below.
 `wc_quantreg()` fits a WC-weighted censored quantile model. These functions preserve the subject
 as the independent unit. A common-window truncation is available through
 `wc_truncate_window()`; truncation by `tau` is not applied by default.
@@ -304,6 +301,60 @@ references each took less than 0.5 seconds; 999 rank-test permutations
 took 4.3 seconds. Permutation time grows roughly quadratically in subject
 count for this implementation, and the package warns above 2,000
 subjects. These are single-run, machine-specific timings (@fig-timing).
+
+### Accelerated failure time regression
+
+When a covariate is expected to stretch or shrink gaps rather than scale
+their hazard, `wc_aft()` fits the accelerated failure time (AFT) model
+$\log T_{ij} = Z_i^\top\beta + \epsilon_{ij}$ for subject-level covariates,
+where $\exp(\beta)$ is a time ratio. With residuals
+$e_{ij}(\beta) = \log Y_{ij} - Z_i^\top\beta$ on the used gaps and weights
+$w_{ij} = 1/m_i^*$, it minimizes the weighted Gehan loss
+
+$$
+L(\beta)=\sum_{(i,j)}\sum_{(k,l)} w_{ij}\,w_{kl}\,\delta_{ij}
+\{e_{kl}(\beta)-e_{ij}(\beta)\}^{+},
+$$
+
+a convex function whose subgradient is the weighted Gehan estimating
+function of @jin2003 with the WC weights. @huang2011check sketch the
+residual check of this model for recurrent gaps. We compute it in $O(N\log N)$ time for $N$ used gaps. Standard errors refit
+the model with independent unit-exponential weights per subject
+[@jin2001], so the subject remains the resampling unit.
+`wc_aft_check()` cumulates the subject residuals
+$\sum_j w_{ij}\{\delta_{ij} - \hat\Lambda_0(Y_{ij}e^{-Z_i^\top\hat\beta})\}$
+over covariate values (functional form), over the linear predictor (link),
+or over covariate values and residual time (global). Its null distribution
+compares each weighted refit with the original fit, which avoids estimating
+the error density.
+
+```{r}
+#| label: aft-example
+set.seed(1)
+n <- 80
+x <- rnorm(n)
+aft_gaps <- do.call(rbind, lapply(seq_len(n), function(i) {
+  follow_up <- runif(1, 10, 30)
+  frailty <- rnorm(1, 0, 0.5)
+  g <- numeric()
+  repeat {
+    y <- exp(0.5 - 0.5 * x[i] + frailty + rnorm(1, 0, 0.7))
+    if (sum(g) + y > follow_up) break
+    g <- c(g, y)
+  }
+  data.frame(id = i, gap = c(g, follow_up - sum(g)),
+             status = c(rep(1, length(g)), 0), x = x[i])
+}))
+aft_fit <- wc_aft(~ x, aft_gaps, B = 200, seed = 1)
+aft_fit
+wc_aft_check(aft_fit, type = c("functional_form", "global"),
+             B = 200, seed = 1)
+```
+
+The estimated time ratio $\exp(\hat\beta)$ says that a one-unit increase in
+`x` shortens a typical gap by about 44%, against a true ratio of
+$e^{-0.5} = 0.61$, and neither check rejects. The simulation section
+reports the size and power of these checks.
 
 ## Illustration: sleep bouts
 
@@ -573,8 +624,8 @@ rejected 4.5%–5.4%. At `rho = 1` all three references rejected
 4.6%–5.4% in the same K-group designs. Across the 16 null cells of an
 80-cell two-group power study with 25–200 subjects per arm, the jackknife
 reference rejected 4.7%–6.5% and the chi-square reference 5.2%–8.2%.
-Under the alternatives the jackknife's power was on average 4% lower
-(relative), mostly with 25 subjects per arm, where part of the chi-square
+Under the alternatives the jackknife's mean power was 4% lower
+(relative to the chi-square mean), mostly with 25 subjects per arm, where part of the chi-square
 test's power reflects its excess size.
 
 No reference is calibrated when the small arm also has the larger frailty

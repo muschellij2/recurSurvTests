@@ -11,6 +11,7 @@ wc_aft(
   gap = "gap",
   status = "status",
   episode = NULL,
+  gaps = c("all", "first"),
   se = c("bootstrap", "none"),
   B = 200,
   seed = NULL
@@ -29,6 +30,13 @@ per gap and the terminal censored gap last within subject.}
 gap duration and event indicator.}
 
 \item{episode}{Optional character name of an episode-order column.}
+
+\item{gaps}{\code{"all"} (default) fits the WC-weighted model to every used
+gap with weights \eqn{1/m_i^*}. \code{"first"} fits the same model to each
+subject's first gap only (one unweighted gap per subject, censored if the
+subject had no event). The first-gap fit needs no exchangeability across
+episodes; Huang, Luo and Follmann (2011) suggest comparing the two fits,
+and the model checks applied to either fit.}
 
 \item{se}{\code{"bootstrap"} (default) or \code{"none"}.}
 

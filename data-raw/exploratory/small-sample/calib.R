@@ -22,7 +22,7 @@ one <- function(r) {
   for (rho in 0:1) {
     s <- wrs_score(p, rho, lev); n <- s$n; psi <- s$psi; G <- s$G
     V0 <- crossprod(psi) / n^2
-    # group-centred Welch-type covariance with n_g/(n_g-1)
+    # group-centered Welch-type covariance with n_g/(n_g-1)
     Vw <- Reduce(`+`, lapply(lev, function(l) { ii <- p$grp == l; ng <- sum(ii)
       pc <- sweep(psi[ii, , drop = FALSE], 2, colMeans(psi[ii, , drop = FALSE]))
       ng / (ng - 1) * crossprod(pc) })) / n^2

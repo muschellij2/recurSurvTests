@@ -117,43 +117,47 @@ ss_rcif <- function(data, id = "id", gap = "gap", status = "status",
 
   n <- length(recs)
   nt <- length(times)
-  R_i <- matrix(0, n, nt)
-  dG_i <- matrix(0, n, nt)
-  dGl_i <- stats::setNames(
-    lapply(levels, function(x) matrix(0, n, nt)),
-    as.character(levels)
-  )
 
-  for (i in seq_len(n)) {
-    r <- recs[[i]]
-    base <- a[i] / r$mstar
+  ## Gap-level vectors over all used gaps. Sums over subjects and gaps are
+  ## computed with sorted cumulative sums, O(N log N) for N used gaps.
+  len <- vapply(recs, function(r) length(r$used_gaps), integer(1))
+  sid <- rep.int(seq_len(n), len)
+  yy <- as.numeric(unlist(lapply(recs, `[[`, "used_gaps"), use.names = FALSE))
+  ev <- unlist(lapply(recs, `[[`, "used_status"), use.names = FALSE) == 1
+  cs <- unlist(lapply(recs, function(r) {
+    if (is.null(r$used_causes)) rep(NA_character_, length(r$used_gaps))
+    else as.character(r$used_causes)
+  }), use.names = FALSE)
+  mstar <- vapply(recs, `[[`, numeric(1), "mstar")
+  base <- (a / mstar)[sid]
 
-    for (j in seq_along(times)) {
-      tt <- times[j]
-      R_i[i, j] <- base * sum(r$used_gaps >= tt)
-      ev <- r$used_status == 1
-      dG_i[i, j] <- base * sum(ev & r$used_gaps == tt)
-
-      for (ll in seq_along(levels)) {
-        lev <- levels[[ll]]
-        mask <- ev & !is.na(r$used_causes) & r$used_causes == lev
-
-        if (cause_weighting == "shared") {
-          dGl_i[[as.character(lev)]][i, j] <-
-            base * sum(mask & r$used_gaps == tt)
-        } else {
-          mil <- sum(mask)
-          if (mil >= 2) {
-            dGl_i[[as.character(lev)]][i, j] <-
-              (a[i] / mil) * sum(mask & r$used_gaps == tt)
-          }
-        }
-      }
+  wsum <- function(idx, w) {
+    out <- numeric(nt)
+    keep <- !is.na(idx) & idx >= 1L & w != 0
+    if (any(keep)) {
+      s <- rowsum(w[keep], idx[keep])
+      out[as.integer(rownames(s))] <- s[, 1]
     }
+    out
   }
+  ## Risk mass at times[j]: gaps with y >= times[j]
+  k <- findInterval(yy, times)
+  risk <- rev(cumsum(rev(wsum(k, base))))
+  pos <- match(yy, times)
+  dG <- wsum(ifelse(ev, pos, NA_integer_), base)
 
-  risk <- colSums(R_i)
-  dG <- colSums(dG_i)
+  dGl_mass <- stats::setNames(lapply(levels, function(lev) {
+    mask <- ev & !is.na(cs) & cs == as.character(lev)
+    if (cause_weighting == "shared") {
+      w <- base * mask
+    } else {
+      mil <- tabulate(sid[mask], nbins = n)
+      wl <- ifelse(mil >= 2, a / pmax(mil, 1), 0)
+      w <- wl[sid] * mask
+    }
+    wsum(ifelse(mask, pos, NA_integer_), w)
+  }), as.character(levels))
+
   dLambda <- ifelse(risk > 0, dG / risk, 0)
   Lambda <- cumsum(dLambda)
   S <- exp(-Lambda)
@@ -174,7 +178,7 @@ ss_rcif <- function(data, id = "id", gap = "gap", status = "status",
   cause_curves <- list()
   for (lev in levels) {
     key <- as.character(lev)
-    dGl <- colSums(dGl_i[[key]])
+    dGl <- dGl_mass[[key]]
     dL <- ifelse(risk > 0, dGl / risk, 0)
     dF <- if (cif_method == "paper") {
       S_use * dL

@@ -41,7 +41,7 @@ log-rank analogue; \code{rho = 1} gives the recurrent Peto-Prentice analogue.}
 \code{"jackknife_df"} (default; jackknife covariance with an
 effective-degrees-of-freedom F reference), \code{"asymptotic"} (the chi-square
 reference with the HC0 subject sandwich of Luo and Huang, the default
-before version 0.0.2), \code{"hc0_df"}, or \code{"permutation"}. See
+in version 0.0.1), \code{"hc0_df"}, or \code{"permutation"}. See
 \emph{Small-sample inference}.}
 
 \item{B}{Number of label permutations for \code{inference = "permutation"}.}
@@ -129,7 +129,7 @@ driven by a few subjects; it is returned for every option.
 
 \strong{Defaults and warnings.} The default is \code{"jackknife_df"}; use
 \code{inference = "asymptotic"} to reproduce the published Luo-Huang test and
-results from versions before 0.0.2. With fewer than 15 subjects in the
+results from version 0.0.1. With fewer than 15 subjects in the
 smallest group the analytic options warn and suggest \code{"permutation"}
 (threshold set by \code{options(recurSurvTests.min_arm = )}). The
 effective-df options (\code{"jackknife_df"}, \code{"hc0_df"}) also warn when

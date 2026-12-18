@@ -50,7 +50,7 @@
 #'
 #' `obs` is a length-K vector and `null` a B x K matrix of statistics computed
 #' on independent within-subject permutations. For two-sided p-values the
-#' statistics are centred at the mean of all B + 1 values (observed and
+#' statistics are centered at the mean of all B + 1 values (observed and
 #' permuted). Because that centre is a symmetric function of the B + 1 values,
 #' which are exchangeable under the null, the resulting p-value is exactly
 #' valid: P(p <= alpha) <= alpha.
@@ -318,7 +318,7 @@ wc_truncate_window <- function(data, window = "common", id = "id",
 #'
 #' **Null distribution.** There is no label to permute (both curves come from
 #' the same subjects), so the null is approximated by the subject bootstrap
-#' of the centred difference: whole subjects are resampled with replacement,
+#' of the centered difference: whole subjects are resampled with replacement,
 #' both curves are recomputed on the resample, and `D*(t) - D(t)` is used as a
 #' draw from the null law of `D(t)`. Both estimators are smooth functionals of
 #' the empirical distribution of independent subject histories, so this
@@ -333,7 +333,7 @@ wc_truncate_window <- function(data, window = "common", id = "id",
 #' **Caveat: prefer [gap_frailty_test()] for testing.** In a finite window
 #' the WC curve drops each subject's long-biased censored last gap while the
 #' pooled curve keeps it, so `I` has a small bias even without frailty. The
-#' centred bootstrap cannot see that bias. With dense data (many gaps per
+#' centered bootstrap cannot see that bias. With dense data (many gaps per
 #' subject) the bias is comparable to the standard error and grows relative to
 #' it with the number of subjects. In package simulations of PSG-shaped null
 #' data (about 140 gaps per subject), this bootstrap test rejected about 21%
@@ -439,8 +439,8 @@ wc_psh_contrast_test <- function(data, id = "id", gap = "gap",
     ),
     std.error_jackknife = c(se_jk, NA_real_),
     p.value_jackknife_t = c(p_jk, NA_real_),
-    null = c("subject bootstrap of centred difference",
-             "subject bootstrap of centred difference"),
+    null = c("subject bootstrap of centered difference",
+             "subject bootstrap of centered difference"),
     stringsAsFactors = FALSE
   )
 
@@ -1027,7 +1027,7 @@ gap_drift_test <- function(data, id = "id", gap = "gap", status = "status",
 #'   indicates a violation of within-subject exchangeability, the key WC
 #'   assumption. All use the exact within-subject permutation null described
 #'   in [gap_order_test()].
-#' * `psi_kurtosis`: the standardized kurtosis (normal = 3) of the centred
+#' * `psi_kurtosis`: the standardized kurtosis (normal = 3) of the centered
 #'   subject contributions of [wc_logrank()]. Heavy tails (large values)
 #'   signal that the Wald variance will be unstable with few subjects.
 #' * `completed_gaps`: the share of subjects with no completed gap (`m = 1`),

@@ -23,7 +23,7 @@
 #'   `"jackknife_df"` (default; jackknife covariance with an
 #'   effective-degrees-of-freedom F reference), `"asymptotic"` (the chi-square
 #'   reference with the HC0 subject sandwich of Luo and Huang, the default
-#'   before version 0.0.2), `"hc0_df"`, or `"permutation"`. See
+#'   in version 0.0.1), `"hc0_df"`, or `"permutation"`. See
 #'   *Small-sample inference*.
 #' @param B Number of label permutations for `inference = "permutation"`.
 #' @param seed Optional random seed for `inference = "permutation"`. When
@@ -97,7 +97,7 @@
 #'
 #' **Defaults and warnings.** The default is `"jackknife_df"`; use
 #' `inference = "asymptotic"` to reproduce the published Luo-Huang test and
-#' results from versions before 0.0.2. With fewer than 15 subjects in the
+#' results from version 0.0.1. With fewer than 15 subjects in the
 #' smallest group the analytic options warn and suggest `"permutation"`
 #' (threshold set by `options(recurSurvTests.min_arm = )`). The
 #' effective-df options (`"jackknife_df"`, `"hc0_df"`) also warn when

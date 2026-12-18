@@ -1,7 +1,7 @@
 Package: recurSurvTests
 Type: Package
 Title: Nonparametric Inference for Recurrent Gap-Time Data
-Version: 0.0.2
+Version: 0.1.0
 Authors@R: person(
     given = "John",
     family = "Muschelli",

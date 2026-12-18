@@ -79,7 +79,7 @@ uses only completed gaps (except for subjects with no completed gap).
 
 \strong{Null distribution.} There is no label to permute (both curves come from
 the same subjects), so the null is approximated by the subject bootstrap
-of the centred difference: whole subjects are resampled with replacement,
+of the centered difference: whole subjects are resampled with replacement,
 both curves are recomputed on the resample, and \code{D*(t) - D(t)} is used as a
 draw from the null law of \code{D(t)}. Both estimators are smooth functionals of
 the empirical distribution of independent subject histories, so this
@@ -94,7 +94,7 @@ resampled data exactly at those times. The p-values are
 \strong{Caveat: prefer \code{\link[=gap_frailty_test]{gap_frailty_test()}} for testing.} In a finite window
 the WC curve drops each subject's long-biased censored last gap while the
 pooled curve keeps it, so \code{I} has a small bias even without frailty. The
-centred bootstrap cannot see that bias. With dense data (many gaps per
+centered bootstrap cannot see that bias. With dense data (many gaps per
 subject) the bias is comparable to the standard error and grows relative to
 it with the number of subjects. In package simulations of PSG-shaped null
 data (about 140 gaps per subject), this bootstrap test rejected about 21\%

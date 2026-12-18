@@ -409,7 +409,7 @@ print.wc_compare_test <- function(x, ...) {
 #' `t` is `S(t-)^rho * (1 - S(t-))^gamma`, where `S` is the pooled Wang-Chang
 #' curve. With `gamma = 0` this is exactly the Luo-Huang `G_rho*` statistic of
 #' [wc_logrank()]; `rho = gamma = 0` is the recurrent gap-time log-rank
-#' analogue. Positive `gamma` emphasises late (long-gap) differences.
+#' analogue. Positive `gamma` emphasizes late (long-gap) differences.
 #'
 #' @param data A data frame in long recurrent gap-time format (one row per
 #'   gap, final row per subject censored).

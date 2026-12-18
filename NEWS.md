@@ -1,6 +1,6 @@
-# recurSurvTests 0.0.2
+# recurSurvTests 0.1.0 (2026-12-18)
 
-## Changed defaults (pre-release; defaults follow the best-calibrated option)
+## Changed defaults (since 0.0.1; defaults follow the best-calibrated option)
 
 * `wc_logrank()` and `wc_logrank_k()` now default to
   `inference = "jackknife_df"`: a leave-one-subject-out jackknife covariance
@@ -49,9 +49,16 @@
   errors. `wc_aft_check()` gives the averaged-residual functional-form, link
   and global checks of that model (Huang, Luo and Follmann 2011, Section 6;
   Choi et al. 2024), calibrated by refits with random subject weights.
+* `wc_coxph()` and `wc_aft()` gain `gaps = "first"`, which fits the same
+  model to each subject's first gap only, so the model checks can be compared
+  between all gaps and first gaps (Huang, Luo and Follmann 2011).
 
 ## Internal
 
+* `ss_rcif()` computes its weighted risk and cause increments with sorted
+  cumulative sums instead of a loop over subjects and event times (results
+  agree to 1e-12; about 25 times faster), which makes
+  `ss_rcif_equal_causes_test()` about 10 times faster.
 * Sort-based weighted-risk-set engine (about 90 times faster on PSG-sized
   data) and a faster subject bootstrap that keeps the same draws for a given
   seed.

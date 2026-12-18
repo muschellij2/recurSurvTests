@@ -99,9 +99,10 @@
 #'
 #' @export
 wc_aft <- function(formula, data, id = "id", gap = "gap", status = "status",
-                   episode = NULL, se = c("bootstrap", "none"), B = 200,
-                   seed = NULL) {
+                   episode = NULL, gaps = c("all", "first"),
+                   se = c("bootstrap", "none"), B = 200, seed = NULL) {
   se <- match.arg(se)
+  gaps <- match.arg(gaps)
   if (!inherits(formula, "formula") || length(formula) != 2L) {
     stop("formula must be a one-sided formula, for example ~ x")
   }
@@ -112,7 +113,7 @@ wc_aft <- function(formula, data, id = "id", gap = "gap", status = "status",
   }
   d <- .validate_gap_data(data, id, gap, status, episode)
   recs <- .subject_records(d, id, gap, status)
-  ud <- .wc_used_gap_data(d, recs, id, gap, status)
+  ud <- .wc_used_gap_data(d, recs, id, gap, status, gaps)
   if (length(vars) && anyNA(ud[, vars, drop = FALSE])) {
     stop("Missing covariate values among used gaps are not supported")
   }
@@ -165,7 +166,7 @@ wc_aft <- function(formula, data, id = "id", gap = "gap", status = "status",
       boot = boot, used_data = ud, x = X, term = term,
       n_subjects = length(recs), n_gaps_used = nrow(ud),
       n_events = sum(delta), B = if (se == "bootstrap") B else 0L,
-      id = id, gap = gap, status = status
+      gaps = gaps, id = id, gap = gap, status = status
     ),
     class = "wc_aft"
   )
@@ -294,6 +295,7 @@ vcov.wc_aft <- function(object, ...) object$var
 #' @export
 print.wc_aft <- function(x, digits = max(3L, getOption("digits") - 3L), ...) {
   cat("Wang-Chang-weighted (1/m*) Gehan AFT model for recurrent gap times\n")
+  if (identical(x$gaps, "first")) cat("Fitted to first gaps only\n")
   cat(sprintf(
     "Subjects: %d, used gaps: %d, events: %d\n",
     x$n_subjects, x$n_gaps_used, x$n_events

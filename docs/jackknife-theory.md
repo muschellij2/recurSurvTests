@@ -120,7 +120,7 @@ functionals is in Shao & Tu (1995, Chapter 2). For a sample mean the equivalence
 
 Numerical check: `data-raw/jackknife-theory/check.R`, run 2026-12-16 on
 the PSG-shaped generator with arms of $n/4$ and $3n/4$. Only 20 data sets per
-row, so the medians are rough. "Centred" is
+row, so the medians are rough. "Centered" is
 $V_c = \sum(\hat\psi_i-\bar\psi)^2/\{n(n-1)\}$.
 
 | $n$ | $\rho$ | median $V_J/V_c$ | median $V_{HC0}/V_c$ |
@@ -597,7 +597,7 @@ $O_p(n^{-1})$, with a constant proportional to $H \asymp \mu_Y(\tau)^{-2}$.
 The package's plug-in score $\hat\psi_i$ (`.wrs_psi`) is $\tilde\psi_i$
 without the derivative with respect to $W$. At $\bar f$ that derivative
 multiplies the empirical integrand $dN_1 - \hat e\,dN$, whose sum is $G$.
-So it is $O_p(n^{-1/2})$ per subject under $H_0$, and the centred plug-in
+So it is $O_p(n^{-1/2})$ per subject under $H_0$, and the centered plug-in
 variance $V_c$ satisfies $V_J/V_c = 1 + O_p(n^{-1/2})$. Both remainders are
 large when the late-time risk set is thin.
 

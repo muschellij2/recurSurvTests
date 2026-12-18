@@ -91,6 +91,12 @@ utils::globalVariables(c(".wc_gap", ".wc_status", ".wc_w", ".wc_id"))
 #' @param id,gap,status Character column names for the subject identifier,
 #'   gap duration and event indicator.
 #' @param episode Optional character name of an episode-order column.
+#' @param gaps `"all"` (default) fits the WC-weighted model to every used
+#'   gap with weights \eqn{1/m_i^*}. `"first"` fits the same model to each
+#'   subject's first gap only (one unweighted gap per subject, censored if the
+#'   subject had no event). The first-gap fit needs no exchangeability across
+#'   episodes; Huang, Luo and Follmann (2011) suggest comparing the two fits,
+#'   and the model checks applied to either fit.
 #' @param ties Tie handling passed to [survival::coxph()]: `"breslow"`
 #'   (default, needed for the exact [wc_logrank()] correspondence) or
 #'   `"efron"`.
@@ -157,8 +163,10 @@ utils::globalVariables(c(".wc_gap", ".wc_status", ".wc_w", ".wc_id"))
 #'
 #' @export
 wc_coxph <- function(formula, data, id = "id", gap = "gap", status = "status",
-                     episode = NULL, ties = "breslow", timefix = FALSE, ...) {
+                     episode = NULL, gaps = c("all", "first"),
+                     ties = "breslow", timefix = FALSE, ...) {
   ties <- match.arg(ties, c("breslow", "efron"))
+  gaps <- match.arg(gaps)
   if (!inherits(formula, "formula")) {
     stop("formula must be a one-sided formula, for example ~ x")
   }
@@ -181,7 +189,7 @@ wc_coxph <- function(formula, data, id = "id", gap = "gap", status = "status",
 
   d <- .validate_gap_data(data, id, gap, status, episode)
   recs <- .subject_records(d, id, gap, status)
-  ud <- .wc_used_gap_data(d, recs, id, gap, status)
+  ud <- .wc_used_gap_data(d, recs, id, gap, status, gaps)
 
   if (length(vars) && anyNA(ud[, vars, drop = FALSE])) {
     stop("Missing covariate values among used gaps are not supported")
@@ -249,6 +257,7 @@ wc_coxph <- function(formula, data, id = "id", gap = "gap", status = "status",
       n_gaps_used = nrow(ud),
       n_events = sum(ud$.wc_status),
       gap_level_covariates = gap_level,
+      gaps = gaps,
       id = id, gap = gap, status = status
     ),
     class = "wc_coxph"
@@ -260,21 +269,29 @@ wc_coxph <- function(formula, data, id = "id", gap = "gap", status = "status",
 #' @param d Validated data from `.validate_gap_data()`.
 #' @param recs Subject records from `.subject_records()` built on `d`.
 #' @param id,gap,status Column names.
+#' @param gaps `"all"` (the used gaps, weights 1/m*) or `"first"` (each
+#'   subject's first gap only, weight 1).
 #' @return `d` restricted to used gaps, with columns `.wc_id`, `.wc_gap`,
 #'   `.wc_status`, `.wc_w`, `.wc_mstar`.
 #' @keywords internal
 #' @noRd
-.wc_used_gap_data <- function(d, recs, id, gap, status) {
+.wc_used_gap_data <- function(d, recs, id, gap, status, gaps = "all") {
   row_index <- split(seq_len(nrow(d)), d[[id]], drop = TRUE)
   stopifnot(identical(names(row_index), names(recs)))
-  used <- unlist(
-    Map(function(ii, r) ii[seq_len(r$mstar)], row_index, recs),
-    use.names = FALSE
-  )
-  mstar <- unlist(
-    lapply(recs, function(r) rep(r$mstar, r$mstar)),
-    use.names = FALSE
-  )
+  if (identical(gaps, "first")) {
+    used <- vapply(row_index, function(ii) ii[1L], integer(1),
+                   USE.NAMES = FALSE)
+    mstar <- rep(1L, length(used))
+  } else {
+    used <- unlist(
+      Map(function(ii, r) ii[seq_len(r$mstar)], row_index, recs),
+      use.names = FALSE
+    )
+    mstar <- unlist(
+      lapply(recs, function(r) rep(r$mstar, r$mstar)),
+      use.names = FALSE
+    )
+  }
   ud <- d[used, , drop = FALSE]
   ud$.wc_id <- as.character(ud[[id]])
   ud$.wc_gap <- as.numeric(ud[[gap]])
@@ -295,6 +312,7 @@ vcov.wc_coxph <- function(object, ...) object$var
 print.wc_coxph <- function(x, digits = max(3L, getOption("digits") - 3L),
                            ...) {
   cat("Wang-Chang-weighted marginal Cox model for recurrent gap times\n")
+  if (identical(x$gaps, "first")) cat("Fitted to first gaps only\n")
   cat(
     "Estimand: hazard ratio of the WC-type marginal gap hazard",
     "(not conditional/frailty, not calendar time)\n"
@@ -349,6 +367,7 @@ print.summary.wc_coxph <- function(x, digits = max(3L, getOption("digits") - 3L)
                                    ...) {
   o <- x$object
   cat("Wang-Chang-weighted marginal Cox model for recurrent gap times\n")
+  if (identical(o$gaps, "first")) cat("Fitted to first gaps only\n")
   cat("Call: ", paste(deparse(o$call), collapse = "\n"), "\n", sep = "")
   cat(sprintf(
     "Subjects: %d   used gaps: %d   events: %d   ties: %s\n",

@@ -141,3 +141,32 @@ test_that("wc_aft_check() detects a quadratic term", {
   chk <- wc_aft_check(fit, B = 200, seed = 1)
   expect_lt(chk$table$p.value, 0.05)
 })
+
+test_that("gaps = 'first' uses one unweighted first gap per subject", {
+  d <- sim_aft(60, seed = 11)
+  ## Reference: first-gap data built by hand, with a dummy censored row after
+  ## a first-gap event so the data pass validation (never used: m* = 1)
+  f <- d[!duplicated(d$id), ]
+  ev <- f[f$status == 1L, ]
+  ev$gap <- 1
+  ev$status <- 0L
+  f <- rbind(f, ev)
+  f <- f[order(f$id, -f$status), ]
+
+  a1 <- wc_aft(~ z, d, gaps = "first", se = "none")
+  a2 <- wc_aft(~ z, f, se = "none")
+  expect_equal(coef(a1), coef(a2))
+  expect_equal(a1$n_gaps_used, length(unique(d$id)))
+  expect_true(all(a1$used_data$.wc_w == 1))
+  expect_output(print(a1), "first gaps only")
+
+  c1 <- wc_coxph(~ z, d, gaps = "first")
+  c2 <- wc_coxph(~ z, f)
+  expect_equal(coef(c1), coef(c2))
+  expect_equal(wc_ph_test(c1, B = 50, seed = 1)$table,
+               wc_ph_test(c2, B = 50, seed = 1)$table)
+  expect_equal(wc_aft_check(a1, B = 30, seed = 1)$table,
+               wc_aft_check(a2, B = 30, seed = 1)$table)
+  expect_output(print(c1), "first gaps only")
+  expect_output(print(summary(c1)), "first gaps only")
+})

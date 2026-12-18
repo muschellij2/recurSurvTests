@@ -78,7 +78,7 @@ in \code{\link[=gap_frailty_test]{gap_frailty_test()}} about other departures fr
 indicates a violation of within-subject exchangeability, the key WC
 assumption. All use the exact within-subject permutation null described
 in \code{\link[=gap_order_test]{gap_order_test()}}.
-\item \code{psi_kurtosis}: the standardized kurtosis (normal = 3) of the centred
+\item \code{psi_kurtosis}: the standardized kurtosis (normal = 3) of the centered
 subject contributions of \code{\link[=wc_logrank]{wc_logrank()}}. Heavy tails (large values)
 signal that the Wald variance will be unstable with few subjects.
 \item \code{completed_gaps}: the share of subjects with no completed gap (\code{m = 1}),

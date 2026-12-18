@@ -59,7 +59,7 @@ weighted-risk-set (WRS) representation. The weight at completed gap time
 \code{t} is \verb{S(t-)^rho * (1 - S(t-))^gamma}, where \code{S} is the pooled Wang-Chang
 curve. With \code{gamma = 0} this is exactly the Luo-Huang \verb{G_rho*} statistic of
 \code{\link[=wc_logrank]{wc_logrank()}}; \code{rho = gamma = 0} is the recurrent gap-time log-rank
-analogue. Positive \code{gamma} emphasises late (long-gap) differences.
+analogue. Positive \code{gamma} emphasizes late (long-gap) differences.
 }
 \details{
 \strong{Estimand.} The test compares Wang-Chang marginal gap-time survival
