@@ -245,6 +245,69 @@ unweighted fit):
   the score process) would remove the last 1–2 points but is low priority;
   the default `method` should stay the score process.
 
+### AFT averaged-residual check and two-covariate PH checks (local runs, 2026-12-17)
+
+**AFT check** (`data-raw/wc-aft-check/`, `results-1000-400-200-summary.csv`).
+- **Design:** Choi et al. (2024) Scenario 1, moved to recurrent gaps:
+  - log T = 4 - Z - gamma Z^2 + eps, with Z ~ N(2, 1);
+  - eps = A + B is N(0, 1), with the within-subject correlation rho
+    carried by A;
+  - follow-up is lognormal(mu_c, 1) times the subject's median first gap;
+  - 20% or 40% of subjects have no event;
+  - n = 100, 200; rho = 0, 0.5;
+  - 1,000 data sets per null cell and 400 per alternative; B = 200 refits.
+- **Null (AFT true):**
+
+  | Check | Rejection rate |
+  |---|---|
+  | All gaps, functional form | 5.2-8.4% |
+  | All gaps, standardized functional form | 2.3-5.2% |
+  | All gaps, global | 3.0-5.3% |
+  | All gaps, standardized global | 0-0.2% |
+  | First gaps (the Choi et al. check), functional form | 5.6-8.7% |
+  | First gaps, standardized functional form | 2.7-5.5% |
+
+  The standardized global check is unusable. Choi et al. also report about
+  1% for their standardized omnibus test. Thresholding small SDs did not fix
+  it (pilot: 0.7% at every threshold up to 30% of the maximum SD).
+- **Quadratic alternative, standardized functional form:** all gaps
+  33.2-72.8% (gamma = 0.2) and 77.0-98.5% (gamma = 0.4); first gaps
+  29.0-59.5% and 68.2-96.8%.
+- **Model selection:**
+  - Cox model with a log-normal baseline (Cox true, AFT false): AFT check
+    80.2-97.2%; `wc_cox_check` 5.5-8.2%; `wc_ph_test` 5.0-5.8%.
+  - AFT null (log-normal, not PH): `wc_ph_test` 33.5-84.8%; `wc_cox_check`
+    5.2-8.1%.
+- **Episode trend** (log-gap + 0.2 (j - 1)): no check detects it
+  (all-gap 4.5-9.8%, first-gap 5.8-9.0%). Because follow-up scales with the
+  median gap, the gap count does not depend on Z, so the 1/m*-averaged model
+  is still AFT. This design cannot test the Huang, Luo and Follmann
+  first-gap comparison; it would need gap counts that depend on Z.
+- **Cure fraction** expit(-3.5 + 0.75 Z): AFT check 30.2-47.8%; first-gap
+  27.5-46.0%; `wc_ph_test` 97.8-100%.
+- **Estimates:** the mean Gehan estimate was -1.00 to -1.01 under the null,
+  the same on all gaps and on first gaps.
+
+**Two-covariate PH** (`data-raw/wc-ph-two-covariate/`,
+`results-1000-1000-summary.csv`).
+- **Design:** Lee, Ning and Shen (2019) Section 4.2, with Huang, Luo and
+  Follmann's within-subject correlation:
+  - Z1 ~ U(0, 1), Z2 ~ Bernoulli(0.5);
+  - null 2t exp(Z1 - Z2);
+  - (a) exp[{1 + 2 log t} Z1 - Z2];
+  - (b) exp{Z1 - I(t > 0.7) Z2};
+  - 30% of subjects have no event; n = 100, 200; rho = 0, 0.5;
+  - 1,000 data sets per cell.
+- **Score process:**
+  - null 5.4-7.2%;
+  - (a) Z1 88.7-99.6%, Z2 5.7-7.8%;
+  - (b) Z2 17.6-34.0%, Z1 5.4-7.2%, global 14.1-26.5%.
+- **Schoenfeld:** null 6.2-8.0%; slightly more power.
+- **First gaps only:** null 5.7-6.9%; (a) Z1 75.7-97.9%; (b) Z2 10.6-21.7%.
+- **Naive cox.zph:** null 4.2-6.4% at rho = 0 but 14.6-24.7% at rho = 0.5.
+  Under (b) it flags Z1, which satisfies PH, in 37.4-41.3% of data sets at
+  rho = 0.5.
+
 ### Huang, Luo and Follmann (2011) replication: model checks (local run, 2026-12-17)
 
 **Files:** `data-raw/wc-cox-check-hlf/`

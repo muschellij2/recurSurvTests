@@ -18,7 +18,8 @@ Description: Estimators and tests for recurrent gap times, where each
     al., 2001) <doi:10.1198/016214501753381922>, an implementation of the
     extended rank tests as printed in Zhao et al. (2020)
     <doi:10.1080/19466315.2019.1601596>, weighted marginal
-    Cox (Huang and Chen, 2003) <doi:10.1023/A:1025892922453> and censored
+    Cox (Huang and Chen, 2003) <doi:10.1023/A:1025892922453>, rank-based
+    accelerated failure time, and censored
     quantile regression (Luo, Huang and Wang, 2013) <doi:10.1111/biom.12010>,
     renewal-model diagnostics, and the recurrent cumulative-incidence
     estimator of Sivadasan and Sankaran (2023)

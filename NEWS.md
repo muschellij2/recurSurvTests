@@ -44,6 +44,12 @@
   (Peng-Huang censored quantile regression with 1/m* weights and a subject
   bootstrap; needs `quantreg`).
 
+* `wc_aft()` fits a Wang-Chang-weighted (1/m*) Gehan rank accelerated
+  failure time model for gap times, with subject-weighted bootstrap standard
+  errors. `wc_aft_check()` gives the averaged-residual functional-form, link
+  and global checks of that model (Huang, Luo and Follmann 2011, Section 6;
+  Choi et al. 2024), calibrated by refits with random subject weights.
+
 ## Internal
 
 * Sort-based weighted-risk-set engine (about 90 times faster on PSG-sized

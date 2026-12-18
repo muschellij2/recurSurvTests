@@ -1,0 +1,20 @@
+Loading required package: colorout
+Warning messages:
+1: package ‘testthat’ was built under R version 4.4.1 
+2: package ‘survival’ was built under R version 4.4.1 
+reps = 1000, B = 1000, cores = 14, cells = 12
+  null      a      b 
+3.0735 4.3951 2.2280 
+[19:46:37] cell 1/12 null n=100 rho=0.0: 1000 ok, 0 failed
+[19:47:27] cell 2/12 a n=100 rho=0.0: 1000 ok, 0 failed
+[19:48:20] cell 3/12 b n=100 rho=0.0: 1000 ok, 0 failed
+[19:50:15] cell 4/12 null n=200 rho=0.0: 1000 ok, 0 failed
+[19:52:10] cell 5/12 a n=200 rho=0.0: 1000 ok, 0 failed
+[19:54:15] cell 6/12 b n=200 rho=0.0: 1000 ok, 0 failed
+[19:55:08] cell 7/12 null n=100 rho=0.5: 1000 ok, 0 failed
+[19:56:02] cell 8/12 a n=100 rho=0.5: 1000 ok, 0 failed
+[19:57:07] cell 9/12 b n=100 rho=0.5: 1000 ok, 0 failed
+[19:59:02] cell 10/12 null n=200 rho=0.5: 1000 ok, 0 failed
+[20:00:50] cell 11/12 a n=200 rho=0.5: 1000 ok, 0 failed
+[20:03:46] cell 12/12 b n=200 rho=0.5: 1000 ok, 0 failed
+Done in 18.0 min

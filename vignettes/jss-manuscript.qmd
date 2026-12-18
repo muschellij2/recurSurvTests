@@ -235,8 +235,12 @@ process of @huang2011check, an extension of @lin1993 to this model, or with
 a weighted Grambsch–Therneau test. `wc_cox_check()` implements the same
 paper's averaged-residual checks of covariate functional form, together with
 link-function and global checks and, optionally, the standardized supremum
-statistics of @choi2024. `wc_quantreg()` fits a WC-weighted censored
-quantile model. These functions preserve the subject
+statistics of @choi2024. `wc_aft()` fits the accelerated failure time
+model $\log T_{ij} = Z_i^\top\beta + \epsilon_{ij}$ by a Gehan rank
+estimator [@jin2003] with the same weights, and `wc_aft_check()` applies the
+averaged residual that @huang2011check sketch for this model. Its null
+distribution comes from refits with random subject weights [@jin2001].
+`wc_quantreg()` fits a WC-weighted censored quantile model. These functions preserve the subject
 as the independent unit. A common-window truncation is available through
 `wc_truncate_window()`; truncation by `tau` is not applied by default.
 
@@ -414,6 +418,40 @@ grew, from 6.3% to 33.6% with 50 subjects and from 5.5% to 37.8% with 100. The
 standardized functional-form check of @choi2024 gained power but rejected
 7.1%–8.9% under the null, so it is not the default. The global check was
 conservative (2.6%–4.7%).
+
+For the AFT check we moved Simulation Scenario 1 of @choi2024 to recurrent
+gaps: $\log T_{ij} = 4 - Z_i - \gamma Z_i^2 + \epsilon_{ij}$ with
+$Z_i \sim N(2, 1)$, standard normal errors split into subject and gap parts
+as above, follow-up scaled to each subject's median gap, 20% or 40% of
+subjects without an event, and 100 or 200 subjects (1,000 datasets per null
+cell, 400 per alternative, 200 refits per test). Under the AFT model the
+functional-form check rejected 5.2%–8.4%, and its standardized version
+2.3%–5.2%. The standardized version was the more powerful: 33.2%–72.8% at
+$\gamma = 0.2$ and 77.0%–98.5% at $\gamma = 0.4$, against 29.0%–59.5% and
+68.2%–96.8% for the same check on first gaps only, which is the check of
+@choi2024. The checks also separated the two models. When gaps followed a
+Cox model with a log-normal baseline, the AFT functional-form check rejected
+80.2%–97.2%, while `wc_cox_check()` rejected 5.5%–8.2% and `wc_ph_test()`
+5.0%–5.8%. Under the log-normal AFT null, `wc_ph_test()` rejected
+33.5%–84.8%. Two further alternatives gave weak signals. Gaps that lengthened
+with episode number were not detected (4.5%–9.8%); in this design the number
+of gaps does not depend on $Z$, so the averaged model still holds. With a
+cure fraction that depended on $Z$ [@louzada2017], the AFT check rejected
+30.2%–47.8% and `wc_ph_test()` 97.8%–100%. The standardized global AFT check
+almost never rejected (0%–0.2% under the null), as @choi2024 also found for
+their standardized omnibus test.
+
+Finally, we moved the two-covariate design of @lee2019 to recurrent gaps,
+with only one covariate violating proportional hazards (100 or 200
+subjects, correlation 0 or 0.5, 30% of subjects without an event, 1,000
+datasets per cell). The `wc_ph_test()` score process rejected 5.4%–7.2% under
+the null and placed the violation on the right covariate. When the effect of
+$Z_1$ changed with $\log t$, it rejected for $Z_1$ in 88.7%–99.6% of datasets
+and for $Z_2$ in 5.7%–7.8%. When the effect of $Z_2$ vanished after
+$t = 0.7$, it rejected for $Z_2$ in 17.6%–34.0% and for $Z_1$ in 5.4%–7.2%.
+The first-gap check was less powerful (75.7%–97.9% and 10.6%–21.7%).
+Naive `cox.zph` rejected 14.6%–24.7% under the null with correlated gaps and
+attributed the second violation to $Z_1$ in 37.4%–41.3% of datasets.
 
 ### Calibration of the rank tests
 

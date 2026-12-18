@@ -30,13 +30,25 @@ implemented and cited.
   `docs/small-sample-correction.md`.
 - **Data application:** the Danish Psychiatric Central Register data are
   not public, so it is not replicated.
-- **Not implemented:**
-  - The AFT version of the averaged residual (their Section 6). It could
-    check a WC-weighted AFT or quantile model.
-  - Their advice to compare with a Lin-Wei-Ying check on first gaps, which
-    detects a violation of conditional i.i.d. gaps. Users can do this now by
-    fitting `wc_coxph()` to first gaps, as in the simulation script. A helper
-    would be a small addition.
+- **AFT version of the averaged residual (their Section 6):** implemented
+  (2026-12-17).
+  - `wc_aft()` is the 1/m*-weighted Gehan fit.
+  - `wc_aft_check()` gives functional-form, link and global checks,
+    calibrated by refits with Exp(1) subject weights (Jin, Ying and Wei
+    2001).
+  - Simulations are in `data-raw/wc-aft-check/`; results are in
+    `docs/small-sample-correction.md`.
+- **First-gap comparison:** a relevant comparator, so both simulations
+  report it.
+  - It is the Lin-Wei-Ying check for the Cox model and the Choi et al. check
+    for the AFT model.
+  - The all-gap checks were more powerful.
+  - Our episode-trend scenario did not test their claim that disagreement
+    signals non-exchangeable gaps. With gap counts independent of Z, the
+    averaged model still held and neither check rejected. A design where gap
+    counts depend on Z would be needed.
+  - A helper function is optional; users can fit to first gaps, as in the
+    scripts.
 
 ### Choi, Bae, Yan and Kang (2024), *Statistics and Computing* 34:117 (`s11222-024-10431-7.pdf`)
 
@@ -60,9 +72,15 @@ implemented and cited.
 - **Their observations:**
   - mild over-rejection at n = 200 (6.3-6.6%);
   - f(Z) = Z^2 in place of Z changes power little.
-- **Possible extension:** the terminal censored gap in recurrent data is
-  length-biased. Their weighting could in principle let the terminal gap
-  contribute instead of being dropped. This is open.
+- **Two-covariate PH alternative:** a relevant comparison, and now run
+  (`data-raw/wc-ph-two-covariate/`). The score process put the violation on
+  the right covariate. Naive `cox.zph` with correlated gaps did not: it
+  flagged the PH-satisfying covariate in 37-41% of data sets.
+- **Terminal censored gap:** not a relevant comparison for the model checks.
+  Using it changes the estimator, not the check. Its length bias depends on
+  the unknown serial dependence. Lee et al.'s correction relies on a
+  stationary prevalent-sampling design that recurrent follow-up does not
+  have. Wang-Chang and Huang-Chen drop it for this reason. Not pursued.
 
 ### Hammuda (2018), PhD dissertation, Missouri S&T (`Cox-type model validation with recurrent event data.pdf`)
 
@@ -83,7 +101,11 @@ implemented and cited.
     `wc_coxph()` when a fraction of subjects never recur. Those subjects
     contribute one censored gap with weight 1, so the WC marginal survival is
     improper. Unequal cure fractions across arms are a realistic alternative.
-    This is not yet simulated.
+  - Included as an alternative in `data-raw/wc-aft-check/`, with a cure
+    probability that depends on Z. The AFT check rejected 30-48% and
+    `wc_ph_test()` 98-100%.
+  - Size and power of `wc_logrank()` under cure fractions remain
+    unsimulated.
 - **Strzalkowska-Kominiak, Molanes-Lopez and Leton (2024), *SORT* 48:183-208:**
   a kernel (Beran-type) estimate of the covariate-conditional bivariate
   distribution of two consecutive gap times. It is out of scope, but bears on

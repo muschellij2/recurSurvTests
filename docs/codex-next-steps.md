@@ -116,6 +116,23 @@ them, and do not reintroduce the wording they replaced.
   lists open extensions: the AFT averaged residual, a first-gap comparison
   helper, use of the terminal gap, and a cure-fraction scenario.
 
+**AFT model and further model-check simulations (2026-12-17)**
+
+- New exported `wc_aft()` (`R/wc_aft.R`): a 1/m*-weighted Gehan AFT fit,
+  with the loss and subgradient computed in O(N log N). It agrees with the
+  pairwise L1 (quantreg) solution in `tests/testthat/test-wc-aft.R`.
+- New exported `wc_aft_check()` (`R/wc_aft_check.R`): calibrated by
+  Exp(1) subject-weight refits, not Gaussian multipliers. Its class
+  inherits from `wc_cox_check` for `plot()` and `tidy()`.
+- Simulations:
+  - `data-raw/wc-aft-check/`: null, quadratic, Cox-true, episode-trend
+    and cure-fraction scenarios;
+  - `data-raw/wc-ph-two-covariate/`: the Lee, Ning and Shen (2019) design.
+  - Results are in `docs/small-sample-correction.md`, and the manuscript
+    has two new paragraphs.
+- The standardized global AFT check almost never rejects (0-0.2% under the
+  null). Do not recommend it.
+
 ## Status of every item
 
 | # | Item | Status | Inputs | Owner |
