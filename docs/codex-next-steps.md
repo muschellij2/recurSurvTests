@@ -133,6 +133,23 @@ them, and do not reintroduce the wording they replaced.
 - The standardized global AFT check almost never rejects (0-0.2% under the
   null). Do not recommend it.
 
+**Release prep, first-gap fits, new simulations (2026-12-18)**
+
+- Version 0.1.0; NEWS heading dated; `cran-comments.md` updated.
+- `wc_coxph()` and `wc_aft()` take `gaps = "first"` (each subject's first
+  gap, weight 1). The checks read `fit$used_data`, so they work unchanged.
+- `ss_rcif()` is vectorized (identical to 1e-12, about 25x faster). Keep
+  the `cause_weighting` option.
+- `data-raw/trace-manuscript-numbers.R` checks every number in the
+  manuscript against committed results (304 claims). Run it after any
+  manuscript edit; update its quotes when you reword a sentence.
+- Manuscript: an AFT subsection with an executable example, and new
+  paragraphs on informative gap counts, cure fractions and informative
+  dropout. Local results: `data-raw/wc-aft-informative-counts/`,
+  `data-raw/wc-logrank-cure/`, `data-raw/wc-dropout/`.
+- JHPCE arrays (results pending): `data-raw/wc-logrank-crossing/` and
+  `data-raw/ss-rcif-causes/`.
+
 ## Status of every item
 
 | # | Item | Status | Inputs | Owner |

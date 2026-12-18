@@ -486,7 +486,15 @@ Cox model with a log-normal baseline, the AFT functional-form check rejected
 5.0%–5.8%. Under the log-normal AFT null, `wc_ph_test()` rejected
 33.5%–84.8%. Two further alternatives gave weak signals. Gaps that lengthened
 with episode number were not detected (4.5%–9.8%); in this design the number
-of gaps does not depend on $Z$, so the averaged model still holds. With a
+of gaps does not depend on $Z$, so the averaged model still holds. When we
+let the number of gaps grow with $Z$ (follow-up scaled by
+$e^{0.5(Z_i - 2)}$, 400 datasets per cell), the same trend moved the all-gap
+estimate from $-1.00$ to between $-0.93$ and $-0.89$, while the first-gap
+estimate (`gaps = "first"`) stayed between $-1.01$ and $-1.00$. The residual
+checks still rejected only 1.0%–9.2%, close to their null rates of
+1.8%–8.6%. Comparing the all-gap and first-gap estimates, as
+@huang2011check suggest, was therefore the informative diagnostic, not the
+checks themselves. With a
 cure fraction that depended on $Z$ [@louzada2017], the AFT check rejected
 30.2%–47.8% and `wc_ph_test()` 97.8%–100%. The standardized global AFT check
 almost never rejected (0%–0.2% under the null), as @choi2024 also found for
@@ -713,6 +721,27 @@ cells. The comparison does not establish published-table reproduction.
 The full table, design differences, and scale interpretation appear
 in the technical supplement.
 
+Two further designs stressed the observation process (two arms, gaps
+log-normal with subject frailty, follow-up uniform on 20–60 time units, about
+five gaps per subject). First, a cure fraction: when 20% of subjects in each
+arm never recurred, `wc_logrank()` with `rho = 0` rejected 4.5%–6.0% with the
+jackknife reference and 3.9%–5.0% by permutation (2,000 datasets per cell, 40
+to 200 subjects). A cure fraction that differed between arms (10% against
+30%) changes the WC target and was detected in 29.6%–85.2% of datasets.
+Second, dropout that depends on frailty: each subject left observation at
+rate $u_i^{\alpha}/60$, where $u_i$ is the subject's gap-scale frailty, so about
+half dropped out before the end of follow-up (1,000 datasets per cell, 50 or
+100 subjects per arm). With independent dropout ($\alpha = 0$) the WC curve
+was unbiased (absolute bias at most 0.003) and normal-approximation 95%
+intervals covered 95.2%–99.2%. With $\alpha = 1$, where subjects with long gaps
+leave early, the curve at the 75th percentile was biased by $-0.024$ to
+$-0.032$ and coverage fell to 90.7%–92.9%; with $\alpha = 2$ the bias was
+$-0.064$ to $-0.072$ and coverage 69.9%–81.4%. When only one arm had
+$\alpha = 2$, the `rho = 0` jackknife test rejected 13.1%–20.7% with identical gap distributions,
+and a true 1.25-fold gap effect in that arm was masked (5.0%–6.4% rejection
+against 17.2%–31.9% with independent dropout). The same dependence in both
+arms ($\alpha = 1$) left the size at 5.3%–6.0%.
+
 ## Related software
 
 `survrec` provides WC and PSH estimators [@survrec].
@@ -728,7 +757,11 @@ The package makes the subject-weighted gap-time target and its
 comparison explicit. The original WC model assumes gaps are iid
 conditional on a baseline variable and censoring is independent of
 both that variable and the gap sequence [@wang1999]. Persistent
-state dependence and time-of-night drift can violate those conditions.
+state dependence and time-of-night drift can violate those conditions. So
+can dropout or a terminal event that shares the subject's frailty: in our
+simulations it biased the WC curve and, when it differed between arms,
+inflated the size of the comparison. Joint models of recurrent and terminal
+events [@liu2004] address this, at the cost of a frailty model.
 
 In a pilot with the same conditional gap generator in both arms,
 different recording-window lengths plus time-of-night drift changed

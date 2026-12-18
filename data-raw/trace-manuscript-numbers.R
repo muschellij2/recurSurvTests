@@ -743,6 +743,70 @@ for (f in chunk_files) {
 }
 
 ## ---------------------------------------------------------------------------
+## Informative gap counts (AFT), cure fraction and informative dropout
+## ---------------------------------------------------------------------------
+f_ic <- "data-raw/wc-aft-informative-counts/results-1000-400-200-summary.csv"
+ic <- csv(f_ic)
+ic_chk <- c("rej_aft_ff", "rej_aft_gl", "rej_aft_ff_std", "rej_first_ff",
+            "rej_first_gl", "rej_first_ff_std")
+add_range("$e^{0.5(Z_i - 2)}$, 400 datasets per cell), the same trend moved the all-gap",
+          "400", "400", ic$reps[ic$param > 0], f_ic)
+add_range("estimate from $-1.00$ to between $-0.93$ and $-0.89$, while the first-gap",
+          "-0.93", "-0.89", ic$beta_aft[ic$param > 0], f_ic)
+add("estimate from $-1.00$ to between $-0.93$ and $-0.89$, while the first-gap",
+    "-1.00", mean(ic$beta_aft[ic$param == 0]), f_ic, note = "null mean")
+add_range("estimate (`gaps = \"first\"`) stayed between $-1.01$ and $-1.00$. The residual",
+          "-1.01", "-1.00", ic$beta_first[ic$param > 0], f_ic)
+add_range("checks still rejected only 1.0%–9.2%, close to their null rates of",
+          "1.0", "9.2", pct(unlist(ic[ic$param > 0, ic_chk])), f_ic)
+add_range("1.8%–8.6%. Comparing the all-gap and first-gap estimates, as",
+          "1.8", "8.6", pct(unlist(ic[ic$param == 0, ic_chk])), f_ic)
+
+f_cu <- "data-raw/wc-logrank-cure/results-2000-499-summary.csv"
+cu <- csv(f_cu)
+add_range("arm never recurred, `wc_logrank()` with `rho = 0` rejected 4.5%–6.0% with the",
+          "4.5", "6.0", cu$p_jackknife_r0[cu$scenario == "null20"], f_cu)
+add_range("jackknife reference and 3.9%–5.0% by permutation (2,000 datasets per cell, 40",
+          "3.9", "5.0", cu$p_permutation_r0[cu$scenario == "null20"], f_cu)
+add_range("jackknife reference and 3.9%–5.0% by permutation (2,000 datasets per cell, 40",
+          "2,000", "2,000", cu$reps, f_cu)
+add_range("30%) changes the WC target and was detected in 29.6%–85.2% of datasets.",
+          "29.6", "85.2", cu$p_jackknife_r0[cu$scenario == "cure"], f_cu,
+          note = "jackknife rho = 0")
+
+f_do <- "data-raw/wc-dropout/results-1000-summary.csv"
+do <- csv(f_do)
+indep <- do$alpha_a == 0 & do$alpha_b == 0
+add("was unbiased (absolute bias at most 0.003) and normal-approximation 95%",
+    "0.003", max(abs(unlist(do[indep, grep("^bias_", names(do))]))), f_do,
+    ok = max(abs(unlist(do[indep, grep("^bias_", names(do))]))) <= 0.003)
+add_range("intervals covered 95.2%–99.2%. With $\\alpha = 1$, where subjects with long gaps",
+          "95.2", "99.2", unlist(do[indep, grep("^cover_", names(do))]), f_do)
+a1 <- c(do$bias_b_q75[do$alpha_b == 1], do$bias_a_q75[do$alpha_a == 1])
+c1 <- c(do$cover_b_q75[do$alpha_b == 1], do$cover_a_q75[do$alpha_a == 1])
+add_range("$-0.032$ and coverage fell to 90.7%–92.9%; with $\\alpha = 2$ the bias was",
+          "90.7", "92.9", c1, f_do)
+add("leave early, the curve at the 75th percentile was biased by $-0.024$ to",
+    "-0.024", max(a1), f_do)
+add("$-0.032$ and coverage fell to 90.7%–92.9%; with $\\alpha = 2$ the bias was",
+    "-0.032", min(a1), f_do)
+a2 <- do$alpha_b == 2
+add("$-0.064$ to $-0.072$ and coverage 69.9%–81.4%. When only one arm had",
+    "-0.064", max(do$bias_b_q75[a2]), f_do)
+add("$-0.064$ to $-0.072$ and coverage 69.9%–81.4%. When only one arm had",
+    "-0.072", min(do$bias_b_q75[a2]), f_do)
+add_range("$-0.064$ to $-0.072$ and coverage 69.9%–81.4%. When only one arm had",
+          "69.9", "81.4", do$cover_b_q75[a2], f_do)
+add_range("$\\alpha = 2$, the `rho = 0` jackknife test rejected 13.1%–20.7% with identical",
+          "13.1", "20.7", do$rej_jk_r0[a2 & do$mult_b == 1], f_do)
+add_range("and a true 1.25-fold gap effect in that arm was masked (5.0%–6.4% rejection",
+          "5.0", "6.4", do$rej_jk_r0[a2 & do$mult_b == 1.25], f_do)
+add_range("against 17.2%–31.9% with independent dropout). The same dependence in both",
+          "17.2", "31.9", do$rej_jk_r0[indep & do$mult_b == 1.25], f_do)
+add_range("arms ($\\alpha = 1$) left the size at 5.3%–6.0%.",
+          "5.3", "6.0", do$rej_jk_r0[do$alpha_a == 1 & do$mult_b == 1], f_do)
+
+## ---------------------------------------------------------------------------
 ## Report
 ## ---------------------------------------------------------------------------
 res <- do.call(rbind, claims)

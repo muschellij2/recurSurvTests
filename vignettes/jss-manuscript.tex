@@ -359,10 +359,10 @@ sandwich \(V = n^{-2}\sum_i \psi_i\psi_i^\top\).
 With few subjects this reference over-rejects. The cause is not bias in
 \(V\): its mean is close to the variance of \(G\) in our simulations.
 The cause is noise. Late in the gap-time axis the score depends on the
-few subjects with long gaps, the \(\psi_i\) are heavy-tailed (kurtosis
-6--9 at \texttt{rho\ =\ 0} in the PSG-shaped designs), and \(V\) behaves
-like a variance estimate with far fewer degrees of freedom than
-subjects.
+few subjects with long gaps, the \(\psi_i\) are heavy-tailed (median
+kurtosis 6.5--9.1 at \texttt{rho\ =\ 0} in the PSG-shaped designs), and
+\(V\) behaves like a variance estimate with far fewer degrees of freedom
+than subjects.
 
 The package default, \texttt{inference\ =\ "jackknife\_df"}, treats
 \(V\) accordingly. It replaces \(V\) by the delete-one-subject jackknife
@@ -454,18 +454,13 @@ pseudo-score process of \citet{huang2011check}, an extension of
 test. \texttt{wc\_cox\_check()} implements the same paper's
 averaged-residual checks of covariate functional form, together with
 link-function and global checks and, optionally, the standardized
-supremum statistics of \citet{choi2024}. \texttt{wc\_aft()} fits the
-accelerated failure time model
-\(\log T_{ij} = Z_i^\top\beta + \epsilon_{ij}\) by a Gehan rank
-estimator \citep{jin2003} with the same weights, and
-\texttt{wc\_aft\_check()} applies the averaged residual that
-\citet{huang2011check} sketch for this model. Its null distribution
-comes from refits with random subject weights \citep{jin2001}.
-\texttt{wc\_quantreg()} fits a WC-weighted censored quantile model.
-These functions preserve the subject as the independent unit. A
-common-window truncation is available through
-\texttt{wc\_truncate\_window()}; truncation by \texttt{tau} is not
-applied by default.
+supremum statistics of \citet{choi2024}. \texttt{wc\_aft()} and
+\texttt{wc\_aft\_check()} fit and check a WC-weighted accelerated
+failure time model, described below. \texttt{wc\_quantreg()} fits a
+WC-weighted censored quantile model. These functions preserve the
+subject as the independent unit. A common-window truncation is available
+through \texttt{wc\_truncate\_window()}; truncation by \texttt{tau} is
+not applied by default.
 
 Each row contains \texttt{id}, \texttt{gap}, and \texttt{status}; an
 optional \texttt{episode} column fixes within-subject order. Completed
@@ -536,6 +531,88 @@ took 4.3 seconds. Permutation time grows roughly quadratically in
 subject count for this implementation, and the package warns above 2,000
 subjects. These are single-run, machine-specific timings
 (Figure~\ref{fig-timing}).
+
+\subsubsection{Accelerated failure time
+regression}\label{accelerated-failure-time-regression}
+
+When a covariate is expected to stretch or shrink gaps rather than scale
+their hazard, \texttt{wc\_aft()} fits the accelerated failure time (AFT)
+model \(\log T_{ij} = Z_i^\top\beta + \epsilon_{ij}\) for subject-level
+covariates, where \(\exp(\beta)\) is a time ratio. With residuals
+\(e_{ij}(\beta) = \log Y_{ij} - Z_i^\top\beta\) on the used gaps and
+weights \(w_{ij} = 1/m_i^*\), it minimizes the weighted Gehan loss
+
+\[
+L(\beta)=\sum_{(i,j)}\sum_{(k,l)} w_{ij}\,w_{kl}\,\delta_{ij}
+\{e_{kl}(\beta)-e_{ij}(\beta)\}^{+},
+\]
+
+a convex function whose subgradient is the weighted Gehan estimating
+function of \citet{jin2003} with the WC weights. \citet{huang2011check}
+sketch the residual check of this model for recurrent gaps. We compute
+it in \(O(N\log N)\) time for \(N\) used gaps. Standard errors refit the
+model with independent unit-exponential weights per subject
+\citep{jin2001}, so the subject remains the resampling unit.
+\texttt{wc\_aft\_check()} cumulates the subject residuals
+\(\sum_j w_{ij}\{\delta_{ij} - \hat\Lambda_0(Y_{ij}e^{-Z_i^\top\hat\beta})\}\)
+over covariate values (functional form), over the linear predictor
+(link), or over covariate values and residual time (global). Its null
+distribution compares each weighted refit with the original fit, which
+avoids estimating the error density.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{1}\NormalTok{)}
+\NormalTok{n }\OtherTok{\textless{}{-}} \DecValTok{80}
+\NormalTok{x }\OtherTok{\textless{}{-}} \FunctionTok{rnorm}\NormalTok{(n)}
+\NormalTok{aft\_gaps }\OtherTok{\textless{}{-}} \FunctionTok{do.call}\NormalTok{(rbind, }\FunctionTok{lapply}\NormalTok{(}\FunctionTok{seq\_len}\NormalTok{(n), }\ControlFlowTok{function}\NormalTok{(i) \{}
+\NormalTok{  follow\_up }\OtherTok{\textless{}{-}} \FunctionTok{runif}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{10}\NormalTok{, }\DecValTok{30}\NormalTok{)}
+\NormalTok{  frailty }\OtherTok{\textless{}{-}} \FunctionTok{rnorm}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{0}\NormalTok{, }\FloatTok{0.5}\NormalTok{)}
+\NormalTok{  g }\OtherTok{\textless{}{-}} \FunctionTok{numeric}\NormalTok{()}
+  \ControlFlowTok{repeat}\NormalTok{ \{}
+\NormalTok{    y }\OtherTok{\textless{}{-}} \FunctionTok{exp}\NormalTok{(}\FloatTok{0.5} \SpecialCharTok{{-}} \FloatTok{0.5} \SpecialCharTok{*}\NormalTok{ x[i] }\SpecialCharTok{+}\NormalTok{ frailty }\SpecialCharTok{+} \FunctionTok{rnorm}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{0}\NormalTok{, }\FloatTok{0.7}\NormalTok{))}
+    \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{sum}\NormalTok{(g) }\SpecialCharTok{+}\NormalTok{ y }\SpecialCharTok{\textgreater{}}\NormalTok{ follow\_up) }\ControlFlowTok{break}
+\NormalTok{    g }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(g, y)}
+\NormalTok{  \}}
+  \FunctionTok{data.frame}\NormalTok{(}\AttributeTok{id =}\NormalTok{ i, }\AttributeTok{gap =} \FunctionTok{c}\NormalTok{(g, follow\_up }\SpecialCharTok{{-}} \FunctionTok{sum}\NormalTok{(g)),}
+             \AttributeTok{status =} \FunctionTok{c}\NormalTok{(}\FunctionTok{rep}\NormalTok{(}\DecValTok{1}\NormalTok{, }\FunctionTok{length}\NormalTok{(g)), }\DecValTok{0}\NormalTok{), }\AttributeTok{x =}\NormalTok{ x[i])}
+\NormalTok{\}))}
+\NormalTok{aft\_fit }\OtherTok{\textless{}{-}} \FunctionTok{wc\_aft}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ x, aft\_gaps, }\AttributeTok{B =} \DecValTok{200}\NormalTok{, }\AttributeTok{seed =} \DecValTok{1}\NormalTok{)}
+\NormalTok{aft\_fit}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Wang-Chang-weighted (1/m*) Gehan AFT model for recurrent gap times
+Subjects: 80, used gaps: 899, events: 899
+Standard errors: subject-weighted bootstrap, B = 200
+Positive coefficients mean longer gaps (time ratio = exp(coef)).
+
+ term estimate std.error statistic   p.value time.ratio conf.low conf.high
+    x  -0.5764   0.07849    -7.343 2.085e-13     0.5619  -0.7302   -0.4225
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{wc\_aft\_check}\NormalTok{(aft\_fit, }\AttributeTok{type =} \FunctionTok{c}\NormalTok{(}\StringTok{"functional\_form"}\NormalTok{, }\StringTok{"global"}\NormalTok{),}
+             \AttributeTok{B =} \DecValTok{200}\NormalTok{, }\AttributeTok{seed =} \DecValTok{1}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Averaged-residual check of the WC-weighted marginal gap-time AFT model
+Unstandardized supremum test, Exp(1) subject-weight refits
+B = 200, subjects = 80
+
+            type   term statistic p.value
+ functional_form      x      3.46  0.4975
+          global GLOBAL      3.46  0.6020
+\end{verbatim}
+
+The estimated time ratio \(\exp(\hat\beta)\) says that a one-unit
+increase in \texttt{x} shortens a typical gap by about 44\%, against a
+true ratio of \(e^{-0.5} = 0.61\), and neither check rejects. The
+simulation section reports the size and power of these checks.
 
 \subsection{Illustration: sleep bouts}\label{illustration-sleep-bouts}
 
@@ -704,8 +781,16 @@ and \texttt{wc\_ph\_test()} 5.0\%--5.8\%. Under the log-normal AFT null,
 \texttt{wc\_ph\_test()} rejected 33.5\%--84.8\%. Two further
 alternatives gave weak signals. Gaps that lengthened with episode number
 were not detected (4.5\%--9.8\%); in this design the number of gaps does
-not depend on \(Z\), so the averaged model still holds. With a cure
-fraction that depended on \(Z\) \citep{louzada2017}, the AFT check
+not depend on \(Z\), so the averaged model still holds. When we let the
+number of gaps grow with \(Z\) (follow-up scaled by
+\(e^{0.5(Z_i - 2)}\), 400 datasets per cell), the same trend moved the
+all-gap estimate from \(-1.00\) to between \(-0.93\) and \(-0.89\),
+while the first-gap estimate (\texttt{gaps\ =\ "first"}) stayed between
+\(-1.01\) and \(-1.00\). The residual checks still rejected only
+1.0\%--9.2\%, close to their null rates of 1.8\%--8.6\%. Comparing the
+all-gap and first-gap estimates, as \citet{huang2011check} suggest, was
+therefore the informative diagnostic, not the checks themselves. With a
+cure fraction that depended on \(Z\) \citep{louzada2017}, the AFT check
 rejected 30.2\%--47.8\% and \texttt{wc\_ph\_test()} 97.8\%--100\%. The
 standardized global AFT check almost never rejected (0\%--0.2\% under
 the null), as \citet{choi2024} also found for their standardized omnibus
@@ -860,9 +945,9 @@ all three references rejected 4.6\%--5.4\% in the same K-group designs.
 Across the 16 null cells of an 80-cell two-group power study with
 25--200 subjects per arm, the jackknife reference rejected 4.7\%--6.5\%
 and the chi-square reference 5.2\%--8.2\%. Under the alternatives the
-jackknife's power was on average 4\% lower (relative), mostly with 25
-subjects per arm, where part of the chi-square test's power reflects its
-excess size.
+jackknife's mean power was 4\% lower (relative to the chi-square mean),
+mostly with 25 subjects per arm, where part of the chi-square test's
+power reflects its excess size.
 
 No reference is calibrated when the small arm also has the larger
 frailty spread. In that design, with 7 versus 21 subjects, the
@@ -961,6 +1046,30 @@ The comparison does not establish published-table reproduction. The full
 table, design differences, and scale interpretation appear in the
 technical supplement.
 
+Two further designs stressed the observation process (two arms, gaps
+log-normal with subject frailty, follow-up uniform on 20--60 time units,
+about five gaps per subject). First, a cure fraction: when 20\% of
+subjects in each arm never recurred, \texttt{wc\_logrank()} with
+\texttt{rho\ =\ 0} rejected 4.5\%--6.0\% with the jackknife reference
+and 3.9\%--5.0\% by permutation (2,000 datasets per cell, 40 to 200
+subjects). A cure fraction that differed between arms (10\% against
+30\%) changes the WC target and was detected in 29.6\%--85.2\% of
+datasets. Second, dropout that depends on frailty: each subject left
+observation at rate \(u_i^{\alpha}/60\), where \(u_i\) is the subject's
+gap-scale frailty, so about half dropped out before the end of follow-up
+(1,000 datasets per cell, 50 or 100 subjects per arm). With independent
+dropout (\(\alpha = 0\)) the WC curve was unbiased (absolute bias at
+most 0.003) and normal-approximation 95\% intervals covered
+95.2\%--99.2\%. With \(\alpha = 1\), where subjects with long gaps leave
+early, the curve at the 75th percentile was biased by \(-0.024\) to
+\(-0.032\) and coverage fell to 90.7\%--92.9\%; with \(\alpha = 2\) the
+bias was \(-0.064\) to \(-0.072\) and coverage 69.9\%--81.4\%. When only
+one arm had \(\alpha = 2\), the \texttt{rho\ =\ 0} jackknife test
+rejected 13.1\%--20.7\% with identical gap distributions, and a true
+1.25-fold gap effect in that arm was masked (5.0\%--6.4\% rejection
+against 17.2\%--31.9\% with independent dropout). The same dependence in
+both arms (\(\alpha = 1\)) left the size at 5.3\%--6.0\%.
+
 \subsection{Related software}\label{related-software}
 
 \texttt{survrec} provides WC and PSH estimators \citep{survrec}.
@@ -977,7 +1086,12 @@ The package makes the subject-weighted gap-time target and its
 comparison explicit. The original WC model assumes gaps are iid
 conditional on a baseline variable and censoring is independent of both
 that variable and the gap sequence \citep{wang1999}. Persistent state
-dependence and time-of-night drift can violate those conditions.
+dependence and time-of-night drift can violate those conditions. So can
+dropout or a terminal event that shares the subject's frailty: in our
+simulations it biased the WC curve and, when it differed between arms,
+inflated the size of the comparison. Joint models of recurrent and
+terminal events \citep{liu2004} address this, at the cost of a frailty
+model.
 
 In a pilot with the same conditional gap generator in both arms,
 different recording-window lengths plus time-of-night drift changed the

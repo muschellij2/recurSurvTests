@@ -45,10 +45,13 @@ implemented and cited.
   - The all-gap checks were more powerful.
   - Our episode-trend scenario did not test their claim that disagreement
     signals non-exchangeable gaps. With gap counts independent of Z, the
-    averaged model still held and neither check rejected. A design where gap
-    counts depend on Z would be needed.
-  - A helper function is optional; users can fit to first gaps, as in the
-    scripts.
+    averaged model still held and neither check rejected.
+  - Follow-up with gap counts depending on Z
+    (`data-raw/wc-aft-informative-counts/`): the trend moved the all-gap
+    coefficient from -1.00 to -0.89 to -0.93 while the first-gap coefficient
+    stayed at -1.00, but neither check rejected above its null rate. The
+    comparison works through the coefficients, not the check p-values.
+  - `wc_coxph()` and `wc_aft()` now take `gaps = "first"`.
 
 ### Choi, Bae, Yan and Kang (2024), *Statistics and Computing* 34:117 (`s11222-024-10431-7.pdf`)
 
@@ -104,8 +107,10 @@ implemented and cited.
   - Included as an alternative in `data-raw/wc-aft-check/`, with a cure
     probability that depends on Z. The AFT check rejected 30-48% and
     `wc_ph_test()` 98-100%.
-  - Size and power of `wc_logrank()` under cure fractions remain
-    unsimulated.
+  - `data-raw/wc-logrank-cure/`: with equal 20% cure fractions,
+    `wc_logrank(rho = 0)` rejected 4.5-6.0% (jackknife) and 3.9-5.0%
+    (permutation); unequal cure fractions (10% vs 30%) were detected in
+    30-85%.
 - **Strzalkowska-Kominiak, Molanes-Lopez and Leton (2024), *SORT* 48:183-208:**
   a kernel (Beran-type) estimate of the covariate-conditional bivariate
   distribution of two consecutive gap times. It is out of scope, but bears on

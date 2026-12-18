@@ -297,7 +297,7 @@ print.wc_aft_check <- function(x, digits = max(3L, getOption("digits") - 3L),
                                ...) {
   cat("Averaged-residual check of the WC-weighted marginal gap-time AFT model\n")
   cat(sprintf(
-    "%s supremum test, %s, B = %d, subjects = %d\n\n",
+    "%s supremum test, %s\nB = %d, subjects = %d\n\n",
     if (isTRUE(x$standardize)) "Standardized" else "Unstandardized",
     x$multiplier, x$B, x$n_subjects
   ))

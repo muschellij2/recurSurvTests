@@ -245,6 +245,63 @@ unweighted fit):
   the score process) would remove the last 1–2 points but is low priority;
   the default `method` should stay the score process.
 
+### Informative gap counts, cure fraction and informative dropout (local runs, 2026-12-18)
+
+**Informative gap counts with an episode trend**
+(`data-raw/wc-aft-informative-counts/`; 1,000 null and 400 alternative
+datasets per cell, B = 200 refits)
+
+- Design: as `data-raw/wc-aft-check`, but follow-up is scaled by
+  exp(0.5 (Z - 2)), so the gap count grows with Z (mean 3.0-7.4 gaps), and
+  log T_ij = 4 - Z + kappa (j - 1) + eps, with kappa = 0, 0.2 or 0.4.
+- Mean coefficients:
+  - all gaps: -1.00 at kappa = 0, and -0.93 to -0.89 at kappa > 0;
+  - first gaps: -1.01 to -1.00 in every cell.
+- The residual checks did not react. All-gap and first-gap functional-form,
+  global and standardized checks rejected 1.0-9.2% at kappa > 0, against
+  1.8-8.6% at kappa = 0.
+- `wc_ph_test()` rejected 53-91%; the log-normal AFT null is not
+  proportional hazards.
+- Conclusion: the all-gap versus first-gap comparison suggested by Huang, Luo
+  and Follmann works through the coefficients, not the checks.
+
+**wc_logrank() with a cure fraction** (`data-raw/wc-logrank-cure/`; 2,000
+datasets per cell, B = 499 permutations)
+
+- Design: two arms, log-normal gaps with frailty (rho = 0.5), follow-up
+  U(20, 60), and 40, 100 or 200 subjects.
+
+| Scenario | jackknife rho=0 | permutation rho=0 | jackknife rho=1 |
+|---|---|---|---|
+| no cure | 4.4-7.4 | 4.2-5.2 | 4.3-5.5 |
+| 20% cure, both arms | 4.5-6.0 | 3.9-5.0 | 4.5-5.5 |
+| cure 10% vs 30% | 29.6-85.2 | 26.9-84.4 | 22.7-73.0 |
+| equal cure, B gaps x1.5 | 10.1-30.9 | 9.8-30.1 | 14.9-54.5 |
+| both | 49.8-99.2 | 47.7-99.2 | 53.9-99.5 |
+
+- An equal cure fraction does not hurt size.
+- A difference in cure fraction alone changes the WC target, so rejection
+  there is power.
+- rho = 1 has more power for gap effects under a cure fraction.
+
+**Informative dropout** (`data-raw/wc-dropout/`; 1,000 datasets per cell)
+
+- Design: dropout rate u_i^alpha / 60, where u_i is the gap-scale frailty;
+  about half of subjects drop out.
+- alpha = 0:
+  - the WC curve is unbiased (absolute bias at most 0.003);
+  - normal 95% pointwise intervals cover 95.2-99.2%, conservative at the
+    25th percentile.
+- alpha = 1: bias -0.024 to -0.032 at the 75th percentile, coverage
+  90.7-92.9%.
+- alpha = 2: bias -0.064 to -0.072, coverage 69.9-81.4%.
+- alpha = -1: bias +0.013 to +0.019.
+- Tests:
+  - alpha = 2 in one arm only: size 13.1-20.7% (rho = 0 jackknife), and a
+    1.25-fold effect is masked (5.0-6.4% vs 17.2-31.9%);
+  - alpha = 1 in one arm: size 5.8-6.1%;
+  - alpha = 1 in both arms: size 5.3-6.0%.
+
 ### AFT averaged-residual check and two-covariate PH checks (local runs, 2026-12-17)
 
 **AFT check** (`data-raw/wc-aft-check/`, `results-1000-400-200-summary.csv`).
