@@ -149,6 +149,14 @@ them, and do not reintroduce the wording they replaced.
   `data-raw/wc-logrank-cure/`, `data-raw/wc-dropout/`.
 - JHPCE arrays (results pending): `data-raw/wc-logrank-crossing/` and
   `data-raw/ss-rcif-causes/`.
+- `data-raw/benchmark/`: a benchmark interface over the cure, dropout,
+  crossing and RCIF studies.
+  - `benchmark_data()` regenerates any committed data set exactly.
+  - `run_benchmark()` runs any `function(data, cell)` on those data sets.
+  - `existing_results()` converts our committed results to a long format.
+  - `verify.R` checks the match.
+  - New study scripts should seed each replicate with
+    `set.seed(seed + 1e6 * k + r)` and be registered there.
 
 ## Status of every item
 
