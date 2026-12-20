@@ -47,8 +47,9 @@ analyses. It deliberately keeps three different scientific targets separate:
   `zhao_rank_simulation()` provides paper and PSG-like null-calibration scenarios.
 - `ss_rcif()` estimates Sivadasan-Sankaran recurrent cause-specific cumulative
   incidence functions (RCIFs).
-- `ss_rcif_equal_causes_test()` is a subject-bootstrap Wald reconstruction of
-  the Sivadasan-Sankaran/METRON equal-cause RCIF test. It is a weighted CIF
+- `ss_rcif_equal_causes_test()` is a Wald reconstruction of the
+  Sivadasan-Sankaran/METRON equal-cause RCIF test, with a subject jackknife
+  (default) or subject bootstrap covariance. It is a weighted CIF
   contrast, not a log-rank test.
 
 ## Installation

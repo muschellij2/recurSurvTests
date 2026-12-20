@@ -148,11 +148,70 @@ test_that("equal-cause RCIF test uses subject-level bootstrap", {
     status = rep(c(1, 1, 0), 4),
     cause = c("A", "B", NA, "A", "A", NA, "B", "A", NA, "B", "B", NA)
   )
-  expect_error(ss_rcif_equal_causes_test(dat, episode = "episode", B = 19), "B >= 20")
-  fit <- ss_rcif_equal_causes_test(dat, episode = "episode", B = 100, seed = 1)
+  expect_error(ss_rcif_equal_causes_test(dat, episode = "episode",
+                                          variance = "bootstrap", B = 19),
+               "B >= 20")
+  fit <- ss_rcif_equal_causes_test(dat, episode = "episode",
+                                   variance = "bootstrap", B = 100, seed = 1)
   expect_true(is.finite(fit$chisq))
   expect_gte(fit$bootstrap_success, 20)
   expect_false(fit$logrank_analogue)
+  expect_identical(fit$p.value, fit$p.value.bootstrap.wald)
+  expect_true(is.na(fit$p.value.jackknife.F))
+})
+
+test_that("equal-cause RCIF test jackknife matches a hand computation", {
+  dat <- data.frame(
+    id = rep(1:4, each = 3), episode = rep(1:3, 4),
+    gap = c(2, 3, 4, 1, 4, 3, 2, 2, 5, 1, 3, 4),
+    status = rep(c(1, 1, 0), 4),
+    cause = c("A", "B", NA, "A", "A", NA, "B", "A", NA, "B", "B", NA)
+  )
+  fit <- ss_rcif_equal_causes_test(dat, episode = "episode")
+  expect_identical(fit$variance, "jackknife")
+  expect_true(is.na(fit$p.value.bootstrap.wald))
+  qfun <- function(dd) {
+    f <- ss_rcif(dd, episode = "episode")
+    v <- recurSurvTests:::.integrated_rcif_contrast(f)
+    names(v) <- f$causes
+    (v[["A"]] - v[["B"]]) / sqrt(2)
+  }
+  q <- qfun(dat)
+  qj <- vapply(1:4, function(i) qfun(dat[dat$id != i, ]), numeric(1))
+  se <- sqrt(3 / 4 * sum((qj - mean(qj))^2))
+  expect_equal(abs(fit$contrast), abs(q), tolerance = 1e-12)
+  expect_equal(fit$chisq, (q / se)^2, tolerance = 1e-10)
+  expect_equal(fit$df2, 3)
+  expect_equal(fit$p.value, 2 * stats::pt(-abs(q / se), df = 3),
+               tolerance = 1e-10)
+
+  # A cause seen in only one subject cannot survive every delete-one refit.
+  one <- dat
+  one$cause <- ifelse(is.na(one$cause), NA, "A")
+  one$cause[2] <- "B"
+  expect_error(ss_rcif_equal_causes_test(one, episode = "episode"),
+               "variance = \"bootstrap\"")
+})
+
+test_that("ss_rcif() cause order does not depend on row order", {
+  dat <- data.frame(
+    id = rep(1:4, each = 3), episode = rep(1:3, 4),
+    gap = c(2, 3, 4, 1, 4, 3, 2, 2, 5, 1, 3, 4),
+    status = rep(c(1, 1, 0), 4),
+    cause = c("B", "A", NA, "A", "A", NA, "B", "A", NA, "B", "B", NA)
+  )
+  rev_dat <- dat[order(-dat$id, dat$episode), ]
+  f1 <- ss_rcif(dat, episode = "episode")
+  f2 <- ss_rcif(rev_dat, episode = "episode")
+  expect_identical(f1$causes, c("A", "B"))
+  expect_identical(f2$causes, c("A", "B"))
+  expect_equal(f1$curve, f2$curve)
+  t1 <- ss_rcif_equal_causes_test(dat, episode = "episode")
+  t2 <- ss_rcif_equal_causes_test(rev_dat, episode = "episode")
+  expect_equal(t1$contrast, t2$contrast)
+  fdat <- dat
+  fdat$cause <- factor(fdat$cause, levels = c("B", "A", "C"))
+  expect_identical(ss_rcif(fdat, episode = "episode")$causes, c("B", "A"))
 })
 
 test_that("input validation catches malformed subject histories", {

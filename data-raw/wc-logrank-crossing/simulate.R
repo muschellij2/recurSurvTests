@@ -26,8 +26,10 @@
 # On JHPCE, data-raw/wc-logrank-crossing/simulation.sbatch runs one cell per
 # array task (SIM_CELL = task id) and saves it to cells/; rerunning the script
 # without SIM_CELL then combines the saved cells into the raw and summary
-# files. A cell takes about 9 CPU-hours with B = 999 (the permutation curve and
-# restricted-mean tests dominate).
+# files (it stops and lists missing tasks; SIM_RUN_MISSING=1 computes them
+# in that process). There are 18 cells. An n = 50 cell takes about 9
+# CPU-hours with B = 999 and an n = 100 cell several times that (the
+# permutation curve and restricted-mean tests dominate).
 suppressMessages(pkgload::load_all(".", quiet = TRUE))
 source("data-raw/sim-progress.R")
 options(recurSurvTests.min_arm = 0, recurSurvTests.min_nu = 0,
@@ -110,6 +112,15 @@ cell_dir <- file.path(out_dir, "cells")
 dir.create(cell_dir, showWarnings = FALSE)
 only <- Sys.getenv("SIM_CELL", "")
 run_cells <- if (nzchar(only)) as.integer(only) else seq_len(nrow(cells))
+# A combine run (no SIM_CELL) must not silently compute missing cells on one
+# core: list them and stop unless SIM_RUN_MISSING=1.
+missing <- run_cells[!file.exists(file.path(
+  cell_dir, sprintf("%s-%s.rds", cells$cell[run_cells], tag)))]
+if (!nzchar(only) && length(missing) && Sys.getenv("SIM_RUN_MISSING") != "1") {
+  stop("Cells not yet computed: tasks ", paste(missing, collapse = ","),
+       ". Submit them with\n  sbatch --array=", paste(missing, collapse = ","),
+       " data-raw/wc-logrank-crossing/simulation.sbatch\nor set SIM_RUN_MISSING=1.")
+}
 res <- list()
 for (k in run_cells) {
   cell_file <- file.path(cell_dir, sprintf("%s-%s.rds", cells$cell[k], tag))

@@ -2,7 +2,7 @@
 % Please edit documentation in R/metron_test.R
 \name{ss_rcif_equal_causes_test}
 \alias{ss_rcif_equal_causes_test}
-\title{Bootstrap equal-cause test for recurrent cumulative-incidence functions}
+\title{Equal-cause test for recurrent cumulative-incidence functions}
 \usage{
 ss_rcif_equal_causes_test(
   data,
@@ -16,6 +16,7 @@ ss_rcif_equal_causes_test(
   survival_side = c("right", "left"),
   tau = Inf,
   weight = NULL,
+  variance = c("jackknife", "bootstrap"),
   B = 999,
   seed = NULL,
   cif_method = c("paper", "exponential_decrement")
@@ -48,22 +49,32 @@ curve returning one weight per event time, or a numeric vector with one
 value per event time. A function is recommended for bootstrap analyses
 because bootstrap event-time grids can vary.}
 
-\item{B}{Number of subject-level bootstrap replicates. At least 20 are
-required; 999 or more are recommended for analysis.}
+\item{variance}{How to estimate the covariance of the contrasts.
+\code{"jackknife"} (default) refits with each subject left out once and refers
+the Wald statistic to an F distribution (Hotelling form); \code{"bootstrap"}
+resamples subjects \code{B} times. The bootstrap underestimated the variance
+by about 20\% in simulation (size about 7.7\% at the 5\% level); the
+jackknife reduced the size to about 6\% (see Details).}
 
-\item{seed}{Optional random-number seed.}
+\item{B}{Number of subject-level bootstrap replicates for
+\code{variance = "bootstrap"}. At least 20 are required; 999 or more are
+recommended for analysis. Ignored by the jackknife.}
+
+\item{seed}{Optional random-number seed (bootstrap only).}
 
 \item{cif_method}{Passed to \code{\link[=ss_rcif]{ss_rcif()}}.}
 }
 \value{
 A list containing the observed integrated contrasts, Helmert contrast
-vector, Wald chi-square statistic, effective degrees of freedom, asymptotic
-and bootstrap-calibrated p-values, bootstrap diagnostics, covariance matrix,
-and the fitted RCIF object.
+vector, Wald chi-square statistic, its rank \code{df}, the reported \code{p.value}
+(jackknife F or bootstrap-calibrated, according to \code{variance}), the
+chi-square p-value, the other p-value fields (\code{NA} when not computed),
+resampling diagnostics, covariance matrix, and the fitted RCIF object.
 }
 \description{
 Constructs integrated cause-specific RCIF contrasts and estimates their
-covariance by resampling subjects with replacement. The resulting quadratic
+covariance at the subject level, by a delete-one-subject jackknife (the
+default) or by resampling subjects with replacement. The resulting quadratic
 form is a transparent Wald reconstruction of the equal-cause test described
 by Sivadasan and Sankaran.
 }
@@ -75,7 +86,22 @@ the formulation used here.
 This implementation should be treated as a \strong{reconstruction}, not as an
 exact reproduction of unpublished author software. The published appendix
 motivates integrated contrasts of \code{F_l - F/k}, while the covariance here is
-estimated transparently by subject-level bootstrap.
+estimated transparently at the subject level.
+
+With unit weights and \code{tau = Inf} the integrated contrast for cause \code{l} is
+\code{F_l(t_max) - F(t_max)/k}, a comparison at the last event time. Cause curves
+that cross can meet there, so set \code{tau} in advance to target a window of
+interest.
+
+With \code{variance = "jackknife"} the covariance of the \code{k} contrasts is
+\code{(n - 1)/n} times the sum of squared deviations of the \code{n} delete-one
+estimates. For r Helmert contrasts (r is \code{k - 1} or the numerical rank)
+the statistic W is referred to r(n - 1)/(n - r) times an
+\code{F(r, n - r)} variable, which is \code{t(n - 1)^2} for two causes. In a simulation
+with two causes and 50 to 200 subjects (\verb{data-raw/ss-rcif-causes/}), the
+subject bootstrap gave sizes of 7.3-8.3\% at the 5\% level and the jackknife
+5.0-8.0\% (mean 6.2\%). Every delete-one fit must contain all causes; when a
+cause occurs in only one subject, use the bootstrap.
 }
 \examples{
 \donttest{
@@ -86,7 +112,9 @@ dat <- data.frame(
   status = rep(c(1, 1, 0), 4),
   cause = c("A", "B", NA, "A", "A", NA, "B", "A", NA, "B", "B", NA)
 )
-ss_rcif_equal_causes_test(dat, episode = "episode", B = 999, seed = 1)
+ss_rcif_equal_causes_test(dat, episode = "episode")
+ss_rcif_equal_causes_test(dat, episode = "episode", variance = "bootstrap",
+                          B = 999, seed = 1)
 }
 
 }

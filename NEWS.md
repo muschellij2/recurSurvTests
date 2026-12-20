@@ -22,6 +22,19 @@
   proportional change. Calibration tables from the HPC runs are in the help
   pages of `wc_logrank()`, `wc_fh_test()`, `wc_maxcombo_test()`,
   `wc_rmst_test()` and `wc_curve_test()`.
+* `ss_rcif_equal_causes_test()` gains `variance = c("jackknife", "bootstrap")`
+  and defaults to a delete-one-subject jackknife covariance with an F
+  reference (`t(n - 1)^2` for two causes), reported as `p.value`. The subject
+  bootstrap used before underestimated the variance (size 7.3-8.3% at the 5%
+  level in `data-raw/ss-rcif-causes/variance-check.R`; jackknife mean 6.2%).
+  Use `variance = "bootstrap"` to reproduce 0.0.1; its p-value is still
+  returned as `p.value.bootstrap.wald`.
+
+## Bug fixes
+
+* `ss_rcif()` orders causes by factor levels, or sorted values, instead of
+  order of appearance, so curve columns and the sign of the equal-cause
+  contrasts no longer depend on row order.
 
 ## New functions
 
@@ -59,6 +72,9 @@
   cumulative sums instead of a loop over subjects and event times (results
   agree to 1e-12; about 25 times faster), which makes
   `ss_rcif_equal_causes_test()` about 10 times faster.
+* `wc_curve_test()` and `wc_rmst_test()` permutation loops are about 25%
+  faster (column variances without `apply()`, no row-replicated matrices);
+  results unchanged.
 * Sort-based weighted-risk-set engine (about 90 times faster on PSG-sized
   data) and a faster subject bootstrap that keeps the same draws for a given
   seed.

@@ -1,7 +1,8 @@
-#' Bootstrap equal-cause test for recurrent cumulative-incidence functions
+#' Equal-cause test for recurrent cumulative-incidence functions
 #'
 #' Constructs integrated cause-specific RCIF contrasts and estimates their
-#' covariance by resampling subjects with replacement. The resulting quadratic
+#' covariance at the subject level, by a delete-one-subject jackknife (the
+#' default) or by resampling subjects with replacement. The resulting quadratic
 #' form is a transparent Wald reconstruction of the equal-cause test described
 #' by Sivadasan and Sankaran.
 #'
@@ -21,14 +22,22 @@
 #'   curve returning one weight per event time, or a numeric vector with one
 #'   value per event time. A function is recommended for bootstrap analyses
 #'   because bootstrap event-time grids can vary.
-#' @param B Number of subject-level bootstrap replicates. At least 20 are
-#'   required; 999 or more are recommended for analysis.
-#' @param seed Optional random-number seed.
+#' @param variance How to estimate the covariance of the contrasts.
+#'   `"jackknife"` (default) refits with each subject left out once and refers
+#'   the Wald statistic to an F distribution (Hotelling form); `"bootstrap"`
+#'   resamples subjects `B` times. The bootstrap underestimated the variance
+#'   by about 20% in simulation (size about 7.7% at the 5% level); the
+#'   jackknife reduced the size to about 6% (see Details).
+#' @param B Number of subject-level bootstrap replicates for
+#'   `variance = "bootstrap"`. At least 20 are required; 999 or more are
+#'   recommended for analysis. Ignored by the jackknife.
+#' @param seed Optional random-number seed (bootstrap only).
 #'
 #' @return A list containing the observed integrated contrasts, Helmert contrast
-#'   vector, Wald chi-square statistic, effective degrees of freedom, asymptotic
-#'   and bootstrap-calibrated p-values, bootstrap diagnostics, covariance matrix,
-#'   and the fitted RCIF object.
+#'   vector, Wald chi-square statistic, its rank `df`, the reported `p.value`
+#'   (jackknife F or bootstrap-calibrated, according to `variance`), the
+#'   chi-square p-value, the other p-value fields (`NA` when not computed),
+#'   resampling diagnostics, covariance matrix, and the fitted RCIF object.
 #'
 #' @details
 #' The null hypothesis is that the cause-specific recurrent cumulative-incidence
@@ -38,7 +47,22 @@
 #' This implementation should be treated as a **reconstruction**, not as an
 #' exact reproduction of unpublished author software. The published appendix
 #' motivates integrated contrasts of `F_l - F/k`, while the covariance here is
-#' estimated transparently by subject-level bootstrap.
+#' estimated transparently at the subject level.
+#'
+#' With unit weights and `tau = Inf` the integrated contrast for cause `l` is
+#' `F_l(t_max) - F(t_max)/k`, a comparison at the last event time. Cause curves
+#' that cross can meet there, so set `tau` in advance to target a window of
+#' interest.
+#'
+#' With `variance = "jackknife"` the covariance of the `k` contrasts is
+#' `(n - 1)/n` times the sum of squared deviations of the `n` delete-one
+#' estimates. For r Helmert contrasts (r is `k - 1` or the numerical rank)
+#' the statistic W is referred to r(n - 1)/(n - r) times an
+#' `F(r, n - r)` variable, which is `t(n - 1)^2` for two causes. In a simulation
+#' with two causes and 50 to 200 subjects (`data-raw/ss-rcif-causes/`), the
+#' subject bootstrap gave sizes of 7.3-8.3% at the 5% level and the jackknife
+#' 5.0-8.0% (mean 6.2%). Every delete-one fit must contain all causes; when a
+#' cause occurs in only one subject, use the bootstrap.
 #'
 #' @references
 #' Sisuma MS, Sankaran PG (2022). Non-parametric test of recurrent cumulative
@@ -59,7 +83,9 @@
 #'   status = rep(c(1, 1, 0), 4),
 #'   cause = c("A", "B", NA, "A", "A", NA, "B", "A", NA, "B", "B", NA)
 #' )
-#' ss_rcif_equal_causes_test(dat, episode = "episode", B = 999, seed = 1)
+#' ss_rcif_equal_causes_test(dat, episode = "episode")
+#' ss_rcif_equal_causes_test(dat, episode = "episode", variance = "bootstrap",
+#'                           B = 999, seed = 1)
 #' }
 #'
 #' @export
@@ -75,10 +101,12 @@ ss_rcif_equal_causes_test <- function(
     survival_side = c("right", "left"),
     tau = Inf,
     weight = NULL,
+    variance = c("jackknife", "bootstrap"),
     B = 999,
     seed = NULL,
     cif_method = c("paper", "exponential_decrement")) {
-  if (B < 20) {
+  variance <- match.arg(variance)
+  if (variance == "bootstrap" && B < 20) {
     stop("Use B >= 20; B=999 or more is recommended")
   }
 
@@ -91,19 +119,22 @@ ss_rcif_equal_causes_test <- function(
     stop("Missing cause column: ", cause)
   }
 
-  fit <- ss_rcif(
-    d,
-    id = id,
-    gap = gap,
-    status = status,
-    cause = cause,
-    episode = episode,
-    subject_weight = subject_weight,
-    cause_weighting = cause_weighting,
-    survival_side = survival_side,
-    tau = tau,
-    cif_method = cif_method
-  )
+  fit_one <- function(dd) {
+    ss_rcif(
+      dd,
+      id = id,
+      gap = gap,
+      status = status,
+      cause = cause,
+      episode = episode,
+      subject_weight = subject_weight,
+      cause_weighting = cause_weighting,
+      survival_side = survival_side,
+      tau = tau,
+      cif_method = cif_method
+    )
+  }
+  fit <- fit_one(d)
 
   v <- .integrated_rcif_contrast(fit, weight)
   levels <- fit$causes
@@ -111,91 +142,106 @@ ss_rcif_equal_causes_test <- function(
   C <- .helmert_rows(k)
   q <- as.vector(C %*% v)
 
-  if (!is.null(seed)) {
-    set.seed(seed)
-  }
-
-  boot_v <- matrix(NA_real_, B, k)
-  failures <- 0L
-
-  for (b in seq_len(B)) {
-    db <- .cluster_bootstrap_df(d, id)
-    ans <- try({
-      fb <- ss_rcif(
-        db,
-        id = id,
-        gap = gap,
-        status = status,
-        cause = cause,
-        episode = episode,
-        subject_weight = subject_weight,
-        cause_weighting = cause_weighting,
-        survival_side = survival_side,
-        tau = tau,
-        cif_method = cif_method
-      )
-
-      if (!setequal(as.character(fb$causes), as.character(levels))) {
-        stop("cause absent")
-      }
-
-      if (!is.null(weight) && !is.function(weight) &&
-          length(weight) != nrow(fb$curve)) {
-        stop("numeric weight incompatible with bootstrap grid; use callable weight")
-      }
-
-      vb0 <- .integrated_rcif_contrast(fb, weight)
-      names(vb0) <- as.character(fb$causes)
-      as.numeric(vb0[as.character(levels)])
-    }, silent = TRUE)
-
-    if (inherits(ans, "try-error")) {
-      failures <- failures + 1L
-    } else {
-      boot_v[b, ] <- ans
+  # Contrasts of a refit, aligned to the observed cause levels.
+  contrast_of <- function(dd) {
+    fb <- fit_one(dd)
+    if (!setequal(as.character(fb$causes), as.character(levels))) {
+      stop("cause absent")
     }
+    if (!is.null(weight) && !is.function(weight) &&
+        length(weight) != nrow(fb$curve)) {
+      stop("numeric weight incompatible with the refit grid; use callable weight")
+    }
+    vb0 <- .integrated_rcif_contrast(fb, weight)
+    names(vb0) <- as.character(fb$causes)
+    as.numeric(vb0[as.character(levels)])
   }
 
-  good <- apply(boot_v, 1, function(x) all(is.finite(x)))
-  boot_v <- boot_v[good, , drop = FALSE]
-
-  if (nrow(boot_v) < max(20, k + 5)) {
-    stop("Too few successful bootstrap replicates")
+  ids <- unique(d[[id]])
+  n <- length(ids)
+  failures <- 0L
+  if (variance == "jackknife") {
+    jk_v <- matrix(NA_real_, n, k)
+    for (i in seq_len(n)) {
+      ans <- try(contrast_of(d[d[[id]] != ids[i], , drop = FALSE]),
+                 silent = TRUE)
+      if (inherits(ans, "try-error")) {
+        stop("A delete-one-subject refit failed (", conditionMessage(
+          attr(ans, "condition")), "), for example because a cause occurs ",
+          "in only one subject; use variance = \"bootstrap\"")
+      }
+      jk_v[i, ] <- ans
+    }
+    center <- sweep(jk_v, 2, colMeans(jk_v), "-")
+    Sigma_v <- (n - 1) / n * crossprod(center)
+    n_success <- n
+  } else {
+    if (!is.null(seed)) {
+      set.seed(seed)
+    }
+    boot_v <- matrix(NA_real_, B, k)
+    for (b in seq_len(B)) {
+      ans <- try(contrast_of(.cluster_bootstrap_df(d, id)), silent = TRUE)
+      if (inherits(ans, "try-error")) {
+        failures <- failures + 1L
+      } else {
+        boot_v[b, ] <- ans
+      }
+    }
+    good <- apply(boot_v, 1, function(x) all(is.finite(x)))
+    boot_v <- boot_v[good, , drop = FALSE]
+    if (nrow(boot_v) < max(20, k + 5)) {
+      stop("Too few successful bootstrap replicates")
+    }
+    Sigma_v <- stats::cov(boot_v)
+    n_success <- nrow(boot_v)
   }
 
-  Sigma_v <- stats::cov(boot_v)
   Sigma_q <- C %*% Sigma_v %*% t(C)
   pi <- .pinv_rank(Sigma_q)
 
-  if (!pi$rank) {
-    stat <- NA_real_
-    pchi <- NA_real_
-    pboot <- NA_real_
-  } else {
+  stat <- NA_real_
+  pchi <- NA_real_
+  pboot <- NA_real_
+  pF <- NA_real_
+  df2 <- NA_real_
+  if (pi$rank) {
+    r <- pi$rank
     stat <- as.numeric(t(q) %*% pi$inv %*% q)
-    pchi <- stats::pchisq(stat, df = pi$rank, lower.tail = FALSE)
-
-    center <- sweep(boot_v, 2, colMeans(boot_v), "-")
-    qb <- center %*% t(C)
-    bstat <- rowSums((qb %*% pi$inv) * qb)
-    pboot <- (1 + sum(bstat >= stat)) / (length(bstat) + 1)
+    pchi <- stats::pchisq(stat, df = r, lower.tail = FALSE)
+    if (variance == "jackknife") {
+      df2 <- n - r
+      if (df2 > 0) {
+        pF <- stats::pf(stat * df2 / (r * (n - 1)), r, df2, lower.tail = FALSE)
+      }
+    } else {
+      center <- sweep(boot_v, 2, colMeans(boot_v), "-")
+      qb <- center %*% t(C)
+      bstat <- rowSums((qb %*% pi$inv) * qb)
+      pboot <- (1 + sum(bstat >= stat)) / (length(bstat) + 1)
+    }
   }
 
   list(
-    method = paste(
+    method = paste0(
       "Sivadasan/Sankaran METRON RCIF equal-causes test",
-      "(bootstrap reconstruction)"
+      " (Wald reconstruction, subject ", variance, " covariance)"
     ),
     null = "F_1(t)=...=F_k(t)=F(t)/k",
     logrank_analogue = FALSE,
+    variance = variance,
     v = stats::setNames(v, as.character(levels)),
     contrast = q,
     chisq = stat,
     df = pi$rank,
+    df2 = df2,
+    p.value = if (variance == "jackknife") pF else pboot,
+    p.value.jackknife.F = pF,
     p.value.chisq = pchi,
     p.value.bootstrap.wald = pboot,
-    bootstrap_success = nrow(boot_v),
-    bootstrap_failures = failures,
+    n_subjects = n,
+    bootstrap_success = if (variance == "bootstrap") n_success else NA_integer_,
+    bootstrap_failures = if (variance == "bootstrap") failures else NA_integer_,
     cov_v = Sigma_v,
     fit = fit
   )

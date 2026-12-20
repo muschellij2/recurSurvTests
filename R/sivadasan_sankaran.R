@@ -81,7 +81,14 @@ ss_rcif <- function(data, id = "id", gap = "gap", status = "status",
     stop("cause must be non-missing on completed-event rows")
   }
 
-  levels <- unique(d[[cause]][d[[status]] == 1 & !is.na(d[[cause]])])
+  # Causes in a fixed order (factor levels, else sorted), so the curve columns
+  # and the sign of contrasts do not depend on row order.
+  observed_causes <- d[[cause]][d[[status]] == 1 & !is.na(d[[cause]])]
+  levels <- if (is.factor(observed_causes)) {
+    levels(droplevels(observed_causes))
+  } else {
+    sort(unique(observed_causes))
+  }
   if (length(levels) < 2) {
     stop("At least two recurrent event causes are required")
   }

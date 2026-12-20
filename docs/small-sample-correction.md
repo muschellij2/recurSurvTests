@@ -302,6 +302,85 @@ datasets per cell, B = 499 permutations)
   - alpha = 1 in one arm: size 5.8-6.1%;
   - alpha = 1 in both arms: size 5.3-6.0%.
 
+### RCIF cause patterns (JHPCE job 38451097, 2026-12-20)
+
+Script `data-raw/ss-rcif-causes/simulate.R`; results
+`results-1000-499-summary.csv` (1000 reps, B = 499). Pooled gaps are
+log-normal(2, 1) in every scenario; a completed gap ends in cause A with
+probability expit(b0 + b1 (log t - 2)). About 6.2 gap records per subject.
+
+- **Estimators.**
+  - (shared, paper), the default: absolute bias at most 0.013 at n = 50 and
+    0.004 at n = 200. Probability-conservation error max_t |F_A + F_B - (1 - S)|
+    averages 0.022, 0.014 and 0.009 at n = 50, 100 and 200 (about
+    1/sqrt(n)). Increments are additive (additivity error 0).
+  - (shared, exponential_decrement): absolute bias at most 0.004;
+    conservation exact (about 1e-16); additive.
+  - (literal_eq15, paper): biased by +0.06 to +0.15 except in the rare
+    scenario, and the bias does not shrink with n. Conservation error
+    0.26-0.33 (0.10-0.12 for rare); the additivity error is about 1.
+    This confirms the AGENTS.md caveat: keep `literal_eq15` as a
+    sensitivity option only.
+- **Equal-cause test** (`ss_rcif_equal_causes_test()`, default tau = Inf):
+  - null (equal): 7.3, 8.9 and 6.8% (bootstrap Wald; chi-square 7.5, 9.1,
+    7.5%) at n = 50, 100, 200. The excess does not shrink with n; p-values
+    fail a KS test for uniformity at every n.
+  - unequal (60:40): 70.9, 91.0, 99.6%. Rare cause A (10%): 100%.
+  - crossing (b1 = 1.5): 10.9-12.1%. The default contrast is
+    sum_t (dF_A - dF/2) = F_A(t_max) - F(t_max)/2, the difference at the
+    **last** event time; crossing curves nearly meet there, so this is close
+    to a null, and the test cannot see the crossing.
+  - Observed cause fractions differ from the target: in crossing only 34%
+    of completed gaps are cause A (short gaps are observed more often),
+    although F_A(inf) = F_B(inf) = 0.5.
+
+#### Why the test is oversized (local check, 2026-12-20)
+
+`data-raw/ss-rcif-causes/variance-check.R` compares, on the same data, the
+Monte Carlo SD of the contrast with the subject-bootstrap SE (as shipped)
+and a delete-one-subject jackknife SE. Results:
+`variance-check-400-199-summary.csv` (400 reps, B = 199, seed 20261225;
+68 min on 5 cores). Equal-cause null, n in {50, 100, 200} x tau in
+{Inf, 15}:
+
+- bootstrap SE too small: SD / mean SE = 1.06-1.12 (mean 1.10); size
+  7.3-8.3% (bootstrap Wald) and 7.5-9.0% (chi-square), mean 7.7% and 8.1%;
+- jackknife SE closer: SD / mean SE = 1.01-1.09 (mean 1.04); jackknife Wald
+  with t(n - 1) rejects 5.0-8.0% (mean 6.2%);
+- neither improves with n (the n = 200, tau = 15 cell is the worst for the
+  jackknife, 8.0%). MC SE of each rate is about 1.1 points and of each SD
+  ratio about 3.5%.
+- Crossing at n = 100: tau = Inf rejects 10.0% (bootstrap) and 7.5%
+  (jackknife), a weak signal because the curves nearly meet at the last
+  event time; tau = 15 rejects 94-95% with every variance.
+
+Interpretation: the shipped bootstrap underestimates the variance by about
+20% (10% on the SE scale). The jackknife removes most of that and is
+cheaper (n refits rather than B). A remaining ~4% SE deficit suggests a
+small-sample correction (for example an HC3-style inflation or the
+effective-df t reference used by `wc_logrank()`). Scratch pilots (different
+seeds) looked better (jackknife mean 5.0%); do not cite them.
+
+Separate issue (fixed 2026-12-20): `ss_rcif()` ordered causes by first
+appearance in the data, so the sign of the returned `contrast` and the
+column order of `curve` depended on row order. It now uses factor levels or
+sorted values. The test statistic was unaffected.
+
+#### Jackknife default and 1000-replicate rerun (2026-12-20)
+
+- `ss_rcif_equal_causes_test()` now has `variance = c("jackknife",
+  "bootstrap")`, jackknife by default: covariance (n - 1)/n times the sum of
+  squared deviations of the delete-one estimates, and W referred to
+  r(n - 1)/(n - r) F(r, n - r) (t(n - 1)^2 for two causes). The bootstrap
+  path reproduces the old p-values for the same seed.
+- `data-raw/ss-rcif-causes/jackknife.R` (+ `jackknife.sbatch`, 12 array
+  tasks on JHPCE) reruns all 12 cells with the jackknife on exactly the data
+  of `results-1000-499-raw.rds` (checked on 9 replicates), at tau = Inf and
+  tau = 15, and pairs each p-value with the committed bootstrap one.
+  Results pending: `results-jackknife-1000-summary.csv`.
+- Remaining excess (about 1 point at 400 reps) may need a small-sample
+  correction; decide after the 1000-replicate rerun.
+
 ### AFT averaged-residual check and two-covariate PH checks (local runs, 2026-12-17)
 
 **AFT check** (`data-raw/wc-aft-check/`, `results-1000-400-200-summary.csv`).

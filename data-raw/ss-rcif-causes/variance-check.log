@@ -1,0 +1,30 @@
+Loading required package: colorout
+Warning message:
+package ‘testthat’ was built under R version 4.4.1 
+cell 1/8 done (3.7 min)
+cell 2/8 done (11.1 min)
+cell 3/8 done (28.9 min)
+cell 4/8 done (32.2 min)
+cell 5/8 done (39.2 min)
+cell 6/8 done (56.7 min)
+cell 7/8 done (62.5 min)
+cell 8/8 done (68.4 min)
+ scenario   n tau reps   sd_q mean_se_boot mean_se_jk ratio_boot ratio_jk
+    equal  50 Inf  400 0.0572       0.0516     0.0568      1.109    1.007
+    equal 100 Inf  400 0.0429       0.0389     0.0420      1.101    1.020
+    equal 200 Inf  400 0.0323       0.0290     0.0309      1.115    1.046
+    equal  50  15  400 0.0467       0.0425     0.0448      1.098    1.044
+    equal 100  15  400 0.0328       0.0311     0.0320      1.055    1.027
+    equal 200  15  400 0.0247       0.0224     0.0227      1.105    1.090
+ crossing 100 Inf  400 0.0442       0.0434     0.0457      1.018    0.968
+ crossing 100  15  400 0.0338       0.0342     0.0349      0.987    0.968
+ rej_boot rej_chisq rej_jk_t
+     7.75      7.50     5.00
+     7.75      8.50     5.50
+     8.25      8.00     6.50
+     7.50      7.75     5.50
+     7.25      7.75     6.75
+     7.50      9.00     8.00
+    10.00     11.00     7.50
+    94.00     95.25    95.00
+Done in 68.4 min

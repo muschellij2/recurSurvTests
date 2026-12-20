@@ -75,9 +75,15 @@ pooled process. The package therefore defaults to `cause_weighting = "shared"`
 and provides `"literal_eq15"` as a sensitivity/reproduction option.
 
 ### `ss_rcif_equal_causes_test()`
-Subject-level bootstrap Wald reconstruction of the equal-cause RCIF test. This
-should be described as a reconstruction unless validated directly against author
-code or published numerical examples.
+Subject-level Wald reconstruction of the equal-cause RCIF test. Since
+2026-12-20 the covariance defaults to a delete-one-subject jackknife with an
+F(r, n - r) reference (`variance = "jackknife"`); the subject bootstrap
+(`variance = "bootstrap"`) underestimated the variance by about 20% and gave
+7-9% size at 5% (`data-raw/ss-rcif-causes/`). With unit weights and
+`tau = Inf` the contrast compares the curves at the last event time, so it has
+little power when cause curves cross; choose `tau` in advance. This should be
+described as a reconstruction unless validated directly against author code or
+published numerical examples.
 
 ## Existing software discussed
 

@@ -15,8 +15,9 @@
 #'   is the recurrent gap-time log-rank analogue.
 #' * [ss_rcif()] for the Sivadasan-Sankaran recurrent cumulative-incidence
 #'   estimator.
-#' * [ss_rcif_equal_causes_test()] for a subject-bootstrap Wald reconstruction
-#'   of the equal-cause recurrent cumulative-incidence test.
+#' * [ss_rcif_equal_causes_test()] for a subject-level (jackknife or
+#'   bootstrap) Wald reconstruction of the equal-cause recurrent
+#'   cumulative-incidence test.
 #'
 #' @section Data convention:
 #' Input data are in long format with one row per observed gap. Within each

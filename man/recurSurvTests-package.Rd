@@ -22,8 +22,9 @@ recurrent survival curve (the pooled gap-record Kaplan--Meier curve).
 is the recurrent gap-time log-rank analogue.
 \item \code{\link[=ss_rcif]{ss_rcif()}} for the Sivadasan-Sankaran recurrent cumulative-incidence
 estimator.
-\item \code{\link[=ss_rcif_equal_causes_test]{ss_rcif_equal_causes_test()}} for a subject-bootstrap Wald reconstruction
-of the equal-cause recurrent cumulative-incidence test.
+\item \code{\link[=ss_rcif_equal_causes_test]{ss_rcif_equal_causes_test()}} for a subject-level (jackknife or
+bootstrap) Wald reconstruction of the equal-cause recurrent
+cumulative-incidence test.
 }
 }
 \section{Data convention}{

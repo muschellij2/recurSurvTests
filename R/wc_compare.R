@@ -242,14 +242,16 @@
   dNt <- colSums(dN)
   dl <- ifelse(Rt > 0, dNt / ifelse(Rt > 0, Rt, 1), 0)
   S <- cumprod(pmax(0, 1 - dl))
-  Rm <- matrix(Rt, ng, nt, byrow = TRUE) - R
-  dNm <- matrix(dNt, ng, nt, byrow = TRUE) - dN
+  # rep(x, each = ng) recycles a length-nt vector across the rows of an
+  # ng x nt matrix, as matrix(x, ng, nt, byrow = TRUE) does, without the copy.
+  Rm <- rep(Rt, each = ng) - R
+  dNm <- rep(dNt, each = ng) - dN
   ok <- Rm > 1e-12
   dlm <- matrix(0, ng, nt)
   dlm[ok] <- dNm[ok] / Rm[ok]
   Sm <- pmax(1 - dlm, 0)
   for (j in seq_len(nt)[-1]) Sm[, j] <- Sm[, j - 1] * Sm[, j]
-  X <- ng * matrix(S, ng, nt, byrow = TRUE) - (ng - 1) * Sm
+  X <- ng * rep(S, each = ng) - (ng - 1) * Sm
   list(S = S, S_left = c(1, utils::head(S, -1)), X = X, Rbar = Rt / ng, n = ng)
 }
 
@@ -266,7 +268,7 @@
   sv <- sqrt(v)
   one <- function(X) {
     n <- nrow(X)
-    Xc <- sweep(X, 2, colMeans(X), "-") * rep(sv, each = n)
+    Xc <- (X - rep(colMeans(X), each = n)) * rep(sv, each = n)
     Gm <- tcrossprod(Xc) / (n - 1)
     a <- sum(Gm^2)              # tr(Sigma_hat^2)
     t1 <- sum(diag(Gm))         # tr(Sigma_hat)
@@ -293,6 +295,15 @@
        p.value = stats::pchisq(Tobs / beta, dd, lower.tail = FALSE))
 }
 
+#' Column variances (same as apply(X, 2, stats::var), without the loop)
+#' @keywords internal
+#' @noRd
+.wcc_colvar <- function(X) {
+  n <- nrow(X)
+  if (n < 2) return(rep(NA_real_, ncol(X)))
+  colSums((X - rep(colMeans(X), each = n))^2) / (n - 1)
+}
+
 #' All two-group curve summaries for one labelling
 #' @keywords internal
 #' @noRd
@@ -302,7 +313,7 @@
   p0 <- .wcc_pseudo(prep$R[i0, , drop = FALSE], prep$dN[i0, , drop = FALSE])
   p1 <- .wcc_pseudo(prep$R[i1, , drop = FALSE], prep$dN[i1, , drop = FALSE])
   D <- p1$S - p0$S
-  v <- apply(p1$X, 2, stats::var) / p1$n + apply(p0$X, 2, stats::var) / p0$n
+  v <- .wcc_colvar(p1$X) / p1$n + .wcc_colvar(p0$X) / p0$n
   out <- list(D = D, v = v, S0 = p0$S, S1 = p1$S, p0 = p0, p1 = p1)
   if ("ks" %in% which) {
     ok <- v > 1e-12

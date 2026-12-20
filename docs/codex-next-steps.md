@@ -158,6 +158,26 @@ them, and do not reintroduce the wording they replaced.
   - New study scripts should seed each replicate with
     `set.seed(seed + 1e6 * k + r)` and be registered there.
 
+**RCIF cause-pattern results (2026-12-20)**
+
+- JHPCE job 38451097 finished: `data-raw/ss-rcif-causes/results-1000-499-summary.csv`.
+  Findings are in `docs/small-sample-correction.md`, section "RCIF cause
+  patterns". Write the paragraph in item L below.
+- `ss_rcif_equal_causes_test()` was oversized with the subject bootstrap
+  (6.8-9.1% at 5%). It now has `variance = c("jackknife", "bootstrap")`,
+  **jackknife by default** (delete-one-subject covariance, F(r, n - r)
+  reference; `p.value` is the reported p-value). Pilot comparison:
+  `data-raw/ss-rcif-causes/variance-check-400-199-summary.csv` (jackknife
+  mean size 6.2%). A 1000-replicate jackknife rerun on the same data is
+  running on JHPCE (`jackknife.R`, results
+  `results-jackknife-1000-summary.csv`).
+- `ss_rcif()` now orders causes by factor levels or sorted values (it used
+  order of appearance).
+- `wc_curve_test()` / `wc_rmst_test()` permutation loops are about 25% faster;
+  results unchanged.
+- The crossing (`wc-logrank-crossing`) study has 18 cells, but the first
+  array covered 16; cells 17-18 are being run. Item M waits for them.
+
 ## Status of every item
 
 | # | Item | Status | Inputs | Owner |
@@ -172,6 +192,8 @@ them, and do not reintroduce the wording they replaced.
 | K | Truncated null grid (run 9) in the null-grid paragraph | **Done 2026-12-16** (Codex; replication and power-cost sentences added from `data-raw/wc-logrank-truncation-power/`) | `data-raw/wc-logrank-null-grid/results-summary-tau90.csv`; findings in `docs/small-sample-correction.md` ("Truncated null grid") | Codex |
 | H | TODO 5a: real PSG workflow | **Blocked on the user**: data access (e.g. an NSRR data-use agreement) and decisions on bout and used-gap rules | — | User |
 | I | TODO 5b: state-specific RCIF | **Blocked: new code** (origin-state input to `ss_rcif()`, tests) | roadmap 5b | Claude/user; probably a later paper |
+| L | RCIF cause-pattern paragraph (Simulation section, after the RCIF estimator text) | **Ready**, except the jackknife size sentence, which waits for `results-jackknife-1000-summary.csv` | `data-raw/ss-rcif-causes/results-1000-499-summary.csv`, `variance-check-400-199-summary.csv`; "RCIF cause patterns" in `docs/small-sample-correction.md` | Codex |
+| M | Crossing and delayed effects for `wc_logrank()` | **Waiting on JHPCE results** (`data-raw/wc-logrank-crossing/results-1000-999-summary.csv`) | — | Codex after the push |
 | J | Citation checks | **Done 2026-12-16** (papers read; wording updated in code and manuscript) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
 
 Recommendation for H and I: replace both TODO markers with one or two
@@ -242,6 +264,53 @@ draft upstream report is in `docs/quantreg-crq-issue.md`; it is not sent.
   `wc_ph_test()` and `wc_diagnostics()`.
 - The `wc_curve_test()` default, now `statistic = "cvm"`.
 - That truncation (`tau`) is not applied by default.
+
+## Item L: RCIF cause patterns (ready 2026-12-20)
+
+Add one paragraph (and optionally a small table read in a chunk) after the
+existing `ss_rcif()` / `ss_rcif_equal_causes_test()` text. Read every number
+from the two CSVs named in the status table. Content:
+
+1. Design in one sentence: pooled gaps log-normal(2, 1); the cause depends on
+   gap length through expit(b0 + b1(log t - 2)); equal, unequal (60:40),
+   rare (10%) and crossing scenarios; n = 50, 100, 200; 1000 replicates.
+2. Default estimator (shared weighting): bias at most about 0.01, falling
+   with n; increments additive. Exponential decrement: conservation exact.
+3. `cause_weighting = "literal_eq15"`: bias up to about 0.15 that does not
+   shrink with n, and F_A + F_B no longer equals 1 - S. This is the
+   evidence for keeping it as a sensitivity option only. Phrase it as a
+   property of the literal reading of the printed equation, not as an error
+   by the authors.
+4. Equal-cause test. First fix the existing sentence near line 211 of the
+   manuscript ("`ss_rcif_equal_causes_test()` is a subject-bootstrap Wald
+   reconstruction ..."): the default covariance is now a delete-one-subject
+   jackknife with an F reference, and the bootstrap is an option. Then
+   report: power 71-100% for unequal and rare causes (bootstrap run); the
+   bootstrap was liberal (6.8-8.9%) because its SE is about 10% too small
+   (variance-check SD / mean SE 1.10 versus 1.04 for the jackknife). For
+   the jackknife size, use `rej_jk_tauInf` from
+   `results-jackknife-1000-summary.csv` once it is pushed (Claude will add
+   it to `docs/small-sample-correction.md`); until then leave a
+   `<!-- TODO(rcif-jk) -->` comment rather than citing the 400-replicate
+   pilot.
+5. The default contrast compares the curves at the last event time, so it
+   has little power when cause-specific curves cross (crossing: 11-12%).
+   Use `tau` to target a window (at n = 100, tau = 15 gives 94% from the
+   variance-check CSV, `rej_boot`). Recommend choosing tau in advance.
+6. Optional, one sentence: observed cause fractions are not the target. In
+   crossing 34% of completed gaps are cause A, but F_A(inf) = 0.5, because
+   short gaps are observed more often.
+
+Do not call this test a log-rank test. Add each new claim to
+`data-raw/trace-manuscript-numbers.R` and run it.
+
+## Item M: crossing / delayed effects (after the push)
+
+Once `data-raw/wc-logrank-crossing/results-1000-999-summary.csv` exists,
+Claude will summarize it in `docs/small-sample-correction.md`. Then write
+a paragraph comparing `wc_logrank()` rho = 0 and rho = 1, MaxCombo, the
+curve (Cramer-von Mises) test and the RMST permutation test under crossing
+and delayed effects, with null size. Wait for that summary.
 
 ## Item G: null grid results (run 8 done, 2026-12-16)
 
@@ -331,23 +400,21 @@ package recurSurvTests (branch manuscript-revamp). Read AGENTS.md,
 docs/manuscript-style-guide.md and docs/codex-next-steps.md first; the
 latter is your task list and its "Guardrails for Codex" section is binding.
 
-Do items F and K of docs/codex-next-steps.md (items A–E and G are already done).
-For F:
-replace the TODO(run 5) comment with the weighted-Cox / PH-check paragraph
-and a table built in a chunk that reads
-data-raw/wc-regression-validation/results-2000-60-999-14-summary.csv and
-data-raw/wc-regression-validation/results-2000-120-999-14-summary.csv, as
-described under "Item F". For K: extend the item G null-grid paragraph and
-table with the truncated results in
-data-raw/wc-logrank-null-grid/results-summary-tau90.csv, as described under
-"Item K".
+Do item L of docs/codex-next-steps.md (the RCIF cause-pattern paragraph,
+including the corrected description of ss_rcif_equal_causes_test(), whose
+default covariance is now a subject jackknife); items A-G and K are done,
+and item M waits for cluster results. Read every
+number from data-raw/ss-rcif-causes/results-1000-499-summary.csv and
+data-raw/ss-rcif-causes/variance-check-400-199-summary.csv, and add each
+claim to data-raw/trace-manuscript-numbers.R, then run it.
 
 If you add an example that uses the default inference, put
 options(recurSurvTests.min_nu = 0) in the hidden setup chunk next to the
 existing options(recurSurvTests.min_arm = 0).
 
 Every number must be read from a results file in a chunk or be traceable to
-one; do not edit R/ or data-raw/. Render the manuscript with the quarto path
+one; do not edit R/ or data-raw/, except to add claims to
+data-raw/trace-manuscript-numbers.R. Render the manuscript with the quarto path
 in the guardrails, make sure no tracked file was deleted, and finish with a
 list of every changed paragraph, every number you introduced with its source
 file, and anything you could not verify.

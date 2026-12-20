@@ -171,7 +171,10 @@ rcif$additivity_max_abs_dG
 ```
 
 The optional `ss_rcif_equal_causes_test()` integrates contrasts of
-$F_l(t)-F(t)/k$, uses Helmert contrasts, and estimates covariance by resampling
-subjects. It is a bootstrap Wald reconstruction of the METRON equal-cause RCIF
-test, not a log-rank test. For real analyses use a substantially larger `B`
-(for example, 999 or more) than would be appropriate for a quick example.
+$F_l(t)-F(t)/k$, uses Helmert contrasts, and estimates their covariance at the subject level:
+by leaving out one subject at a time (`variance = "jackknife"`, the default),
+or by resampling subjects (`variance = "bootstrap"`, with
+`B` of 999 or more for real analyses). It is a Wald reconstruction of the
+METRON equal-cause RCIF test, not a log-rank test. With `tau = Inf` it compares
+the curves at the last event time, so set `tau` in advance when cause curves
+may cross.
