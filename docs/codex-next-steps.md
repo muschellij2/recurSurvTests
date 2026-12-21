@@ -208,10 +208,11 @@ them, and do not reintroduce the wording they replaced.
 | F | Weighted Cox / PH-check results | **Done 2026-12-16** (Codex; reviewed, truth column added) | `data-raw/wc-regression-validation/results-2000-{60,120}-999-14-summary.csv`; findings in `docs/small-sample-correction.md` ("Weighted Cox and proportional-hazards checks") | Codex |
 | G | TODO 1c: subject-count × gap-count null grid | **Ready** (run 8 done) | `data-raw/wc-logrank-null-grid/results-summary.csv`; findings in `docs/small-sample-correction.md` ("Subject-count x gap-count null grid") | Codex |
 | K | Truncated null grid (run 9) in the null-grid paragraph | **Done 2026-12-16** (Codex; replication and power-cost sentences added from `data-raw/wc-logrank-truncation-power/`) | `data-raw/wc-logrank-null-grid/results-summary-tau90.csv`; findings in `docs/small-sample-correction.md` ("Truncated null grid") | Codex |
-| H | TODO 5a: real PSG example | **Ready 2026-12-21**: data shipped in the package; bout rules decided | `newcastle_bouts`; `vignettes/newcastle-psg.Rmd`; `?newcastle_bouts` | Codex |
+| H | TODO 5a: real PSG example | **Done 2026-12-21** (Codex; reviewed, one sentence fixed) | `newcastle_bouts`; `vignettes/newcastle-psg.Rmd`; `?newcastle_bouts` | Codex |
 | I | TODO 5b: state-specific RCIF | **Blocked: new code** (origin-state input to `ss_rcif()`, tests) | roadmap 5b | Claude/user; probably a later paper |
-| L | RCIF cause-pattern paragraph (Simulation section, after the RCIF estimator text) | **Ready** (jackknife rerun in: `results-jackknife-1000-summary.csv`) | `data-raw/ss-rcif-causes/results-1000-499-summary.csv`, `variance-check-400-199-summary.csv`; "RCIF cause patterns" in `docs/small-sample-correction.md` | Codex |
-| M | Crossing and delayed effects for `wc_logrank()` and the comparison tests | **Ready** | `data-raw/wc-logrank-crossing/results-1000-999-summary.csv`; "Crossing and delayed effects" in `docs/small-sample-correction.md` | Codex |
+| L | RCIF cause-pattern paragraph (Simulation section, after the RCIF estimator text) | **Done 2026-12-21** (Codex; reviewed, one sentence fixed) | `data-raw/ss-rcif-causes/results-1000-499-summary.csv`, `variance-check-400-199-summary.csv`; "RCIF cause patterns" in `docs/small-sample-correction.md` | Codex |
+| M | Crossing and delayed effects for `wc_logrank()` and the comparison tests | **Done 2026-12-21** (Codex; reviewed, one sentence fixed) | `data-raw/wc-logrank-crossing/results-1000-999-summary.csv`; "Crossing and delayed effects" in `docs/small-sample-correction.md` | Codex |
+| N | Second applied example: bladder tumour recurrences (`survival::bladder1`) | **Ready 2026-12-21** | `data-raw/benchmark-datasets/NOTES.md`, `results.csv`, `analyse.R` | Codex |
 | J | Citation checks | **Done 2026-12-16** (papers read; wording updated in code and manuscript) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
 
 Recommendation for I: replace its TODO marker with one or two sentences of
@@ -350,6 +351,35 @@ Describe rho = 1 as weighting early gap times. Do not call MaxCombo or the
 curve test a log-rank test; `wc_logrank()` is the Luo-Huang G_rho* test.
 Add each claim to `data-raw/trace-manuscript-numbers.R` and run it.
 
+## Item N: bladder tumour example (ready 2026-12-21)
+
+A short second example (one subsection, two or three chunks) after the
+Newcastle example, using `survival::bladder1` (118 subjects, three arms). It
+is the one public data set with a published gap-time analysis, and the
+package reproduces it exactly.
+
+- Convert to gap form as in `data-raw/benchmark-datasets/analyse.R` (copy
+  the conversion into a visible chunk; deaths censor the current gap; a
+  subject whose last row is a recurrence gets a zero-length censored gap,
+  the Wang-Chang and Huang-Chen convention). Two subjects with no follow-up
+  can stay for the curves and Cox fit.
+- Show WC versus pooled Kaplan-Meier medians by arm, `wc_coxph()` with
+  treatment, `number` and `size` (Breslow ties), and `wc_logrank_k()` for
+  the three arms.
+- Say, citing @huang2003, that the weighted Cox estimates and standard
+  errors equal their Table 2 to the printed three decimals. Compute the
+  package values inline; the published values may be typed once in a small
+  comparison table, with the source given in the caption.
+- One sentence from `results.csv`: the curves equal `survrec` and
+  `newTestSurvRec` to machine precision. Do not add those packages to
+  DESCRIPTION; state it as a check made in `data-raw/benchmark-datasets/`.
+- Optional, one sentence: in `frailtypack::readmission`, pooling gaps gives
+  a much smaller p-value for sex than the WC test (read both from
+  `results.csv`); death ends follow-up there, so do not present it as a
+  full example.
+- Add the claims read from `results.csv` to
+  `data-raw/trace-manuscript-numbers.R`.
+
 ## Item H: Newcastle PSG example (ready 2026-12-21)
 
 Add a short applied example, "Example: overnight sleep bouts", after the
@@ -471,57 +501,27 @@ rho = 0 cell, or add a short second table; read the numbers from
 You are working in the R package recurSurvTests on branch manuscript-revamp.
 Run git pull first. Read AGENTS.md, docs/manuscript-style-guide.md and
 docs/codex-next-steps.md. The "Guardrails for Codex" section is binding, and
-"Changes made outside Codex" lists work you must not revert.
+"Changes made outside Codex" lists work you must not revert. Items L, M and
+H are done; do not redo them.
 
-Part 1: manuscript (items L, M and H in docs/codex-next-steps.md)
-- Item L: the RCIF cause-pattern paragraph. Also correct the existing
-  sentence that calls ss_rcif_equal_causes_test() a "subject-bootstrap Wald
-  reconstruction". Its default covariance is now a delete-one-subject
-  jackknife with an F reference, and the bootstrap is an option.
-- Item M: the crossing and delayed-effects paragraph, with a small table
-  read in a chunk.
-- Item H: the Newcastle sleep-bout example, using the newcastle_bouts data
-  shipped with the package. Compute every number inline from the fits.
-- For L and M, read every number from:
-  - data-raw/ss-rcif-causes/results-1000-499-summary.csv
-  - data-raw/ss-rcif-causes/results-jackknife-1000-summary.csv
-  - data-raw/wc-logrank-crossing/results-1000-999-summary.csv
-  Do not cite the 400-replicate variance-check pilot for size.
-- In the Software section, mention wc_first_gap_test() in one sentence.
-  Make no size or power claim for it yet.
-- Do not call the METRON RCIF test, MaxCombo or the curve test a log-rank
-  test. wc_logrank() is the Luo-Huang G_rho* test.
-- Add every new claim taken from a results file to
-  data-raw/trace-manuscript-numbers.R and run it. All claims must match.
-- Render vignettes/jss-manuscript.qmd with the Quarto path given in the
-  guardrails. Then restore the tracked figures with
-  git checkout -- vignettes/jss-manuscript_files/figure-html/
-  and confirm that no tracked file was deleted.
+Do item N of docs/codex-next-steps.md: a short bladder tumour example
+(survival::bladder1) after the Newcastle example, showing that
+wc_coxph() reproduces Huang and Chen (2003) Table 2. Base it on
+data-raw/benchmark-datasets/analyse.R and NOTES.md; read numbers from
+data-raw/benchmark-datasets/results.csv or compute them inline. Add every
+claim taken from results.csv to data-raw/trace-manuscript-numbers.R and
+run it; all claims must match.
 
-Part 2: independent check (report only; do not edit R/ or data-raw/ except
-the trace script)
-1. Recompute from the CSVs every number in these sections of
-   docs/small-sample-correction.md and list any that do not match:
-   "Crossing and delayed effects", "RCIF cause patterns", "Why the test is
-   oversized" and "Jackknife default and 1000-replicate rerun".
-2. Review R/metron_test.R (the variance = "jackknife" path) and the cause
-   ordering in R/sivadasan_sankaran.R for correctness. Check the jackknife
-   scaling, the F(r, n - r) reference, the alignment of refit contrasts to
-   the observed cause levels, and the error when a delete-one refit loses a
-   cause.
-3. Review R/wc_first_gap_test.R the same way: the refits on the same
-   subjects, the jackknife scaling and F(p, n - p) reference, and the
-   multiplier bootstrap.
-4. Review data-raw/newcastle/make_newcastle.R against the bout rules in
-   ?newcastle_bouts, and report any night whose bouts look wrong.
-5. Run Rscript data-raw/benchmark/verify.R and report the result.
+Do not call the METRON RCIF test, MaxCombo or the curve test a log-rank
+test. wc_logrank() is the Luo-Huang G_rho* test. Do not edit R/ or
+data-raw/ except the trace script.
 
-Finish with:
-- every changed paragraph;
-- every number you introduced, with its source file and column (or "inline
-  from newcastle_bouts");
-- the trace-script result;
-- Part 2 findings, each with file:line and a concrete failing case, or
-  "none found";
-- anything you could not verify.
+Render vignettes/jss-manuscript.qmd with the Quarto path in the
+guardrails, then run
+git checkout -- vignettes/jss-manuscript_files/figure-html/
+and confirm no tracked file was deleted. Proofread the rendered text of
+every paragraph you changed for leftover words from replaced sentences.
+
+Finish with every changed paragraph, every number you introduced with its
+source, the trace-script result, and anything you could not verify.
 ```
