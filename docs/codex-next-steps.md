@@ -1,4 +1,4 @@
-# Next steps for Codex: manuscript TODOs (2026-12-16)
+# Next steps for Codex: manuscript TODOs (2026-12-16; updated 2026-12-21)
 
 The manuscript (`vignettes/jss-manuscript.qmd`) has five
 `<!-- TODO(roadmap ...) -->` markers, and some new results are not written
@@ -179,6 +179,23 @@ them, and do not reintroduce the wording they replaced.
   all 18 cells); findings in `docs/small-sample-correction.md`, section
   "Crossing and delayed effects". Item M is ready.
 
+**Merged 2026-12-21 (PRs #2 and #3)**
+
+- New function `wc_first_gap_test()` (PR #2): tests whether covariate
+  effects estimated from all gaps (`wc_coxph()` or `wc_aft()`) equal those
+  from first gaps only, with a delete-one-subject jackknife (F reference) by
+  default or an exponential multiplier bootstrap. A size and power
+  simulation is in progress (`data-raw/wc-first-gap-test/`); until its
+  results are committed, describe the function but make no size or power
+  claims.
+- New data (PR #3): `newcastle_bouts` and `newcastle_hypnograms`, built by
+  `data-raw/newcastle/make_newcastle.R` from the Newcastle PSG data (Zenodo
+  doi:10.5281/zenodo.1160410, CC BY 4.0; van Hees et al. 2015). Draft
+  analysis: `vignettes/newcastle-psg.Rmd`. Item H is now ready.
+- CI: the pkgdown workflow removes `jss-manuscript.qmd` and
+  `jss-supplement.qmd` before building the site (their `here::i_am()` setup
+  fails in pkgdown's temporary copy). Do not add them to `_pkgdown.yml`.
+
 ## Status of every item
 
 | # | Item | Status | Inputs | Owner |
@@ -191,16 +208,15 @@ them, and do not reintroduce the wording they replaced.
 | F | Weighted Cox / PH-check results | **Done 2026-12-16** (Codex; reviewed, truth column added) | `data-raw/wc-regression-validation/results-2000-{60,120}-999-14-summary.csv`; findings in `docs/small-sample-correction.md` ("Weighted Cox and proportional-hazards checks") | Codex |
 | G | TODO 1c: subject-count × gap-count null grid | **Ready** (run 8 done) | `data-raw/wc-logrank-null-grid/results-summary.csv`; findings in `docs/small-sample-correction.md` ("Subject-count x gap-count null grid") | Codex |
 | K | Truncated null grid (run 9) in the null-grid paragraph | **Done 2026-12-16** (Codex; replication and power-cost sentences added from `data-raw/wc-logrank-truncation-power/`) | `data-raw/wc-logrank-null-grid/results-summary-tau90.csv`; findings in `docs/small-sample-correction.md` ("Truncated null grid") | Codex |
-| H | TODO 5a: real PSG workflow | **Blocked on the user**: data access (e.g. an NSRR data-use agreement) and decisions on bout and used-gap rules | — | User |
+| H | TODO 5a: real PSG example | **Ready 2026-12-21**: data shipped in the package; bout rules decided | `newcastle_bouts`; `vignettes/newcastle-psg.Rmd`; `?newcastle_bouts` | Codex |
 | I | TODO 5b: state-specific RCIF | **Blocked: new code** (origin-state input to `ss_rcif()`, tests) | roadmap 5b | Claude/user; probably a later paper |
 | L | RCIF cause-pattern paragraph (Simulation section, after the RCIF estimator text) | **Ready** (jackknife rerun in: `results-jackknife-1000-summary.csv`) | `data-raw/ss-rcif-causes/results-1000-499-summary.csv`, `variance-check-400-199-summary.csv`; "RCIF cause patterns" in `docs/small-sample-correction.md` | Codex |
 | M | Crossing and delayed effects for `wc_logrank()` and the comparison tests | **Ready** | `data-raw/wc-logrank-crossing/results-1000-999-summary.csv`; "Crossing and delayed effects" in `docs/small-sample-correction.md` | Codex |
 | J | Citation checks | **Done 2026-12-16** (papers read; wording updated in code and manuscript) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
 
-Recommendation for H and I: replace both TODO markers with one or two
-sentences of future work in the Discussion, and drop them from this paper's
-scope. Neither is needed for the paper's claims. Both would delay submission
-by months.
+Recommendation for I: replace its TODO marker with one or two sentences of
+future work in the Discussion, and drop it from this paper's scope. It is
+not needed for the paper's claims. H is now ready (below).
 
 ## Details for the ready items
 
@@ -334,6 +350,41 @@ Describe rho = 1 as weighting early gap times. Do not call MaxCombo or the
 curve test a log-rank test; `wc_logrank()` is the Luo-Huang G_rho* test.
 Add each claim to `data-raw/trace-manuscript-numbers.R` and run it.
 
+## Item H: Newcastle PSG example (ready 2026-12-21)
+
+Add a short applied example, "Example: overnight sleep bouts", after the
+worked toy example. Base it on `vignettes/newcastle-psg.Rmd`, shortened.
+
+- Data, one paragraph: 28 adults, one PSG night each, 30-second epochs
+  (`?newcastle_bouts`). A sleep bout is a run of N1/N2/N3/R epochs between
+  sleep onset and final awakening; an awakening is at least 2 consecutive
+  wake epochs (a single wake epoch stays inside the bout). The last bout is
+  censored at the window end when the night does not end in an awakening.
+  Cite the Zenodo data set and van Hees et al. (2015) PLOS ONE,
+  doi:10.1371/journal.pone.0142533; add both bib entries (check the
+  metadata on the DOI pages; the Zenodo authors are van Hees, Charman and
+  Anderson, 2018).
+- Analyses, in this order, each in a visible chunk:
+  1. `wc_surv()` versus the pooled Kaplan–Meier median bout length;
+  2. `gap_frailty_test()`;
+  3. the group comparison (`disorder`): `wc_logrank()` with the default
+     jackknife, showing the small `nu_hat`, then the permutation
+     MaxCombo test as the pre-specified test, with the others mentioned
+     in one sentence;
+  4. `wc_aft()` with age, sex and disorder.
+- Every number inline (`` `r ` ``) from these fits. None is typed. They come
+  from package data, so they need no trace-script entry. Use `seed = 1` and
+  `B = 999` as in the vignette.
+- The hidden setup chunk already sets the `min_arm`/`min_nu` options. The
+  no-disorder group has 8 participants; say so in the text, as the
+  vignette does.
+- Keep the caveats: data-defined windows, alternating sleep and wake bouts,
+  30-second ties, pooled diagnoses. Do not claim clinical findings.
+- Update the two sentences that say a real PSG illustration needs shared
+  data (Introduction, near "a real PSG illustration requires", and the
+  Discussion, "A real PSG analysis also needs data access"). Keep the RCIF
+  origin-state point (item I) as future work.
+
 ## Item G: null grid results (run 8 done, 2026-12-16)
 
 Resolve TODO(roadmap 1c) with a table built in a chunk that reads
@@ -412,35 +463,65 @@ rho = 0 cell, or add a short second table; read the numbers from
   `/Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto render vignettes/jss-manuscript.qmd`.
   Check that tracked files under `vignettes/` (e.g. `figure-html/` PNGs) are
   not deleted by the render; restore them with `git checkout` if they are.
-- Replace H and I with Discussion sentences, unless told otherwise.
+- Replace I with Discussion sentences, unless told otherwise. H is ready.
 
 ## Prompt to paste into Codex
 
 ```text
-You are revising the JSS manuscript vignettes/jss-manuscript.qmd in the R
-package recurSurvTests (branch manuscript-revamp). Read AGENTS.md,
-docs/manuscript-style-guide.md and docs/codex-next-steps.md first; the
-latter is your task list and its "Guardrails for Codex" section is binding.
+You are working in the R package recurSurvTests on branch manuscript-revamp.
+Run git pull first. Read AGENTS.md, docs/manuscript-style-guide.md and
+docs/codex-next-steps.md. The "Guardrails for Codex" section is binding, and
+"Changes made outside Codex" lists work you must not revert.
 
-Do items L and M of docs/codex-next-steps.md: L is the RCIF cause-pattern
-paragraph, including the corrected description of
-ss_rcif_equal_causes_test(), whose default covariance is now a subject
-jackknife; M is the crossing and delayed-effects paragraph and table.
-Items A-G and K are done. Read every
-number from data-raw/ss-rcif-causes/results-1000-499-summary.csv,
-data-raw/ss-rcif-causes/results-jackknife-1000-summary.csv,
-data-raw/ss-rcif-causes/variance-check-400-199-summary.csv and
-data-raw/wc-logrank-crossing/results-1000-999-summary.csv, and add each
-claim to data-raw/trace-manuscript-numbers.R, then run it.
+Part 1: manuscript (items L, M and H in docs/codex-next-steps.md)
+- Item L: the RCIF cause-pattern paragraph. Also correct the existing
+  sentence that calls ss_rcif_equal_causes_test() a "subject-bootstrap Wald
+  reconstruction". Its default covariance is now a delete-one-subject
+  jackknife with an F reference, and the bootstrap is an option.
+- Item M: the crossing and delayed-effects paragraph, with a small table
+  read in a chunk.
+- Item H: the Newcastle sleep-bout example, using the newcastle_bouts data
+  shipped with the package. Compute every number inline from the fits.
+- For L and M, read every number from:
+  - data-raw/ss-rcif-causes/results-1000-499-summary.csv
+  - data-raw/ss-rcif-causes/results-jackknife-1000-summary.csv
+  - data-raw/wc-logrank-crossing/results-1000-999-summary.csv
+  Do not cite the 400-replicate variance-check pilot for size.
+- In the Software section, mention wc_first_gap_test() in one sentence.
+  Make no size or power claim for it yet.
+- Do not call the METRON RCIF test, MaxCombo or the curve test a log-rank
+  test. wc_logrank() is the Luo-Huang G_rho* test.
+- Add every new claim taken from a results file to
+  data-raw/trace-manuscript-numbers.R and run it. All claims must match.
+- Render vignettes/jss-manuscript.qmd with the Quarto path given in the
+  guardrails. Then restore the tracked figures with
+  git checkout -- vignettes/jss-manuscript_files/figure-html/
+  and confirm that no tracked file was deleted.
 
-If you add an example that uses the default inference, put
-options(recurSurvTests.min_nu = 0) in the hidden setup chunk next to the
-existing options(recurSurvTests.min_arm = 0).
+Part 2: independent check (report only; do not edit R/ or data-raw/ except
+the trace script)
+1. Recompute from the CSVs every number in these sections of
+   docs/small-sample-correction.md and list any that do not match:
+   "Crossing and delayed effects", "RCIF cause patterns", "Why the test is
+   oversized" and "Jackknife default and 1000-replicate rerun".
+2. Review R/metron_test.R (the variance = "jackknife" path) and the cause
+   ordering in R/sivadasan_sankaran.R for correctness. Check the jackknife
+   scaling, the F(r, n - r) reference, the alignment of refit contrasts to
+   the observed cause levels, and the error when a delete-one refit loses a
+   cause.
+3. Review R/wc_first_gap_test.R the same way: the refits on the same
+   subjects, the jackknife scaling and F(p, n - p) reference, and the
+   multiplier bootstrap.
+4. Review data-raw/newcastle/make_newcastle.R against the bout rules in
+   ?newcastle_bouts, and report any night whose bouts look wrong.
+5. Run Rscript data-raw/benchmark/verify.R and report the result.
 
-Every number must be read from a results file in a chunk or be traceable to
-one; do not edit R/ or data-raw/, except to add claims to
-data-raw/trace-manuscript-numbers.R. Render the manuscript with the quarto path
-in the guardrails, make sure no tracked file was deleted, and finish with a
-list of every changed paragraph, every number you introduced with its source
-file, and anything you could not verify.
+Finish with:
+- every changed paragraph;
+- every number you introduced, with its source file and column (or "inline
+  from newcastle_bouts");
+- the trace-script result;
+- Part 2 findings, each with file:line and a concrete failing case, or
+  "none found";
+- anything you could not verify.
 ```
