@@ -44,6 +44,16 @@
 #' Refits reuse the used-gap data and weights of the full fits; leaving a
 #' subject out does not change any other subject's \eqn{1/m^*} weight.
 #'
+#' @section Calibration:
+#' In 2,000 null data sets per cell (exchangeable gaps, gap counts that grow
+#' with the covariate, 50-200 subjects, with and without frailty;
+#' `data-raw/wc-first-gap-test/`), the default jackknife rejected 3.7-5.5% at
+#' the 5% level for the AFT model and 2.4-4.4% for the Cox model. The
+#' multiplier bootstrap with its chi-square reference rejected 5.2-6.9% (AFT)
+#' and 6.2-8.2% (Cox). Power against an episode trend was higher for the AFT
+#' model, especially with frailty. Use the jackknife; prefer `model = "aft"`
+#' to detect non-exchangeable gaps.
+#'
 #' @inheritParams wc_coxph
 #' @param model `"coxph"` for [wc_coxph()] or `"aft"` for [wc_aft()].
 #' @param variance `"jackknife"` (default) or `"multiplier"`.

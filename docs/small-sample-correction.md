@@ -302,6 +302,51 @@ datasets per cell, B = 499 permutations)
   - alpha = 1 in one arm: size 5.8-6.1%;
   - alpha = 1 in both arms: size 5.3-6.0%.
 
+### All-gap versus first-gap test (local run, 2026-12-21)
+
+`data-raw/wc-first-gap-test/` (2,000 null / 1,000 alternative replicates per
+cell, B = 200 multiplier refits; 133 min on 5 cores). Generator: the
+informative-counts design of `data-raw/wc-aft-informative-counts/`,
+Z ~ N(2, 1), log T_ij = 4 - Z + kappa (j - 1) + eps_ij, follow-up growing
+with Z so gap counts depend on Z, frailty correlation rho in {0, 0.5}, 20%
+of subjects with no event. kappa = 0 is the null (exchangeable gaps; the
+Cox model is a misspecified working model, so its cells also test that both
+fits share one projection). No fit failed.
+
+Null rejection (%) at 5%, n = 50 / 100 / 200 subjects:
+
+| rho | Cox jackknife | Cox multiplier | AFT jackknife | AFT multiplier |
+|---|---|---|---|---|
+| 0 | 3.6 / 3.7 / 4.4 | 8.2 / 7.6 / 7.6 | 5.1 / 5.0 / 5.5 | 6.9 / 5.7 / 6.1 |
+| 0.5 | 2.4 / 3.2 / 3.5 | 7.3 / 7.5 / 6.2 | 3.7 / 3.7 / 4.3 | 5.5 / 5.2 / 5.4 |
+
+Power (%) of the jackknife, n = 50 / 100 / 200:
+
+| kappa, rho | Cox | AFT |
+|---|---|---|
+| 0.2, 0 | 5.8 / 10.8 / 20.9 | 7.3 / 15.0 / 26.4 |
+| 0.4, 0 | 8.0 / 19.2 / 40.7 | 9.5 / 22.6 / 43.5 |
+| 0.2, 0.5 | 4.1 / 5.8 / 9.9 | 11.0 / 25.0 / 49.8 |
+| 0.4, 0.5 | 5.5 / 13.6 / 22.8 | 14.2 / 39.3 / 70.1 |
+
+Findings:
+
+- The jackknife F reference is the right default: AFT 3.7-5.5%, Cox
+  2.4-4.4% (conservative). Referring the jackknife Wald statistic to a
+  chi-square instead adds at most 0.6 points under the null.
+- The multiplier bootstrap with a chi-square reference over-rejects, most
+  for Cox (6.2-8.2%), so it stays an option only.
+- The mean Cox difference under the null is -0.035 at n = 50 and -0.004 at
+  n = 200: finite-sample bias of the first-gap fit, which has one gap per
+  subject. The AFT difference is within 0.006 of zero throughout.
+- The AFT version has more power, and the gap widens with frailty (70% vs
+  23% at kappa = 0.4, rho = 0.5, n = 200). With frailty the Cox all-gap and
+  first-gap coefficients move together, so their difference is small.
+- Power is modest at 50 subjects (under 15%). The test detects
+  non-exchangeability only with a strong trend or a large sample; a
+  non-significant result does not show that gaps are exchangeable (as the
+  help page says).
+
 ### Crossing and delayed effects (JHPCE, 2026-12-21)
 
 Script `data-raw/wc-logrank-crossing/simulate.R`; results

@@ -196,6 +196,18 @@ them, and do not reintroduce the wording they replaced.
   `jss-supplement.qmd` before building the site (their `here::i_am()` setup
   fails in pkgdown's temporary copy). Do not add them to `_pkgdown.yml`.
 
+**Later on 2026-12-21**
+
+- `wc_first_gap_test()` simulation finished (`data-raw/wc-first-gap-test/`,
+  findings in `docs/small-sample-correction.md`, "All-gap versus first-gap
+  test"). Item O below.
+- Two- and K-group functions now take the reference group as the first
+  factor level (or smallest value), not the lowest-id subject's group.
+  Two-sided p-values are unchanged. If the manuscript states a direction
+  ("group 1 minus group 0", "first appearance"), check it.
+- The jackknife of the FH, MaxCombo, stratified and trend tests is now
+  computed without refits (identical results, about 20x faster).
+
 ## Status of every item
 
 | # | Item | Status | Inputs | Owner |
@@ -212,6 +224,7 @@ them, and do not reintroduce the wording they replaced.
 | I | TODO 5b: state-specific RCIF | **Blocked: new code** (origin-state input to `ss_rcif()`, tests) | roadmap 5b | Claude/user; probably a later paper |
 | L | RCIF cause-pattern paragraph (Simulation section, after the RCIF estimator text) | **Done 2026-12-21** (Codex; reviewed, one sentence fixed) | `data-raw/ss-rcif-causes/results-1000-499-summary.csv`, `variance-check-400-199-summary.csv`; "RCIF cause patterns" in `docs/small-sample-correction.md` | Codex |
 | M | Crossing and delayed effects for `wc_logrank()` and the comparison tests | **Done 2026-12-21** (Codex; reviewed, one sentence fixed) | `data-raw/wc-logrank-crossing/results-1000-999-summary.csv`; "Crossing and delayed effects" in `docs/small-sample-correction.md` | Codex |
+| O | `wc_first_gap_test()` size and power (one paragraph, Simulation section) | **Ready 2026-12-21** | `data-raw/wc-first-gap-test/results-2000-1000-200-summary.csv`; "All-gap versus first-gap test" in `docs/small-sample-correction.md` | Codex |
 | N | Second applied example: bladder tumour recurrences (`survival::bladder1`) | **Ready 2026-12-21** | `data-raw/benchmark-datasets/NOTES.md`, `results.csv`, `analyse.R` | Codex |
 | J | Citation checks | **Done 2026-12-16** (papers read; wording updated in code and manuscript) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
 
@@ -350,6 +363,22 @@ simulation section near the power results. Content:
 Describe rho = 1 as weighting early gap times. Do not call MaxCombo or the
 curve test a log-rank test; `wc_logrank()` is the Luo-Huang G_rho* test.
 Add each claim to `data-raw/trace-manuscript-numbers.R` and run it.
+
+## Item O: all-gap versus first-gap test (ready 2026-12-21)
+
+One paragraph in the Simulation section, near the regression-check results,
+read from `data-raw/wc-first-gap-test/results-2000-1000-200-summary.csv`
+(columns `rej_cox_jk`, `rej_cox_mult`, `rej_aft_jk`, `rej_aft_mult`; values
+are proportions, so multiply by 100).
+
+- Design in one sentence (informative gap counts, kappa = 0 null, episode
+  trend kappa in {0.2, 0.4}, 50-200 subjects, frailty correlation 0 or 0.5).
+- Size: jackknife AFT 3.7-5.5%, Cox 2.4-4.4%; multiplier chi-square
+  oversized (Cox 6.2-8.2%), so it is not the default.
+- Power: AFT higher than Cox, most with frailty (70% vs 23% at kappa = 0.4,
+  rho = 0.5, n = 200); under 15% at 50 subjects. Say that a non-significant
+  result does not establish exchangeability.
+- Add the claims to the trace script.
 
 ## Item N: bladder tumour example (ready 2026-12-21)
 
@@ -504,13 +533,15 @@ docs/codex-next-steps.md. The "Guardrails for Codex" section is binding, and
 "Changes made outside Codex" lists work you must not revert. Items L, M and
 H are done; do not redo them.
 
-Do item N of docs/codex-next-steps.md: a short bladder tumour example
+Do items N and O of docs/codex-next-steps.md. N is a short bladder tumour example
 (survival::bladder1) after the Newcastle example, showing that
 wc_coxph() reproduces Huang and Chen (2003) Table 2. Base it on
 data-raw/benchmark-datasets/analyse.R and NOTES.md; read numbers from
 data-raw/benchmark-datasets/results.csv or compute them inline. Add every
 claim taken from results.csv to data-raw/trace-manuscript-numbers.R and
-run it; all claims must match.
+run it; all claims must match. O is one paragraph on the size and power
+of wc_first_gap_test(), read from
+data-raw/wc-first-gap-test/results-2000-1000-200-summary.csv.
 
 Do not call the METRON RCIF test, MaxCombo or the curve test a log-rank
 test. wc_logrank() is the Luo-Huang G_rho* test. Do not edit R/ or

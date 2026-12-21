@@ -1,0 +1,42 @@
+Loading required package: colorout
+Warning message:
+package ‘testthat’ was built under R version 4.4.1 
+reps = 2000/1000, B = 200, cores = 5, cells = 18
+   kappa   n rho  null reps     mu_c
+1    0.0  50 0.0  TRUE 2000 1.261418
+2    0.2  50 0.0 FALSE 1000 1.266239
+3    0.4  50 0.0 FALSE 1000 1.262540
+4    0.0 100 0.0  TRUE 2000 1.261333
+5    0.2 100 0.0 FALSE 1000 1.259888
+6    0.4 100 0.0 FALSE 1000 1.259468
+7    0.0 200 0.0  TRUE 2000 1.256851
+8    0.2 200 0.0 FALSE 1000 1.262978
+9    0.4 200 0.0 FALSE 1000 1.264299
+10   0.0  50 0.5  TRUE 2000 1.258217
+11   0.2  50 0.5 FALSE 1000 1.262817
+12   0.4  50 0.5 FALSE 1000 1.261852
+13   0.0 100 0.5  TRUE 2000 1.260430
+14   0.2 100 0.5 FALSE 1000 1.259736
+15   0.4 100 0.5 FALSE 1000 1.254991
+16   0.0 200 0.5  TRUE 2000 1.263694
+17   0.2 200 0.5 FALSE 1000 1.263678
+18   0.4 200 0.5 FALSE 1000 1.260085
+[15:32:25] cell 1/18 kappa=0.0 n=50 rho=0.0: 2000 ok, 0 failed
+[15:36:19] cell 2/18 kappa=0.2 n=50 rho=0.0: 1000 ok, 0 failed
+[15:39:30] cell 3/18 kappa=0.4 n=50 rho=0.0: 1000 ok, 0 failed
+[15:48:29] cell 4/18 kappa=0.0 n=100 rho=0.0: 2000 ok, 0 failed
+[15:52:48] cell 5/18 kappa=0.2 n=100 rho=0.0: 1000 ok, 0 failed
+[15:57:16] cell 6/18 kappa=0.4 n=100 rho=0.0: 1000 ok, 0 failed
+[16:13:36] cell 7/18 kappa=0.0 n=200 rho=0.0: 2000 ok, 0 failed
+[16:20:14] cell 8/18 kappa=0.2 n=200 rho=0.0: 1000 ok, 0 failed
+[16:26:37] cell 9/18 kappa=0.4 n=200 rho=0.0: 1000 ok, 0 failed
+[16:33:21] cell 10/18 kappa=0.0 n=50 rho=0.5: 2000 ok, 0 failed
+[16:36:24] cell 11/18 kappa=0.2 n=50 rho=0.5: 1000 ok, 0 failed
+[16:39:44] cell 12/18 kappa=0.4 n=50 rho=0.5: 1000 ok, 0 failed
+[16:54:22] cell 13/18 kappa=0.0 n=100 rho=0.5: 2000 ok, 0 failed
+[16:59:26] cell 14/18 kappa=0.2 n=100 rho=0.5: 1000 ok, 0 failed
+[17:03:41] cell 15/18 kappa=0.4 n=100 rho=0.5: 1000 ok, 0 failed
+[17:23:29] cell 16/18 kappa=0.0 n=200 rho=0.5: 2000 ok, 0 failed
+[17:30:35] cell 17/18 kappa=0.2 n=200 rho=0.5: 1000 ok, 0 failed
+[17:36:58] cell 18/18 kappa=0.4 n=200 rho=0.5: 1000 ok, 0 failed
+Done in 133.4 min
