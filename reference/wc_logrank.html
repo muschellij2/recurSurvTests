@@ -147,9 +147,10 @@ jackknife standard error.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The variance is estimated from subject-level martingale-style contributions,
 retaining the within-subject dependence among recurrent gaps.</p>
-<p>The current implementation requires exactly two groups. Group ordering is
-determined by first appearance among subjects; <code>group0</code> and <code>group1</code> are
-returned explicitly so the score direction is interpretable. For <code>K &gt; 2</code>
+<p>The current implementation requires exactly two groups. The first group
+(<code>group0</code>, the reference) is the first factor level, or the smallest value
+for a non-factor column; <code>group0</code> and <code>group1</code> are returned explicitly so
+the score direction is interpretable. For <code>K &gt; 2</code>
 groups, use <code><a href="wc_logrank_k.html">wc_logrank_k()</a></code>, which gives the same p-value as this function
 for two groups under every <code>inference</code> option.</p>
     </div>

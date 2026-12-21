@@ -45,6 +45,26 @@
   mean 6.2%). Use `variance = "bootstrap"` to reproduce 0.0.1; its
   p-value is still returned as `p.value.bootstrap.wald`.
 
+- Two- and K-group functions
+  ([`wc_logrank()`](https://johnmuschelli.com/recurSurvTests/reference/wc_logrank.md),
+  [`wc_logrank_k()`](https://johnmuschelli.com/recurSurvTests/reference/wc_logrank_k.md),
+  [`zhao_rank_test()`](https://johnmuschelli.com/recurSurvTests/reference/zhao_rank_test.md),
+  [`wc_fh_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_fh_test.md),
+  [`wc_maxcombo_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_maxcombo_test.md),
+  [`wc_rmst_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_rmst_test.md),
+  [`wc_curve_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_curve_test.md),
+  [`wc_interval_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_interval_test.md),
+  [`wc_stratified_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_stratified_test.md),
+  [`recurrent_surv_contrast_ci()`](https://johnmuschelli.com/recurSurvTests/reference/recurrent_surv_contrast_ci.md))
+  take the reference group as the first factor level, or the smallest
+  value for a non-factor column, instead of the group of the lowest
+  subject id. Two-sided p-values are unchanged; signed scores, z
+  statistics and contrasts change sign when the two rules disagree. This
+  matches
+  [`ss_rcif()`](https://johnmuschelli.com/recurSurvTests/reference/ss_rcif.md)
+  and
+  [`wc_trend_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_trend_test.md).
+
 ### Bug fixes
 
 - [`ss_rcif()`](https://johnmuschelli.com/recurSurvTests/reference/ss_rcif.md)
@@ -134,21 +154,33 @@
 
 ### Internal
 
+- The delete-one-subject jackknife of
+  [`wc_fh_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_fh_test.md),
+  [`wc_maxcombo_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_maxcombo_test.md),
+  [`wc_stratified_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_stratified_test.md)
+  and
+  [`wc_trend_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_trend_test.md)
+  is computed from column sums instead of refitting on every subset:
+  identical results (to 1e-12), about 20 times faster at 300 subjects.
+
 - [`ss_rcif()`](https://johnmuschelli.com/recurSurvTests/reference/ss_rcif.md)
   computes its weighted risk and cause increments with sorted cumulative
   sums instead of a loop over subjects and event times (results agree to
   1e-12; about 25 times faster), which makes
   [`ss_rcif_equal_causes_test()`](https://johnmuschelli.com/recurSurvTests/reference/ss_rcif_equal_causes_test.md)
   about 10 times faster.
+
 - [`wc_curve_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_curve_test.md)
   and
   [`wc_rmst_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_rmst_test.md)
   permutation loops are about 25% faster (column variances without
   [`apply()`](https://rdrr.io/r/base/apply.html), no row-replicated
   matrices); results unchanged.
+
 - Sort-based weighted-risk-set engine (about 90 times faster on
   PSG-sized data) and a faster subject bootstrap that keeps the same
   draws for a given seed.
+
 - `survival` moved from Suggests to Imports; `mvtnorm` and `quantreg`
   added to Suggests.
 

@@ -37,7 +37,7 @@ wc_trend_test(
 - group:
 
   Character scalar naming a subject-level grouping variable with
-  `K >= 2` levels (reference = first appearance).
+  `K >= 2` levels (reference = first factor level, or smallest value).
 
 - scores:
 

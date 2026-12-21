@@ -96,10 +96,11 @@ The variance is estimated from subject-level martingale-style
 contributions, retaining the within-subject dependence among recurrent
 gaps.
 
-The current implementation requires exactly two groups. Group ordering
-is determined by first appearance among subjects; `group0` and `group1`
-are returned explicitly so the score direction is interpretable. For
-`K > 2` groups, use
+The current implementation requires exactly two groups. The first group
+(`group0`, the reference) is the first factor level, or the smallest
+value for a non-factor column; `group0` and `group1` are returned
+explicitly so the score direction is interpretable. For `K > 2` groups,
+use
 [`wc_logrank_k()`](https://johnmuschelli.com/recurSurvTests/reference/wc_logrank_k.md),
 which gives the same p-value as this function for two groups under every
 `inference` option.

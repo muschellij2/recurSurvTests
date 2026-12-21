@@ -39,7 +39,7 @@ wc_fh_test(
 - group:
 
   Character scalar naming a subject-level two-group variable. The first
-  group (by first appearance) is the reference.
+  group (first factor level, or smallest value) is the reference.
 
 - id, gap, status, episode:
 
