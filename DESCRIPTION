@@ -26,7 +26,10 @@ Description: Estimators and tests for recurrent gap times, where each
     <doi:10.6092/issn.1973-2201/11727> for recurrent competing risks.
 License: MIT + file LICENSE
 Encoding: UTF-8
+LazyData: true
 Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 2.10)
 Imports:
     graphics,
     stats,
