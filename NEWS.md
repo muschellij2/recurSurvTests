@@ -65,6 +65,12 @@
 * `wc_coxph()` and `wc_aft()` gain `gaps = "first"`, which fits the same
   model to each subject's first gap only, so the model checks can be compared
   between all gaps and first gaps (Huang, Luo and Follmann 2011).
+* `wc_first_gap_test()` tests whether the all-gap (1/m*-weighted) and
+  first-gap coefficients of `wc_coxph()` or `wc_aft()` agree, which they do
+  when each subject's gaps are exchangeable. The covariance of the
+  difference comes from refitting both models on the same subjects: a
+  delete-one-subject jackknife with an F reference (default) or Exp(1)
+  multiplier refits with a chi-square reference.
 
 ## Internal
 
