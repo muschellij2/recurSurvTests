@@ -1,9 +1,9 @@
 # Confidence intervals for recurrent-survival quantiles
 
 Estimates a quantile of a
-[`wc_surv()`](https://muschellij2.github.io/recurSurvTests/reference/wc_surv.md)
+[`wc_surv()`](https://johnmuschelli.com/recurSurvTests/reference/wc_surv.md)
 Wang–Chang marginal gap-time survival curve or a
-[`psh_surv()`](https://muschellij2.github.io/recurSurvTests/reference/psh_surv.md)
+[`psh_surv()`](https://johnmuschelli.com/recurSurvTests/reference/psh_surv.md)
 Pena–Strawderman–Hollander curve. For example, `survival_prob = 0.5`
 estimates the median gap time, `inf {t: S(t) <= 0.5}`.
 
@@ -31,9 +31,9 @@ recurrent_surv_quantile_ci(
 - data:
 
   A data frame in the long gap-time format used by
-  [`wc_surv()`](https://muschellij2.github.io/recurSurvTests/reference/wc_surv.md)
+  [`wc_surv()`](https://johnmuschelli.com/recurSurvTests/reference/wc_surv.md)
   and
-  [`psh_surv()`](https://muschellij2.github.io/recurSurvTests/reference/psh_surv.md).
+  [`psh_surv()`](https://johnmuschelli.com/recurSurvTests/reference/psh_surv.md).
 
 - estimator:
 
@@ -83,7 +83,7 @@ they do not account for within-subject clustering.
 
 A quantile interval, a pointwise curve interval, and a simultaneous
 curve band have different coverage targets. Use
-[`recurrent_surv_ci()`](https://muschellij2.github.io/recurSurvTests/reference/recurrent_surv_ci.md)
+[`recurrent_surv_ci()`](https://johnmuschelli.com/recurSurvTests/reference/recurrent_surv_ci.md)
 for the latter two curve-level quantities.
 
 ## Examples

@@ -1,6 +1,6 @@
 # Subject-bootstrap confidence intervals for recurrent survival curves
 
-[`recurrent_surv_ci()`](https://muschellij2.github.io/recurSurvTests/reference/recurrent_surv_ci.md)
+[`recurrent_surv_ci()`](https://johnmuschelli.com/recurSurvTests/reference/recurrent_surv_ci.md)
 supplies subject-level bootstrap uncertainty intervals for the
 Wang–Chang (WC) marginal gap-time curve and the
 Pena–Strawderman–Hollander (PSH) curve. The resampling unit is the
@@ -139,8 +139,8 @@ These intervals are not interchangeable.
 | Curve ordinate at one pre-specified time, $`S(t_0)`$ | Default bootstrap percentile interval | About 95% coverage at $`t_0`$ |
 | Several separately reported curve ordinates | Pointwise intervals at each time | About 95% at each time separately; not 95% for all times together |
 | Entire curve over supplied grid $`mathcal T`$ | `interval = "simultaneous"` max-t band | About 95% coverage of all $`S(t)`$ for $`t \in \mathcal T`$ jointly |
-| Survival quantile, such as a median gap | [`recurrent_surv_quantile_ci()`](https://muschellij2.github.io/recurSurvTests/reference/recurrent_surv_quantile_ci.md) subject-bootstrap interval | Coverage for an inverse-curve quantity, not for $`S(t)`$ |
-| Difference between two group curves | Not returned by [`recurrent_surv_ci()`](https://muschellij2.github.io/recurSurvTests/reference/recurrent_surv_ci.md) | Requires a two-group, cluster-resampling design and a specified contrast |
+| Survival quantile, such as a median gap | [`recurrent_surv_quantile_ci()`](https://johnmuschelli.com/recurSurvTests/reference/recurrent_surv_quantile_ci.md) subject-bootstrap interval | Coverage for an inverse-curve quantity, not for $`S(t)`$ |
+| Difference between two group curves | Not returned by [`recurrent_surv_ci()`](https://johnmuschelli.com/recurSurvTests/reference/recurrent_surv_ci.md) | Requires a two-group, cluster-resampling design and a specified contrast |
 
 The normal-SE option is only a pointwise approximation. It cannot become
 a simultaneous band by drawing many normal intervals, and it can
@@ -154,7 +154,7 @@ a small number of pre-specified times.
 The median gap time is the inverse-curve statistic
 $`\inf\{t:S(t)\le 0.5\}`$. It has a different coverage target from a CI
 for the survival ordinate $`S(t)`$.
-[`recurrent_surv_quantile_ci()`](https://muschellij2.github.io/recurSurvTests/reference/recurrent_surv_quantile_ci.md)
+[`recurrent_surv_quantile_ci()`](https://johnmuschelli.com/recurSurvTests/reference/recurrent_surv_quantile_ci.md)
 resamples complete participant histories, refits the selected curve, and
 takes percentile limits of the resulting median (or other quantile)
 estimates.
@@ -185,7 +185,7 @@ recurrent gaps.
 When the curve does not reach 0.5, the restricted mean gap time
 $`\int_0^\tau S(t)dt`$ remains defined. It and its subject-bootstrap
 interval are available through
-[`recurrent_surv_rmst_ci()`](https://muschellij2.github.io/recurSurvTests/reference/recurrent_surv_rmst_ci.md).
+[`recurrent_surv_rmst_ci()`](https://johnmuschelli.com/recurSurvTests/reference/recurrent_surv_rmst_ci.md).
 
 ``` r
 
@@ -244,7 +244,7 @@ recurrent_surv_rmst_ci(gaps, estimator = "wc", episode = "episode",
 ```
 
 For independent treatment arms,
-[`recurrent_surv_contrast_ci()`](https://muschellij2.github.io/recurSurvTests/reference/recurrent_surv_contrast_ci.md)
+[`recurrent_surv_contrast_ci()`](https://johnmuschelli.com/recurSurvTests/reference/recurrent_surv_contrast_ci.md)
 resamples subjects within arm; supplying `pair` instead resamples
 complete paired visit clusters. It provides pointwise differences,
 ratios, or log-ratios, and a simultaneous band when requested. These are

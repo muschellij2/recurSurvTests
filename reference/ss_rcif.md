@@ -17,7 +17,8 @@ ss_rcif(
   subject_weight = c("one", "followup"),
   cause_weighting = c("shared", "literal_eq15"),
   survival_side = c("right", "left"),
-  tau = Inf
+  tau = Inf,
+  cif_method = c("paper", "exponential_decrement")
 )
 ```
 
@@ -65,11 +66,19 @@ ss_rcif(
 - survival_side:
 
   Whether RCIF increments use the right-continuous (`"right"`) or
-  left-limit (`"left"`) survival estimate at each event time.
+  left-limit (`"left"`) survival estimate at each event time when
+  `cif_method = "paper"`.
 
 - tau:
 
   Optional upper truncation time.
+
+- cif_method:
+
+  `"paper"` uses the discrete version of Equation 18 with
+  `survival_side`. `"exponential_decrement"` allocates the exact
+  decrement in exponential survival among causes in proportion to their
+  hazard jumps.
 
 ## Value
 
@@ -84,17 +93,23 @@ cause-specific denominator `m_il` and an indicator requiring at least
 two events of a cause. Taken literally, those cause-specific increments
 need not sum to the pooled event process. Therefore the default is
 `cause_weighting = "shared"`, while `"literal_eq15"` is provided for
-literal reproduction and sensitivity analysis.
+literal reproduction and sensitivity analysis. The
+`"exponential_decrement"` option conserves probability exactly when
+`cause_weighting = "shared"`: the cause-specific CIFs sum to `1 - S`. It
+is a finite-sample modification, not Equation 18 as printed.
 
 ## References
 
 Sivadasan SM, Sankaran PG (2023). Nonparametric estimation of cumulative
 incidence functions of recurrent events. *Statistica*, 83(1), 3-25.
 
-Sivadasan SM, Sankaran PG (2022). A nonparametric test for comparing
-recurrent cumulative incidence functions. *METRON*.
+Sisuma MS, Sankaran PG (2022). Non-parametric test of recurrent
+cumulative incidence functions for competing risks models. *METRON*,
+80(3), 331-342.
 [doi:10.1007/s40300-022-00228-x](https://doi.org/10.1007/s40300-022-00228-x)
-.
+. (The first author, Sisuma Mandakathingal Sivadasan, is indexed as
+"Sisuma" for this paper and "Sivadasan" for the 2023 *Statistica*
+paper.)
 
 ## Examples
 
@@ -115,6 +130,9 @@ ss_rcif(dat, episode = "episode")
 #> 
 #> $survival_side
 #> [1] "right"
+#> 
+#> $cif_method
+#> [1] "paper"
 #> 
 #> $subject_weight
 #> [1] "one"
@@ -175,6 +193,9 @@ ss_rcif(dat, episode = "episode")
 #> 
 #> $additivity_max_abs_dG
 #> [1] 0
+#> 
+#> $probability_conservation_max_abs
+#> [1] 0.2289988
 #> 
 #> $warning
 #> NULL

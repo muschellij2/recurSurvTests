@@ -5,7 +5,7 @@ generalized product-limit estimator of Pena, Strawderman, and Hollander
 (PSH). With the long gap-time data convention used in this package, PSH
 is the ordinary Kaplan–Meier product limit formed from all observed gap
 records. Thus each recurrent gap has equal weight, unlike
-[`wc_surv()`](https://muschellij2.github.io/recurSurvTests/reference/wc_surv.md),
+[`wc_surv()`](https://johnmuschelli.com/recurSurvTests/reference/wc_surv.md),
 which weights each subject's eligible gaps by `1 / m_i*`.
 
 ## Usage
@@ -66,7 +66,7 @@ Wang–Chang.
 Pena EA, Strawderman RL, Hollander M (2001). Nonparametric estimation
 with recurrent event data. *Journal of the American Statistical
 Association*, 96, 1299-1315.
-[doi:10.1198/016214501753381887](https://doi.org/10.1198/016214501753381887)
+[doi:10.1198/016214501753381922](https://doi.org/10.1198/016214501753381922)
 .
 
 ## Examples

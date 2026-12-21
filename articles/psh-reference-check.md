@@ -19,7 +19,7 @@ and
 ```
 
 Consequently,
-[`psh_surv()`](https://muschellij2.github.io/recurSurvTests/reference/psh_surv.md)
+[`psh_surv()`](https://johnmuschelli.com/recurSurvTests/reference/psh_surv.md)
 and a standard pooled KM implementation coincide. PSH is motivated by a
 renewal/IID recurrent-gap model. This is distinct from Wang–Chang, which
 gives each subject an inverse event-count weight to target a marginal
@@ -144,4 +144,4 @@ absolute survival difference zero at printed precision.
 
 Pena EA, Strawderman RL, Hollander M (2001). Nonparametric estimation
 with recurrent event data. *Journal of the American Statistical
-Association*, 96, 1299–1315. <doi:10.1198/016214501753381887>.
+Association*, 96, 1299–1315. <doi:10.1198/016214501753381922>.

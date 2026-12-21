@@ -2,7 +2,7 @@
 
 Tests a two-visit paired comparison by repeatedly swapping the two visit
 labels within each pair and recalculating
-[`wc_logrank()`](https://muschellij2.github.io/recurSurvTests/reference/wc_logrank.md).
+[`wc_logrank()`](https://johnmuschelli.com/recurSurvTests/reference/wc_logrank.md).
 This supplies randomization-based inference when within-person visits
 are paired; it is not an independent-arm rank test.
 
@@ -42,7 +42,7 @@ wc_paired_permutation(
 - id, gap, status, episode, rho, tau:
 
   Passed to
-  [`wc_logrank()`](https://muschellij2.github.io/recurSurvTests/reference/wc_logrank.md).
+  [`wc_logrank()`](https://johnmuschelli.com/recurSurvTests/reference/wc_logrank.md).
 
 - B:
 
@@ -62,7 +62,7 @@ and a two-sided randomization p-value.
 The procedure requires one observation from each of the two labels
 within every pair. It tests the sharp within-pair label-exchangeability
 null. The usual
-[`wc_logrank()`](https://muschellij2.github.io/recurSurvTests/reference/wc_logrank.md)
+[`wc_logrank()`](https://johnmuschelli.com/recurSurvTests/reference/wc_logrank.md)
 p-value is also returned for comparison, but it does not itself account
 for pairing of visits.
 
@@ -121,6 +121,27 @@ wc_paired_permutation(dat, pair = "pair", group = "visit", episode = "episode",
 #> 
 #> $observed$p.value
 #> [1] 0.1093146
+#> 
+#> $observed$inference
+#> [1] "asymptotic"
+#> 
+#> $observed$nu_hat
+#> [1] 9.133104
+#> 
+#> $observed$statistic_F
+#> [1] NA
+#> 
+#> $observed$df1
+#> [1] NA
+#> 
+#> $observed$df2
+#> [1] NA
+#> 
+#> $observed$B
+#> NULL
+#> 
+#> $observed$permutation_statistic
+#> NULL
 #> 
 #> $observed$subject_influence
 #>   id         psi event_score

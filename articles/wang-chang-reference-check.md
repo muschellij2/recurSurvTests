@@ -3,7 +3,7 @@
 ## Purpose
 
 This check compares
-[`wc_surv()`](https://muschellij2.github.io/recurSurvTests/reference/wc_surv.md)
+[`wc_surv()`](https://johnmuschelli.com/recurSurvTests/reference/wc_surv.md)
 with the Wang–Chang estimators exposed by `survrec::wc.fit()` and
 `newTestSurvRec::WC.fit()` on exactly the same simulated recurrent
 gap-time records. It is a numerical regression check of the estimator,
@@ -119,7 +119,7 @@ rbind(
 
 Using `survrec` 1.2.5 and `newTestSurvRec` 1.0.2, the comparison gave:
 
-| Scenario | [`wc_surv()`](https://muschellij2.github.io/recurSurvTests/reference/wc_surv.md) vs `survrec` | [`wc_surv()`](https://muschellij2.github.io/recurSurvTests/reference/wc_surv.md) vs `newTestSurvRec` |
+| Scenario | [`wc_surv()`](https://johnmuschelli.com/recurSurvTests/reference/wc_surv.md) vs `survrec` | [`wc_surv()`](https://johnmuschelli.com/recurSurvTests/reference/wc_surv.md) vs `newTestSurvRec` |
 |:---|---:|---:|
 | 100 subjects, 1–5 completed events/person | 1.05e-15 | 3.33e-9 |
 | 80 subjects, 0–6 completed events/person | 5.55e-17 | 5.00e-9 |
@@ -138,4 +138,4 @@ survival function. *Journal of the American Statistical Association*,
 
 Pena EA, Strawderman RL, Hollander M (2001). Nonparametric estimation
 with recurrent event data. *Journal of the American Statistical
-Association*, 96, 1299–1315. <doi:10.1198/016214501753381887>.
+Association*, 96, 1299–1315. <doi:10.1198/016214501753381922>.

@@ -13,7 +13,7 @@ plot_recurrent_surv_ci(x, ...)
 - x:
 
   Object returned by
-  [`recurrent_surv_ci()`](https://muschellij2.github.io/recurSurvTests/reference/recurrent_surv_ci.md).
+  [`recurrent_surv_ci()`](https://johnmuschelli.com/recurSurvTests/reference/recurrent_surv_ci.md).
 
 - ...:
 

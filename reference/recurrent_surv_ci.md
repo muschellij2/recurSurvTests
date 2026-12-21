@@ -1,9 +1,9 @@
 # Subject-bootstrap confidence intervals for recurrent survival curves
 
 Forms confidence intervals for a
-[`wc_surv()`](https://muschellij2.github.io/recurSurvTests/reference/wc_surv.md)
+[`wc_surv()`](https://johnmuschelli.com/recurSurvTests/reference/wc_surv.md)
 Wang–Chang marginal gap-time survival curve or a
-[`psh_surv()`](https://muschellij2.github.io/recurSurvTests/reference/psh_surv.md)
+[`psh_surv()`](https://johnmuschelli.com/recurSurvTests/reference/psh_surv.md)
 Pena–Strawderman–Hollander (pooled Kaplan–Meier) curve. Entire subject
 histories, rather than individual gap rows, are resampled. This
 preserves the within-subject dependence and the event-count structure
@@ -35,9 +35,9 @@ recurrent_surv_ci(
 - data:
 
   A data frame in the long gap-time format used by
-  [`wc_surv()`](https://muschellij2.github.io/recurSurvTests/reference/wc_surv.md)
+  [`wc_surv()`](https://johnmuschelli.com/recurSurvTests/reference/wc_surv.md)
   and
-  [`psh_surv()`](https://muschellij2.github.io/recurSurvTests/reference/psh_surv.md).
+  [`psh_surv()`](https://johnmuschelli.com/recurSurvTests/reference/psh_surv.md).
 
 - estimator:
 
@@ -131,7 +131,7 @@ survival function. *Journal of the American Statistical Association*,
 Pena EA, Strawderman RL, Hollander M (2001). Nonparametric estimation
 with recurrent event data. *Journal of the American Statistical
 Association*, 96, 1299-1315.
-[doi:10.1198/016214501753381887](https://doi.org/10.1198/016214501753381887)
+[doi:10.1198/016214501753381922](https://doi.org/10.1198/016214501753381922)
 .
 
 ## Examples
