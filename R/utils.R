@@ -58,6 +58,21 @@
   d
 }
 
+#' Order of group levels used by the two- and K-group tests
+#'
+#' Factor levels (unused levels dropped) for a factor, otherwise the sorted
+#' unique values; restricted to labels present among the analysed subjects.
+#' The first level is the reference group, so the direction of scores and
+#' contrasts does not depend on row or id order.
+#' @param x The group column of the data.
+#' @param present Character labels of the analysed subjects.
+#' @keywords internal
+#' @noRd
+.group_levels <- function(x, present) {
+  lev <- if (is.factor(x)) levels(droplevels(x)) else as.character(sort(unique(x)))
+  lev[lev %in% unique(as.character(present))]
+}
+
 #' Convert long-form gap data to subject records
 #'
 #' Internal helper that creates one list element per subject and computes the

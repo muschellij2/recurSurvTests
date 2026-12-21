@@ -30,6 +30,15 @@
   Use `variance = "bootstrap"` to reproduce 0.0.1; its p-value is still
   returned as `p.value.bootstrap.wald`.
 
+* Two- and K-group functions (`wc_logrank()`, `wc_logrank_k()`,
+  `zhao_rank_test()`, `wc_fh_test()`, `wc_maxcombo_test()`, `wc_rmst_test()`,
+  `wc_curve_test()`, `wc_interval_test()`, `wc_stratified_test()`,
+  `recurrent_surv_contrast_ci()`) take the reference group as the first
+  factor level, or the smallest value for a non-factor column, instead of
+  the group of the lowest subject id. Two-sided p-values are unchanged;
+  signed scores, z statistics and contrasts change sign when the two rules
+  disagree. This matches `ss_rcif()` and `wc_trend_test()`.
+
 ## Bug fixes
 
 * `ss_rcif()` orders causes by factor levels, or sorted values, instead of
@@ -84,6 +93,11 @@
   multiplier refits with a chi-square reference.
 
 ## Internal
+
+* The delete-one-subject jackknife of `wc_fh_test()`, `wc_maxcombo_test()`,
+  `wc_stratified_test()` and `wc_trend_test()` is computed from column sums
+  instead of refitting on every subset: identical results (to 1e-12), about
+  20 times faster at 300 subjects.
 
 * `ss_rcif()` computes its weighted risk and cause increments with sorted
   cumulative sums instead of a loop over subjects and event times (results

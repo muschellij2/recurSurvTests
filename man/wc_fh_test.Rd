@@ -24,7 +24,8 @@ wc_fh_test(
 gap, final row per subject censored).}
 
 \item{group}{Character scalar naming a subject-level two-group variable.
-The first group (by first appearance) is the reference.}
+The first group (first factor level, or smallest value) is the
+reference.}
 
 \item{id, gap, status, episode}{Column names, as for \code{\link[=wc_logrank]{wc_logrank()}}.}
 

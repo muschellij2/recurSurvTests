@@ -71,9 +71,10 @@ Wilcoxon test.
 The variance is estimated from subject-level martingale-style contributions,
 retaining the within-subject dependence among recurrent gaps.
 
-The current implementation requires exactly two groups. Group ordering is
-determined by first appearance among subjects; \code{group0} and \code{group1} are
-returned explicitly so the score direction is interpretable. For \code{K > 2}
+The current implementation requires exactly two groups. The first group
+(\code{group0}, the reference) is the first factor level, or the smallest value
+for a non-factor column; \code{group0} and \code{group1} are returned explicitly so
+the score direction is interpretable. For \code{K > 2}
 groups, use \code{\link[=wc_logrank_k]{wc_logrank_k()}}, which gives the same p-value as this function
 for two groups under every \code{inference} option.
 }

@@ -54,7 +54,7 @@ wc_logrank_k <- function(data, group, id = "id", gap = "gap",
   if (!group %in% names(d)) stop("Missing group column: ", group)
   recs <- .subject_records(d, id, gap, status, group = group)
   grp <- vapply(recs, function(x) as.character(x$group), "")
-  lev <- unique(grp)
+  lev <- .group_levels(d[[group]], grp)
   if (length(lev) < 2) stop("at least two groups required")
   .inference_size_check(grp, inference)
   tt <- .event_grid(recs, tau)

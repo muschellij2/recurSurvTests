@@ -26,7 +26,7 @@ wc_trend_test(
 gap, final row per subject censored).}
 
 \item{group}{Character scalar naming a subject-level grouping variable with
-\code{K >= 2} levels (reference = first appearance).}
+\code{K >= 2} levels (reference = first factor level, or smallest value).}
 
 \item{scores}{Numeric group scores. Either named by group level, or
 unnamed and in the order of \code{levels(data[[group]])} for a factor (sorted

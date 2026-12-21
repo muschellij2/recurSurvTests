@@ -25,7 +25,7 @@
   if (!group %in% names(d)) stop("Missing group column: ", group)
   recs <- .subject_records(d, id, gap, status, group = group)
   grp <- vapply(recs, function(r) as.character(r$group), character(1))
-  lev <- unique(grp)
+  lev <- .group_levels(d[[group]], grp)
   if (two_groups && length(lev) != 2) {
     stop("This test requires exactly two groups; found ", length(lev))
   }
@@ -120,6 +120,63 @@
        surv_left = sl)
 }
 
+#' Exact delete-one-subject replicates of the `.wcc_core()` score
+#'
+#' Row `i` equals `.wcc_core(R[-i, ], dN[-i, ], Zm[-i, ], rg, strata[-i])$G`.
+#' Deleting subject `i` changes only its own stratum's pooled risk set,
+#' hazard, FH weights and covariate fractions, and the divisor `n - 1`; each
+#' is rebuilt from column sums with row `i` subtracted, so no refit over all
+#' subjects is needed (the same device as `.wrs_jackknife()`). Covariates
+#' must be subject-wise, i.e. `Zm[-i, ]` is the covariate matrix without
+#' subject `i`, which holds for every `zfun` in this file.
+#' @return `n x (q * L)` matrix of replicates, weight-major as in `.wcc_core()`.
+#' @keywords internal
+#' @noRd
+.wcc_core_jackknife <- function(R, dN, Zm, rg, strata = NULL) {
+  n <- nrow(R)
+  q <- ncol(Zm)
+  L <- nrow(rg)
+  if (is.null(strata)) strata <- rep("1", n)
+  contrib <- function(Rt, Dt, R1, D1) {
+    pos <- Rt > 0
+    dl <- numeric(length(Rt))
+    dl[pos] <- Dt[pos] / Rt[pos]
+    sl <- c(1, utils::head(cumprod(pmax(0, 1 - dl)), -1))
+    E <- R1 / ifelse(pos, Rt, 1)
+    E[!pos, ] <- 0
+    A <- D1 - Dt * E
+    out <- numeric(q * L)
+    for (l in seq_len(L)) {
+      w <- sl^rg[l, 1] * (1 - sl)^rg[l, 2]
+      out[(l - 1L) * q + seq_len(q)] <- colSums(w * A)
+    }
+    out
+  }
+  us <- unique(strata)
+  agg <- lapply(us, function(s) {
+    ii <- which(strata == s)
+    Rs <- R[ii, , drop = FALSE]
+    dNs <- dN[ii, , drop = FALSE]
+    Zs <- Zm[ii, , drop = FALSE]
+    list(ii = ii, Rt = colSums(Rs), Dt = colSums(dNs),
+         R1 = crossprod(Rs, Zs), D1 = crossprod(dNs, Zs))
+  })
+  full <- lapply(agg, function(a) contrib(a$Rt, a$Dt, a$R1, a$D1))
+  total <- Reduce(`+`, full)
+  out <- matrix(0, n, q * L)
+  for (k in seq_along(us)) {
+    a <- agg[[k]]
+    rest <- total - full[[k]]
+    for (i in a$ii) {
+      ci <- contrib(a$Rt - R[i, ], a$Dt - dN[i, ],
+                    a$R1 - outer(R[i, ], Zm[i, ]),
+                    a$D1 - outer(dN[i, ], Zm[i, ]))
+      out[i, ] <- (rest + ci) / (n - 1)
+    }
+  }
+  out
+}
+
 #' HC0 (uncentered) covariance of the WRS score, as in wc_logrank()
 #' @keywords internal
 #' @noRd
@@ -151,10 +208,14 @@
 }
 
 #' Pooled delete-one-subject jackknife of a vector statistic
+#'
+#' `stat_drop` is either a function of `i` returning the statistic without
+#' subject `i`, or the `n`-row matrix of those replicates.
 #' @keywords internal
 #' @noRd
 .wcc_jackknife <- function(stat_drop, n) {
-  Gi <- do.call(rbind, lapply(seq_len(n), stat_drop))
+  Gi <- if (is.matrix(stat_drop)) stat_drop else
+    do.call(rbind, lapply(seq_len(n), stat_drop))
   Gi <- matrix(Gi, nrow = n)
   C <- sqrt((n - 1) / n) * sweep(Gi, 2, colMeans(Gi), "-")
   V <- crossprod(C)
@@ -425,7 +486,8 @@ print.wc_compare_test <- function(x, ...) {
 #' @param data A data frame in long recurrent gap-time format (one row per
 #'   gap, final row per subject censored).
 #' @param group Character scalar naming a subject-level two-group variable.
-#'   The first group (by first appearance) is the reference.
+#'   The first group (first factor level, or smallest value) is the
+#'   reference.
 #' @param id,gap,status,episode Column names, as for [wc_logrank()].
 #' @param rho,gamma Nonnegative Fleming-Harrington weight parameters.
 #' @param tau Optional upper truncation time for the event-time grid.
@@ -537,10 +599,8 @@ wc_fh_test <- function(data, group, id = "id", gap = "gap", status = "status",
   if (inference == "asymptotic") {
     p <- stats::pchisq(z^2, 1, lower.tail = FALSE)
   } else if (inference == "jackknife_df") {
-    jk <- .wcc_jackknife(function(i) {
-      .wcc_core(prep$R[-i, , drop = FALSE], prep$dN[-i, , drop = FALSE],
-                zfun(prep$grp[-i]), rg)$G
-    }, n)
+    jk <- .wcc_jackknife(.wcc_core_jackknife(prep$R, prep$dN,
+                                             zfun(prep$grp), rg), n)
     se <- sqrt(jk$V[1, 1])
     nu <- jk$nu
     .inference_nu_check(nu, inference)
@@ -686,10 +746,8 @@ wc_maxcombo_test <- function(data, group, id = "id", gap = "gap",
   }
   nu <- Inf
   if (inference == "jackknife_df") {
-    jk <- .wcc_jackknife(function(i) {
-      .wcc_core(prep$R[-i, , drop = FALSE], prep$dN[-i, , drop = FALSE],
-                zfun(prep$grp[-i]), rg)$G
-    }, n)
+    jk <- .wcc_jackknife(.wcc_core_jackknife(prep$R, prep$dN,
+                                             zfun(prep$grp), rg), n)
     V <- jk$V
     nu <- jk$nu
     .inference_nu_check(nu, inference)
@@ -1242,10 +1300,8 @@ wc_interval_test <- function(data, group, id = "id", gap = "gap",
   nu <- Inf
   null <- NULL
   if (inference == "jackknife_df") {
-    jk <- .wcc_jackknife(function(i) {
-      .wcc_core(prep$R[-i, , drop = FALSE], prep$dN[-i, , drop = FALSE],
-                zfun(prep$grp[-i]), rg, if (is.null(st)) NULL else st[-i])$G
-    }, n)
+    jk <- .wcc_jackknife(.wcc_core_jackknife(prep$R, prep$dN,
+                                             zfun(prep$grp), rg, st), n)
     V <- jk$V
     nu <- jk$nu
     .inference_nu_check(nu, inference)
@@ -1277,7 +1333,7 @@ wc_interval_test <- function(data, group, id = "id", gap = "gap",
 #'
 #' @inheritParams wc_fh_test
 #' @param group Character scalar naming a subject-level grouping variable with
-#'   `K >= 2` levels (reference = first appearance).
+#'   `K >= 2` levels (reference = first factor level, or smallest value).
 #' @param strata Character scalar naming a subject-level stratum variable.
 #' @param inference `"permutation"` (default; group labels permuted within
 #'   strata, Wald statistic recomputed), `"jackknife_df"` (jackknife covariance

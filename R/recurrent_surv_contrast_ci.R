@@ -10,9 +10,9 @@
 #' @param estimator,id,gap,status,episode,tau Passed to curve estimators.
 #' @param times Evaluation times; pooled observed event times by default.
 #' @param contrast `"difference"`, `"ratio"`, or `"log_ratio"`: the second
-#'   group minus (or divided by) the first. Groups are taken in order of first
-#'   appearance after the data are sorted by `id`; the returned `groups`
-#'   element gives that order.
+#'   group minus (or divided by) the first, in factor-level order (sorted
+#'   values for a non-factor column); the returned `groups` element gives
+#'   that order.
 #' @param interval Pointwise percentile intervals or simultaneous max-t bands.
 #' @param conf.level,B,seed Usual bootstrap controls.
 #' @return Observed group curves, a contrast curve with limits, and bootstrap diagnostics.
@@ -29,7 +29,7 @@ recurrent_surv_contrast_ci <- function(data, group, pair = NULL,
   if (!is.numeric(B) || length(B) != 1 || B < 100 || B != as.integer(B)) stop("Use an integer B >= 100")
   d <- .validate_gap_data(data, id, gap, status, episode)
   subj <- unique(d[, c(id, group, if (!is.null(pair)) pair), drop = FALSE])
-  lev <- unique(as.character(subj[[group]])); if (length(lev) != 2) stop("group must have exactly two levels")
+  lev <- .group_levels(subj[[group]], subj[[group]]); if (length(lev) != 2) stop("group must have exactly two levels")
   fun <- if (estimator == "wc") wc_surv else psh_surv
   get_curves <- function(dd) {
     lapply(lev, function(g) fun(dd[as.character(dd[[group]]) == g, , drop = FALSE], id, gap, status, episode, tau))

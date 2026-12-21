@@ -30,18 +30,17 @@ are runs to finish, write-ups, and a few decisions.
    available. Reproducing the paper's own simulation table and data example
    is the feasible substitute. The PDF is not in `pubs/`
    (doi:10.1007/s40300-022-00228-x).
-2. **Group order.** `ss_rcif()` and the trend scores use factor levels (or
-   sorted values). `wc_logrank()`, the comparison tests and
-   `recurrent_surv_contrast_ci()` use first appearance after sorting by id.
-   Recommendation: factor levels everywhere. This changes the sign of some
-   contrasts, so it needs a NEWS entry under changed defaults.
+2. **Group order. Done 2026-12-21:** every two- and K-group function now
+   uses factor levels (or sorted values); NEWS lists it under changed
+   defaults.
 3. **Zhao Equation 6.** Blocked on the authors
    (`docs/zhao-author-clarification-email.md`). Keep it labelled as a
    package reading of the printed formula.
 
 **Code improvements (no new simulation needed)**
 
-4. **k-group jackknife speed.** `.wcc_kgroup()` (`R/wc_compare.R`) refits
+4. **k-group jackknife speed. Done 2026-12-21** (`.wcc_core_jackknife()`,
+   exact, about 20x faster). Previously `.wcc_kgroup()` (`R/wc_compare.R`) refitted
    `.wcc_core` once per deleted subject: 14 s at 300 subjects and 31 s at
    400, against 0.4 s for `wc_logrank(inference = "jackknife_df")`. The
    influence-function form used by `wc_logrank()` should carry over. This

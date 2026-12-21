@@ -34,9 +34,9 @@ recurrent_surv_contrast_ci(
 \item{times}{Evaluation times; pooled observed event times by default.}
 
 \item{contrast}{\code{"difference"}, \code{"ratio"}, or \code{"log_ratio"}: the second
-group minus (or divided by) the first. Groups are taken in order of first
-appearance after the data are sorted by \code{id}; the returned \code{groups}
-element gives that order.}
+group minus (or divided by) the first, in factor-level order (sorted
+values for a non-factor column); the returned \code{groups} element gives
+that order.}
 
 \item{interval}{Pointwise percentile intervals or simultaneous max-t bands.}
 

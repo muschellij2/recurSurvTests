@@ -25,7 +25,7 @@ wc_stratified_test(
 gap, final row per subject censored).}
 
 \item{group}{Character scalar naming a subject-level grouping variable with
-\code{K >= 2} levels (reference = first appearance).}
+\code{K >= 2} levels (reference = first factor level, or smallest value).}
 
 \item{strata}{Character scalar naming a subject-level stratum variable.}
 

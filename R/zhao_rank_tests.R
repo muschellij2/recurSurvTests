@@ -67,7 +67,8 @@ zhao_rank_test <- function(data, group, id = "id", gap = "gap",
   if (!group %in% names(d)) stop("Missing group column: ", group)
 
   recs <- .subject_records(d, id, gap, status, group = group)
-  lev <- unique(vapply(recs, function(r) as.character(r$group), character(1)))
+  lev <- .group_levels(d[[group]],
+                       vapply(recs, function(r) as.character(r$group), character(1)))
   if (length(lev) != 2L) stop("zhao_rank_test currently requires exactly two groups")
   group0 <- lev[1]
   group1 <- lev[2]

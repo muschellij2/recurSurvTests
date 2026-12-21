@@ -231,3 +231,54 @@ test_that("input checks", {
                                      inference = "asymptotic")$chisq,
                tolerance = 1e-10)
 })
+
+test_that("fast jackknife replicates equal explicit delete-one refits", {
+  set.seed(42)
+  d <- do.call(rbind, lapply(1:30, function(i) {
+    gp <- round(rexp(5, rgamma(1, 2, 2)), 1) + 0.1
+    cc <- runif(1, 1, 5); k <- sum(cumsum(gp) < cc)
+    data.frame(id = i, episode = seq_len(k + 1),
+               gap = c(gp[seq_len(k)], cc - sum(gp[seq_len(k)])),
+               status = c(rep(1, k), 0), grp = c("a", "b", "c")[1 + i %% 3],
+               st = c("s1", "s2")[1 + (i %% 2)])
+  }))
+  prep <- .wcc_prep(d, "grp", "id", "gap", "status", "episode", Inf,
+                    strata = "st", two_groups = FALSE, min_per_group = 1L)
+  Zm <- cbind(as.numeric(prep$grp == "b"), as.numeric(prep$grp == "c"))
+  rg <- rbind(c(0, 0), c(1, 0), c(0, 1), c(1, 1))
+  for (st in list(NULL, prep$strata)) {
+    fast <- .wcc_core_jackknife(prep$R, prep$dN, Zm, rg, st)
+    slow <- t(vapply(seq_len(prep$n), function(i) {
+      .wcc_core(prep$R[-i, , drop = FALSE], prep$dN[-i, , drop = FALSE],
+                Zm[-i, , drop = FALSE], rg, if (is.null(st)) NULL else st[-i])$G
+    }, numeric(ncol(fast))))
+    expect_equal(fast, slow, tolerance = 1e-12)
+  }
+})
+
+test_that("group order follows factor levels or sorted values, not id order", {
+  set.seed(5)
+  d <- do.call(rbind, lapply(1:20, function(i) {
+    gp <- rexp(3, if (i %% 2) 1 else 0.6)
+    data.frame(id = i, episode = 1:4, gap = c(gp, 0.3), status = c(1, 1, 1, 0),
+               arm = if (i %% 2) "trt" else "ctl")
+  }))
+  # Subject 1 is "trt", so first appearance would make "trt" the reference.
+  lr <- wc_logrank(d, "arm", episode = "episode", inference = "asymptotic")
+  expect_identical(c(lr$group0, lr$group1), c("ctl", "trt"))
+  d$arm_f <- factor(d$arm, levels = c("trt", "ctl"))
+  lf <- wc_logrank(d, "arm_f", episode = "episode", inference = "asymptotic")
+  expect_identical(c(lf$group0, lf$group1), c("trt", "ctl"))
+  expect_equal(lf$z, -lr$z)
+  expect_equal(lf$p.value, lr$p.value)
+  ct <- recurrent_surv_contrast_ci(d, "arm", episode = "episode", times = 1,
+                                   B = 100, seed = 1)
+  expect_identical(ct$groups, c("ctl", "trt"))
+  rm <- wc_rmst_test(d, "arm", tau = 2, episode = "episode",
+                     inference = "asymptotic")
+  rf <- wc_rmst_test(d, "arm_f", tau = 2, episode = "episode",
+                     inference = "asymptotic")
+  expect_equal(rf$estimate, -rm$estimate)
+  k <- wc_logrank_k(d, "arm", episode = "episode", inference = "asymptotic")
+  expect_named(k$score, "trt")
+})

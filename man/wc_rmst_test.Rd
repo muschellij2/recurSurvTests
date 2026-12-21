@@ -23,7 +23,8 @@ wc_rmst_test(
 gap, final row per subject censored).}
 
 \item{group}{Character scalar naming a subject-level two-group variable.
-The first group (by first appearance) is the reference.}
+The first group (first factor level, or smallest value) is the
+reference.}
 
 \item{tau}{Positive, finite restriction time.}
 

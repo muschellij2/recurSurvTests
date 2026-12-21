@@ -40,9 +40,10 @@
 #'   jackknife standard error.
 #'
 #' @details
-#' The current implementation requires exactly two groups. Group ordering is
-#' determined by first appearance among subjects; `group0` and `group1` are
-#' returned explicitly so the score direction is interpretable. For `K > 2`
+#' The current implementation requires exactly two groups. The first group
+#' (`group0`, the reference) is the first factor level, or the smallest value
+#' for a non-factor column; `group0` and `group1` are returned explicitly so
+#' the score direction is interpretable. For `K > 2`
 #' groups, use [wc_logrank_k()], which gives the same p-value as this function
 #' for two groups under every `inference` option.
 #'
@@ -194,7 +195,8 @@ wc_logrank <- function(data, group, id = "id", gap = "gap", status = "status",
   }
 
   recs <- .subject_records(d, id, gap, status, group = group)
-  lev <- unique(vapply(recs, function(r) as.character(r$group), character(1)))
+  lev <- .group_levels(d[[group]],
+                       vapply(recs, function(r) as.character(r$group), character(1)))
   if (length(lev) != 2) {
     stop("wc_logrank currently requires exactly two groups")
   }
