@@ -9,8 +9,10 @@
 #' @param pair Optional paired-cluster column.
 #' @param estimator,id,gap,status,episode,tau Passed to curve estimators.
 #' @param times Evaluation times; pooled observed event times by default.
-#' @param contrast `"difference"`, `"ratio"`, or `"log_ratio"`, defined as
-#'   group 1 minus/divided by group 0.
+#' @param contrast `"difference"`, `"ratio"`, or `"log_ratio"`: the second
+#'   group minus (or divided by) the first. Groups are taken in order of first
+#'   appearance after the data are sorted by `id`; the returned `groups`
+#'   element gives that order.
 #' @param interval Pointwise percentile intervals or simultaneous max-t bands.
 #' @param conf.level,B,seed Usual bootstrap controls.
 #' @return Observed group curves, a contrast curve with limits, and bootstrap diagnostics.
@@ -37,7 +39,7 @@ recurrent_surv_contrast_ci <- function(data, group, pair = NULL,
   if (!length(times)) stop("No completed recurrent gaps within tau")
   calc <- function(ff) {
     a <- .recurrent_surv_step(ff[[1]], times); b <- .recurrent_surv_step(ff[[2]], times)
-    if (contrast == "difference") b - a else if (contrast == "ratio") ifelse(a > 0, b / a, NA_real_) else ifelse(a > 0 && b > 0, log(b / a), NA_real_)
+    if (contrast == "difference") b - a else if (contrast == "ratio") ifelse(a > 0, b / a, NA_real_) else ifelse(a > 0 & b > 0, log(b / a), NA_real_)
   }
   obs <- calc(fits); if (!is.null(seed)) set.seed(seed)
   boot <- matrix(NA_real_, B, length(times)); failures <- 0L

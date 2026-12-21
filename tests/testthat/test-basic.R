@@ -89,6 +89,27 @@ test_that("curve contrasts, restricted means, plots, and K-group tests work", {
   expect_silent(plot_recurrent_surv_ci(recurrent_surv_ci(dat, episode="episode", B=100, seed=1)))
 })
 
+test_that("log-ratio contrast works at several times and follows group order", {
+  set.seed(3)
+  dat <- do.call(rbind, lapply(1:30, function(i) {
+    g <- rexp(4, if (i <= 15) 1 else 0.6)
+    data.frame(id = i, episode = 1:5, gap = c(g, 1), status = c(1, 1, 1, 1, 0),
+               arm = if (i <= 15) "A" else "B")
+  }))
+  tt <- c(0.5, 1, 1.5)
+  lr <- recurrent_surv_contrast_ci(dat, group = "arm", episode = "episode",
+                                   times = tt, contrast = "log_ratio",
+                                   B = 100, seed = 1)
+  expect_identical(lr$groups, c("A", "B"))
+  expect_equal(nrow(lr$curve), 3L)
+  sa <- .recurrent_surv_step(wc_surv(dat[dat$arm == "A", ], episode = "episode"), tt)
+  sb <- .recurrent_surv_step(wc_surv(dat[dat$arm == "B", ], episode = "episode"), tt)
+  expect_equal(lr$curve$estimate, log(sb / sa))
+  df <- recurrent_surv_contrast_ci(dat, group = "arm", episode = "episode",
+                                   times = tt, B = 100, seed = 1)
+  expect_equal(df$curve$estimate, sb - sa)
+})
+
 test_that("paired permutation swaps labels within pairs", {
   dat <- data.frame(
     id = rep(1:4, each = 2), pair = rep(1:2, each = 4),
