@@ -14,6 +14,7 @@ knitr::opts_chunk$set(
   fig.path = "man/figures/README-",
   out.width = "100%"
 )
+options(recurSurvTests.min_arm = 0, recurSurvTests.min_nu = 0)
 ```
 
 # recurSurvTests
