@@ -24,4 +24,14 @@ jobs:
       - name: Calculate and upload coverage
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-        run: Rscript -e 'covr::codecov(quiet = FALSE)'
+        # Without a CODECOV_TOKEN secret Codecov refuses uploads, so compute
+        # coverage (tests must still pass) and upload only when a token exists.
+        run: |
+          cov <- covr::package_coverage(quiet = FALSE)
+          print(cov)
+          if (nzchar(Sys.getenv("CODECOV_TOKEN"))) {
+            covr::codecov(coverage = cov, quiet = FALSE)
+          } else {
+            message("CODECOV_TOKEN is not set; skipping the Codecov upload.")
+          }
+        shell: Rscript {0}
