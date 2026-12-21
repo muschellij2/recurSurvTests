@@ -35,6 +35,10 @@ jobs:
           quarto-version: release
       - name: Check Quarto installation
         run: quarto --version
+      - name: Keep the JSS manuscript and supplement out of the site
+        # They are papers rendered with here::i_am() from the repo root;
+        # pkgdown renders articles from a temporary copy, where that fails.
+        run: rm -f vignettes/jss-manuscript.qmd vignettes/jss-supplement.qmd
       - name: Build site
         run: pkgdown::build_site_github_pages(dest_dir = "pkgdown", new_process = FALSE, install = FALSE)
         shell: Rscript {0}
