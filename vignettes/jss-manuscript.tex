@@ -257,8 +257,9 @@ Peña--Strawderman--Hollander (PSH) estimators, Luo--Huang's weighted
 risk-set comparison \citep{luo2011}, a separately labelled Zhao
 extension \citep{zhao2020}, and a cause-specific RCIF estimator
 \citep{sivadasan2023}. We expose the subject-level input and resampling
-conventions. The worked example below uses a small runnable data frame;
-a real PSG illustration requires appropriately shared hypnogram data.
+conventions. The worked example below uses a small runnable data frame,
+followed by an analysis of the openly shared Newcastle PSG hypnograms
+\citep{newcastle2018, vanhees2015}.
 
 \subsection{Estimands and estimators}\label{estimands-and-estimators}
 
@@ -422,11 +423,12 @@ curve-contrast intervals. We use 999 bootstrap draws for exploratory
 intervals and recommend at least 2,000 for final tail limits when
 computation permits.
 
-\texttt{ss\_rcif\_equal\_causes\_test()} is a subject-bootstrap Wald
-reconstruction of the Sivadasan--Sankaran equal-cause RCIF contrast
-\citep{sisuma2022}. It compares integrated cause-specific incidence with
-one-\texttt{k}th of the pooled incidence. Direct numerical validation
-against author code is still needed.
+\texttt{ss\_rcif\_equal\_causes\_test()} is a Wald reconstruction of the
+Sivadasan--Sankaran equal-cause RCIF contrast, with a delete-one-subject
+jackknife covariance and an F reference by default; the subject
+bootstrap remains an option \citep{sisuma2022}. It compares integrated
+cause-specific incidence with one-\texttt{k}th of the pooled incidence.
+Direct numerical validation against author code is still needed.
 
 \subsection{Software and executable
 example}\label{software-and-executable-example}
@@ -460,7 +462,9 @@ failure time model, described below. \texttt{wc\_quantreg()} fits a
 WC-weighted censored quantile model. These functions preserve the
 subject as the independent unit. A common-window truncation is available
 through \texttt{wc\_truncate\_window()}; truncation by \texttt{tau} is
-not applied by default.
+not applied by default. \texttt{wc\_first\_gap\_test()} compares all-gap
+and first-gap Cox or AFT covariate effects using subject-level
+resampling.
 
 Each row contains \texttt{id}, \texttt{gap}, and \texttt{status}; an
 optional \texttt{episode} column fixes within-subject order. Completed
@@ -614,16 +618,140 @@ increase in \texttt{x} shortens a typical gap by about 44\%, against a
 true ratio of \(e^{-0.5} = 0.61\), and neither check rejects. The
 simulation section reports the size and power of these checks.
 
-\subsection{Illustration: sleep bouts}\label{illustration-sleep-bouts}
+\subsubsection{Example: overnight sleep
+bouts}\label{example-overnight-sleep-bouts}
 
-A PSG hypnogram assigns a sleep state to each scored epoch. A run of
-consecutive epochs in one selected state defines a bout; its duration is
-the gap analyzed here. The input convention requires an explicit rule
-for onset latency and for a bout complete before a recording ends in
-another state. The existing general gap validator cannot express every
-such state-specific terminal history.
+The Newcastle data contain one PSG night for each of 28 adults, scored
+in 30-second epochs \citep{newcastle2018, vanhees2015}. We define a
+sleep bout as a run of N1, N2, N3, or REM epochs between sleep onset and
+final awakening. An awakening requires at least two consecutive wake
+epochs; a single wake epoch stays within the bout. A final bout is
+censored at the window end if the night does not end in an awakening.
+The package ships the resulting \texttt{newcastle\_bouts} data.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nc }\OtherTok{\textless{}{-}}\NormalTok{ newcastle\_bouts}
+\NormalTok{nc\_wc }\OtherTok{\textless{}{-}} \FunctionTok{wc\_surv}\NormalTok{(nc, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{)}
+\NormalTok{nc\_pool }\OtherTok{\textless{}{-}} \FunctionTok{psh\_surv}\NormalTok{(nc, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{)}
+\NormalTok{nc\_median }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x) }\FunctionTok{min}\NormalTok{(x}\SpecialCharTok{$}\NormalTok{time[x}\SpecialCharTok{$}\NormalTok{surv }\SpecialCharTok{\textless{}=} \FloatTok{0.5}\NormalTok{])}
+\FunctionTok{c}\NormalTok{(}\AttributeTok{WC =} \FunctionTok{nc\_median}\NormalTok{(nc\_wc), }\AttributeTok{pooled =} \FunctionTok{nc\_median}\NormalTok{(nc\_pool))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+    WC pooled 
+  13.0    9.5 
+\end{verbatim}
+
+The WC median is 13 minutes, compared with 9.5 minutes for the pooled
+Kaplan--Meier curve. The renewal-null diagnostic compares the
+subject-weighted and pooled curves:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nc\_frailty }\OtherTok{\textless{}{-}} \FunctionTok{gap\_frailty\_test}\NormalTok{(nc, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{, }\AttributeTok{B =} \DecValTok{999}\NormalTok{, }\AttributeTok{seed =} \DecValTok{1}\NormalTok{)}
+\NormalTok{nc\_frailty}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Renewal-null test for between-subject heterogeneity (frailty) 
+
+      statistic estimate   null_mean p.value alternative
+ overdispersion 4.597206  0.90451224   0.001     greater
+      wc_vs_psh 2.397110 -0.07275798   0.003   two.sided
+                                        null
+ renewal simulation from pooled Kaplan-Meier
+ renewal simulation from pooled Kaplan-Meier
+\end{verbatim}
+
+Its overdispersion and area p-values are 0.001 and 0.003, respectively.
+The no-disorder group has 8 participants. The default Luo--Huang
+comparison has few effective degrees of freedom:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nc\_jk }\OtherTok{\textless{}{-}} \FunctionTok{wc\_logrank}\NormalTok{(nc, }\StringTok{"disorder"}\NormalTok{, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{, }\AttributeTok{rho =} \DecValTok{0}\NormalTok{)}
+\FunctionTok{c}\NormalTok{(}\AttributeTok{p.value =}\NormalTok{ nc\_jk}\SpecialCharTok{$}\NormalTok{p.value, }\AttributeTok{nu\_hat =}\NormalTok{ nc\_jk}\SpecialCharTok{$}\NormalTok{nu\_hat)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+  p.value    nu_hat 
+0.1838435 6.4766283 
+\end{verbatim}
+
+Its p-value is 0.184 with effective degrees of freedom 6.5. We
+pre-specify the permutation MaxCombo comparison for this illustration:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nc\_max }\OtherTok{\textless{}{-}} \FunctionTok{wc\_maxcombo\_test}\NormalTok{(nc, }\StringTok{"disorder"}\NormalTok{, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{, }\AttributeTok{B =} \DecValTok{999}\NormalTok{, }\AttributeTok{seed =} \DecValTok{1}\NormalTok{)}
+\NormalTok{nc\_max}\SpecialCharTok{$}\NormalTok{p.value}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 0.155
+\end{verbatim}
+
+Its p-value is 0.155; permutation versions of \texttt{wc\_logrank()} and
+\texttt{wc\_curve\_test()} provide other comparisons. We also fit a
+WC-weighted AFT model:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nc\_aft }\OtherTok{\textless{}{-}} \FunctionTok{wc\_aft}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ disorder }\SpecialCharTok{+}\NormalTok{ age }\SpecialCharTok{+}\NormalTok{ sex, nc, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{, }\AttributeTok{B =} \DecValTok{200}\NormalTok{, }\AttributeTok{seed =} \DecValTok{1}\NormalTok{)}
+\NormalTok{nc\_aft}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Wang-Chang-weighted (1/m*) Gehan AFT model for recurrent gap times
+Subjects: 28, used gaps: 571, events: 571
+Standard errors: subject-weighted bootstrap, B = 200
+Positive coefficients mean longer gaps (time ratio = exp(coef)).
+
+             term estimate std.error statistic p.value time.ratio conf.low conf.high
+ disorderdisorder -0.32803  0.200178   -1.6387 0.10127     0.7203 -0.72037  0.064308
+              age -0.02187  0.009069   -2.4115 0.01589     0.9784 -0.03964 -0.004095
+          sexmale  0.16705  0.257310    0.6492 0.51621     1.1818 -0.33727  0.671366
+\end{verbatim}
+
+The age time ratio is 0.978 per year. These data-defined windows contain
+alternating sleep and wake bouts, and 30-second scoring creates ties.
+The \texttt{disorder} indicator pools diagnoses; these estimates are
+descriptive, not clinical conclusions.
 
 \subsection{Simulation evidence}\label{simulation-evidence}
+
+\subsubsection{Recurrent cause-specific
+incidence}\label{recurrent-cause-specific-incidence}
+
+We studied cause patterns with log-normal\((2,1)\) pooled gaps and a
+cause-A probability \(\operatorname{expit}\{b_0+b_1(\log t-2)\}\). The
+equal, 60:40, rare (10\%), and crossing scenarios each used 1,000
+datasets at 50, 100, and 200 subjects. With the default shared
+weighting, the largest absolute estimator bias was 0.013, and cause
+increments were additive. The optional exponential decrement conserved
+\(F_A+F_B=1-S\) to numerical precision. Under the literal reading of the
+printed Equation 15, bias reached 0.15 without decreasing with sample
+size and \(F_A+F_B\) did not equal \(1-S\). We retain
+\texttt{cause\_weighting\ =\ "literal\_eq15"} as a sensitivity
+calculation.
+
+With the default jackknife F reference, the equal-cause test rejected
+4.7\%--6.5\% under equality (mean 5.5\% across sample sizes), versus
+6.8\%--8.9\% for the optional bootstrap on the same datasets. The
+bootstrap standard error was about 10\% too small in a separate variance
+check. Against unequal or rare causes, the jackknife rejected
+63.4\%--100\%. The default contrast compares curves at the last event
+time and had only 8.5\%--10.4\% rejection when the cause curves crossed.
+Choosing \texttt{tau\ =\ 15} before analysis raised crossing rejection
+to 64.6\%, 91.8\%, and 99.9\% at 50, 100, and 200 subjects,
+respectively. Rejection percentages have Monte Carlo standard errors of
+at most 1.6 points.
 
 \subsubsection{Renewal diagnostics and regression
 models}\label{renewal-diagnostics-and-regression-models}
@@ -949,6 +1077,82 @@ jackknife's mean power was 4\% lower (relative to the chi-square mean),
 mostly with 25 subjects per arm, where part of the chi-square test's
 power reflects its excess size.
 
+We also crossed WC curves by stretching arm B's log gaps about the 25th,
+50th, or 75th percentile of arm A (stretch 1.3 or 1.6), or delayed the
+stretch until after the median. Each cell used 1,000 datasets with 50 or
+100 subjects per arm and 999 permutations. Every comparison rejected
+4.5\%--5.4\% under the null (Monte Carlo standard error about 0.7
+points).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1818}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1039}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1039}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1039}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1039}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1169}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.2208}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0649}}@{}}
+
+\caption{\label{tbl-crossing}Rejection percentages at 5\% for crossing
+and delayed gap effects. Each cell has 1,000 datasets. MaxCombo,
+Cramér--von Mises, and RMST use 999 permutations; RMST has tau = 20.}
+
+\tabularnewline
+
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Shape
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Stretch
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Per arm
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+rho = 0
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+rho = 1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+MaxCombo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Cramér--von Mises
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+RMST
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+null & 1.0 & 50 & 5.4 & 4.9 & 5.0 & 4.6 & 4.7 \\
+null & 1.0 & 100 & 5.4 & 5.1 & 4.9 & 4.6 & 4.5 \\
+Cross at 0.25 & 1.3 & 50 & 32.1 & 15.5 & 38.4 & 20.8 & 18.9 \\
+Cross at 0.25 & 1.3 & 100 & 56.5 & 26.9 & 65.1 & 41.7 & 31.3 \\
+Cross at 0.5 & 1.3 & 50 & 11.1 & 5.4 & 18.3 & 8.7 & 5.9 \\
+Cross at 0.5 & 1.3 & 100 & 13.8 & 4.5 & 29.9 & 13.6 & 6.1 \\
+Cross at 0.75 & 1.3 & 50 & 4.8 & 18.0 & 13.8 & 23.4 & 9.4 \\
+Cross at 0.75 & 1.3 & 100 & 7.3 & 29.8 & 29.9 & 45.1 & 14.8 \\
+Cross at 0.25 & 1.6 & 50 & 69.2 & 36.9 & 81.4 & 56.8 & 43.5 \\
+Cross at 0.25 & 1.6 & 100 & 93.6 & 61.5 & 98.4 & 90.2 & 69.5 \\
+Cross at 0.5 & 1.6 & 50 & 18.3 & 6.8 & 42.7 & 25.8 & 7.1 \\
+Cross at 0.5 & 1.6 & 100 & 33.3 & 3.9 & 79.9 & 70.3 & 7.0 \\
+Cross at 0.75 & 1.6 & 50 & 5.9 & 43.3 & 37.3 & 69.6 & 19.6 \\
+Cross at 0.75 & 1.6 & 100 & 8.5 & 69.2 & 78.3 & 98.2 & 33.6 \\
+delayed & 1.3 & 50 & 12.5 & 6.4 & 14.1 & 6.4 & 6.6 \\
+delayed & 1.3 & 100 & 19.7 & 6.8 & 22.9 & 7.7 & 8.0 \\
+delayed & 1.6 & 50 & 25.4 & 8.9 & 33.7 & 10.4 & 9.6 \\
+delayed & 1.6 & 100 & 50.2 & 17.3 & 64.4 & 24.9 & 19.5 \\
+
+\end{longtable}
+
+MaxCombo had the highest rejection in 12 of 16 alternative cells,
+covering early and median crossing and delayed effects. Cramér--von
+Mises led in all four late-crossing cells, exceeding MaxCombo by 10--32
+percentage points. The \texttt{rho\ =\ 0} rank test missed late
+crossings, while \texttt{rho\ =\ 1}, which weights early gap times,
+missed median crossings and delayed effects. RMST at \texttt{tau\ =\ 20}
+was never best. We recommend pre-specifying MaxCombo when the effect
+shape is unknown, adding Cramér--von Mises when short-gap differences
+are plausible, and reporting the WC curves.
+
 No reference is calibrated when the small arm also has the larger
 frailty spread. In that design, with 7 versus 21 subjects, the
 chi-square, jackknife and permutation references rejected 11.9\%, 9.3\%
@@ -1109,10 +1313,10 @@ its size when a small arm has much larger between-subject heterogeneity
 than a large arm. We mapped size over subject and gap counts
 (Table~\ref{tbl-null-grid}); other observation-window designs remain to
 be mapped. The Zhao printed Equation 6 and pooled-risk variance
-conventions require separate validation. A real PSG analysis also needs
-data access and state-aware bout rules. A future analysis can define
-those rules for shared hypnogram data and extend the RCIF input to
-identify the origin state of each bout.
+conventions require separate validation. The Newcastle example uses
+data-defined windows and pooled diagnoses. A future analysis can extend
+the RCIF input to identify the origin state of each bout, enabling
+state-specific recurrent competing-risk questions.
 
 \subsection{Computational details}\label{computational-details}
 

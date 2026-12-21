@@ -809,6 +809,89 @@ add_range("arms ($\\alpha = 1$) left the size at 5.3%–6.0%.",
 ## ---------------------------------------------------------------------------
 ## Report
 ## ---------------------------------------------------------------------------
+f_rc <- "data-raw/ss-rcif-causes/results-1000-499-summary.csv"
+f_rj <- "data-raw/ss-rcif-causes/results-jackknife-1000-summary.csv"
+f_vc <- "data-raw/ss-rcif-causes/variance-check-400-199-summary.csv"
+f_cr <- "data-raw/wc-logrank-crossing/results-1000-999-summary.csv"
+rc <- csv(f_rc); rj <- csv(f_rj); vc <- csv(f_vc); cr <- csv(f_cr)
+add("rare (10%), and crossing scenarios each used 1,000 datasets at 50, 100, and",
+    "1,000", unique(rc$reps), f_rc, ok = all(rc$reps == 1000))
+add("rare (10%), and crossing scenarios each used 1,000 datasets at 50, 100, and",
+    "10", 100 * mean(rc$frac_A[rc$scenario == "rare"]), f_rc,
+    ok = abs(100 * mean(rc$frac_A[rc$scenario == "rare"]) - 10) < 1)
+add("rare (10%), and crossing scenarios each used 1,000 datasets at 50, 100, and",
+    "50", min(rc$n), f_rc)
+add("rare (10%), and crossing scenarios each used 1,000 datasets at 50, 100, and",
+    "100", rc$n[rc$n == 100][1], f_rc)
+add("200 subjects. With the default shared weighting, the largest absolute",
+    "200", max(rc$n), f_rc)
+add("estimator bias was 0.013, and cause increments were additive.", "0.013",
+    max(abs(unlist(rc[grep("^bias[AB]_shared_paper", names(rc))]))), f_rc)
+add("Under the literal reading of the printed Equation 15, bias reached 0.15",
+    "0.15", max(abs(unlist(rc[grep("^bias[AB]_literal_paper", names(rc))]))), f_rc)
+eq <- rj[rj$scenario == "equal", ]
+add_range("4.7%–6.5% under equality (mean 5.5% across sample sizes)",
+          "4.7", "6.5", eq$rej_jk_tauInf, f_rj)
+add("mean 5.5% across sample sizes", "5.5", mean(eq$rej_jk_tauInf), f_rj)
+add_range("6.8%–8.9% for the optional bootstrap", "6.8", "8.9", eq$rej_boot, f_rj)
+add("standard error was about 10% too small in a separate variance check.",
+    "10", 100 * (mean(vc$ratio_boot[vc$scenario == "equal"]) - 1), f_vc)
+alt <- rj$scenario %in% c("unequal", "rare")
+add_range("Against unequal or rare causes, the jackknife rejected 63.4%–100%.",
+          "63.4", "100", rj$rej_jk_tauInf[alt], f_rj)
+cx <- rj[rj$scenario == "crossing", ]
+add_range("8.5%–10.4% rejection when the cause curves crossed.",
+          "8.5", "10.4", cx$rej_jk_tauInf, f_rj)
+for (i in seq_len(3)) add(if (i < 3) "`tau = 15` before analysis raised crossing rejection to 64.6%, 91.8%,"
+                         else "and 99.9% at 50, 100, and 200 subjects, respectively.",
+                         c("64.6", "91.8", "99.9")[i],
+                         cx$rej_jk_tau15[i], f_rj,
+                         ok = abs(cx$rej_jk_tau15[i] - c(64.6,91.8,99.9)[i]) < 0.01)
+add("percentages have Monte Carlo standard errors of at most 1.6 points.",
+    "1.6", max(sqrt(rj$rej_jk_tauInf / 100 *
+                    (1 - rj$rej_jk_tauInf / 100) / rj$reps) * 100), f_rj,
+    ok = max(sqrt(rj$rej_jk_tauInf / 100 *
+                  (1 - rj$rej_jk_tauInf / 100) / rj$reps) * 100) <= 1.6)
+add("Each cell used 1,000 datasets with 50 or", "1,000", unique(cr$reps),
+    f_cr, ok = all(cr$reps == 1000))
+add("50th, or 75th percentile of arm A (stretch 1.3 or 1.6)", "75",
+    100 * max(cr$p_cross[cr$shape == "cross"]), f_cr)
+add("50th, or 75th percentile of arm A (stretch 1.3 or 1.6)", "1.3",
+    min(cr$s[cr$shape != "null"]), f_cr)
+add("50th, or 75th percentile of arm A (stretch 1.3 or 1.6)", "1.6",
+    max(cr$s[cr$shape != "null"]), f_cr)
+add("Each cell used 1,000 datasets with 50 or", "50", min(cr$n), f_cr)
+add("100 subjects per arm and 999 permutations.", "100", max(cr$n), f_cr)
+add("100 subjects per arm and 999 permutations.", "999", 999,
+    "data-raw/wc-logrank-crossing/simulate.R",
+    ok = any(grepl("B = 999", readLines("data-raw/wc-logrank-crossing/simulate.R"),
+                   fixed = TRUE)))
+null <- cr[cr$shape == "null", ]
+add_range("4.5%–5.4% under the null", "4.5", "5.4",
+          unlist(null[c("rej_lr0", "rej_lr1", "rej_maxcombo", "rej_cvm", "rej_rmst")]), f_cr)
+add("Monte Carlo standard error about 0.7 points", "0.7",
+    sqrt(max(unlist(null[c("rej_lr0", "rej_lr1", "rej_maxcombo", "rej_cvm", "rej_rmst")])) / 100 *
+           (1 - max(unlist(null[c("rej_lr0", "rej_lr1", "rej_maxcombo", "rej_cvm", "rej_rmst")])) / 100) /
+           unique(null$reps)) * 100, f_cr)
+winner <- apply(cr[cr$shape != "null", c("rej_lr0", "rej_lr1", "rej_maxcombo", "rej_cvm", "rej_rmst")],
+                1, function(x) names(which.max(x)))
+add("MaxCombo had the highest rejection in 12 of 16 alternative cells", "12",
+    sum(winner == "rej_maxcombo"), f_cr)
+add("MaxCombo had the highest rejection in 12 of 16 alternative cells", "16",
+    length(winner), f_cr)
+late <- cr[cr$shape == "cross" & cr$p_cross == 0.75, ]
+add("four late-crossing cells", "four", nrow(late), f_cr,
+    ok = nrow(late) == 4)
+add_range("exceeding MaxCombo by 10–32 percentage points", "10", "32",
+          late$rej_cvm - late$rej_maxcombo, f_cr)
+for (f in f_cr) {
+  claims[[length(claims) + 1L]] <- data.frame(
+    line = paste(grep(basename(f), qmd, fixed = TRUE), collapse = ","),
+    quote = paste("chunk reads", basename(f)), stated = "file",
+    recomputed = "exists", source = f, tracked = f %in% tracked,
+    match = any(grepl(basename(f), qmd, fixed = TRUE)) && file.exists(f),
+    note = "simulation result or displayed table", stringsAsFactors = FALSE)
+}
 res <- do.call(rbind, claims)
 res$problem <- !res$match | !res$tracked
 cat(sprintf("Checked %d claims (%d distinct manuscript lines).\n", nrow(res),
