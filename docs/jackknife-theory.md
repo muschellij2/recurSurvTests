@@ -363,6 +363,21 @@ negative $\operatorname{cor}(G^2,V)$ above.
 A working-model $\hat\nu$, for example from a fitted renewal model, is a
 possible refinement (roadmap item).
 
+**Balanced designs too (2026-12-21, `data-raw/df-correction-14v14/`).** The
+dependence in (c) is not only a skewness effect. At 14 vs 14 with frailty SD
+0.55 and $\rho = 0$ (4,000 replicates) the jackknife rejected 6.5% although
+its variance was nearly unbiased (mean ratio 1.05), its realized df (about 23)
+matched the median $\hat\nu$ (20.4), and $G$ divided by its true SD rejected
+4.9%. $\operatorname{cor}(G^2, V_{jk}) = -0.33$; pairing each $G$ with the $V$
+and $\hat\nu$ of another replicate gave 4.4%. The source is the plug-in
+at-risk fraction $e_t$: with frailty a few high-frailty subjects fill the late
+risk sets, and when they sit mostly in one arm the score is large while
+$e_t$ near 0 or 1 shrinks their variance contribution. A CR2 /
+Bell–McCaffrey variance with Satterthwaite df was tried and rejected: it
+removes the excess (4.6%) only by being conservative everywhere (2.0–2.5% at
+7 vs 21, 1.7–4.1% at $\rho = 1$), its df (median 12.5) being far below the
+df its variance actually has, and it remains correlated with $G^2$.
+
 Related small-sample corrections for sandwich variances with few clusters:
 
 - the bias-reduced linearization of Bell & McCaffrey (2002);

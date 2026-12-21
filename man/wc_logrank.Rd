@@ -141,6 +141,14 @@ range in 5 of 7 cells below it, while permutation held in every cell. The permut
 option warns above 2000 subjects (\code{options(recurSurvTests.perm_warn_n = )}),
 where it is slow and agrees with the analytic options.
 
+With balanced groups, subject frailty and \code{rho = 0}, the jackknife can
+exceed nominal size even when \code{nu_hat >= 20} (6.5\% at 14 vs 14 and 6.1\% at
+28 vs 28 with frailty SD 0.55; \verb{data-raw/df-correction-14v14/}). Late risk
+sets then hold a few high-frailty subjects, so the score and its variance
+estimate are negatively correlated; no degrees-of-freedom correction
+removes this. Prefer \code{"permutation"}, or a common-window truncation
+(\code{\link[=wc_truncate_window]{wc_truncate_window()}}), in that setting.
+
 \strong{Calibration (5,000 null replicates per design, PSG-shaped data,
 \code{data-raw/wc-logrank-k-diagnostics/results.csv}).} Rejection rates at the
 5\% level, \code{rho = 0}:\tabular{lllll}{

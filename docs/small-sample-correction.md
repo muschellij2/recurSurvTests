@@ -880,10 +880,17 @@ safe with about 7 heterogeneous subjects per arm.
 
 ### Open issues
 
-1. Balanced 14/14 at rho = 0 remains anti-conservative for both analytic
-   versions. The cause is unexplained. A candidate fix is a Bell-McCaffrey /
-   Pustejovsky-Tipton approximate-Hotelling df that also accounts for the
-   leverage structure.
+1. Balanced 14/14 at rho = 0 with frailty remains anti-conservative for both
+   analytic versions (jackknife 6.5%, 4,000 replicates; 6.1% at 28/28).
+   **Explained 2026-12-21** (`data-raw/df-correction-14v14/NOTES.md`): not
+   variance bias, df or non-normality, but a negative correlation between the
+   score and its variance estimate (cor(G^2, V) = -0.33) through the plug-in
+   at-risk fraction e_t. A CR2 / Bell-McCaffrey variance with Satterthwaite
+   df was prototyped and rejected (it fixes these cells only by being
+   conservative elsewhere: 2.0-2.5% at 7/21). Advice added to `?wc_logrank`:
+   prefer permutation or common-window truncation with balanced arms,
+   frailty and rho = 0. Untested idea: shrink e_t toward n1/n inside the
+   variance only.
 2. Not yet checked:
    - non-exchangeable nulls (unequal frailty spread or censoring by arm);
    - discrete-epoch versus continuous times;

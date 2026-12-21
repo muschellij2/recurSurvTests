@@ -1,0 +1,21 @@
+Loading required package: colorout
+Warning message:
+package ‘testthat’ was built under R version 4.4.1 
+reps = 4000, cores = 1, cells = 1
+[16:51:59] cell 2 14v14 frail_sd=0.55: 4000 ok, 0 failed
+  arms frail_sd rho reps mbar rej_asy rej_hc0df rej_jkdf rej_cr2bm rej_cr2bmR
+ 14v14     0.55   0 4000  144    7.80      6.58      6.5      4.58       5.42
+ 14v14     0.55   1 4000  144    5.62      5.03      5.3      3.90       4.15
+ rej_cr2nu rej_jkbm rej_pvar  mcse rej_oracle rej_jk_oracledf rej_jk_shuffled
+      5.62     5.53     4.72 0.345       4.92            6.53            4.42
+      4.88     4.67     4.92 0.345       5.00            5.50            4.45
+ ratio_hc0 ratio_jk ratio_cr2 ratio_cr2R nuemp_hc0 nuemp_jk nuemp_cr2
+     0.901     1.05     0.990      0.971      40.0     23.0      29.8
+     0.961     1.04     0.992      1.002      55.4     48.3      56.3
+ med_nu_hc0 med_nu_jk med_nu_cr2 med_nu_bm med_nu_bmR kurt_G cor_G2_Vjk
+       24.0      20.4       20.9      12.5       21.0   2.77     -0.334
+       42.1      39.4       41.5      17.8       25.8   2.88     -0.215
+ cor_G2_ee cor_Vjk_ee rej_jk_nu_t1 rej_jk_nu_t3 med_kurt_psi
+    -0.448     0.0692         2.32        11.33         3.33
+    -0.288     0.0380         6.37         4.43         2.33
+Done in 2.9 min
