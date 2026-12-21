@@ -15,6 +15,12 @@
 - [`gap_serial_association()`](https://johnmuschelli.com/recurSurvTests/reference/gap_serial_association.md)
   : Serial association between successive completed gaps
 
+- [`newcastle_bouts`](https://johnmuschelli.com/recurSurvTests/reference/newcastle_bouts.md)
+  : Newcastle sleep-bout durations in recurrent gap-time format
+
+- [`newcastle_hypnograms`](https://johnmuschelli.com/recurSurvTests/reference/newcastle_hypnograms.md)
+  : Newcastle polysomnography hypnograms
+
 - [`plot(`*`<wc_cox_check>`*`)`](https://johnmuschelli.com/recurSurvTests/reference/plot.wc_cox_check.md)
   : Plot an averaged-residual model check
 

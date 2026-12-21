@@ -18,7 +18,8 @@
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/psg-validation-supplement.html">PSG-shaped simulation validation supplement</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/newcastle-psg.html">Sleep-bout durations in the Newcastle polysomnography data</a></li>
+    <li><a class="dropdown-item" href="../articles/psg-validation-supplement.html">PSG-shaped simulation validation supplement</a></li>
     <li><a class="dropdown-item" href="../articles/psh-reference-check.html">Pena--Strawderman--Hollander reference implementation check</a></li>
     <li><a class="dropdown-item" href="../articles/recurrent-methods.html">Recurrent gap-time survival and competing-risk methods</a></li>
     <li><a class="dropdown-item" href="../articles/recurrent-survival-confidence-intervals.html">Subject-bootstrap confidence intervals for recurrent survival curves</a></li>
@@ -54,6 +55,11 @@
 <h3 id="bug-fixes-0-1-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-1-0"></a></h3>
 <ul><li>
 <code><a href="../reference/ss_rcif.html">ss_rcif()</a></code> orders causes by factor levels, or sorted values, instead of order of appearance, so curve columns and the sign of the equal-cause contrasts no longer depend on row order.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="data-0-1-0">Data<a class="anchor" aria-label="anchor" href="#data-0-1-0"></a></h3>
+<ul><li>
+<code>newcastle_bouts</code> and <code>newcastle_hypnograms</code>: sleep bouts and 30-second hypnograms for 28 adults from the Newcastle polysomnography data set (van Hees et al. 2015; Zenodo <a href="doi:10.5281/zenodo.1160410" class="uri">doi:10.5281/zenodo.1160410</a>, CC BY 4.0). Built by <code>data-raw/newcastle/make_newcastle.R</code>. A draft vignette, <code>vignettes/newcastle-psg.Rmd</code>, analyses the bouts.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-functions-0-1-0">New functions<a class="anchor" aria-label="anchor" href="#new-functions-0-1-0"></a></h3>

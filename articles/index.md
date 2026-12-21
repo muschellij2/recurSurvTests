@@ -2,6 +2,8 @@
 
 ### All vignettes
 
+- [Sleep-bout durations in the Newcastle polysomnography
+  data](https://johnmuschelli.com/recurSurvTests/articles/newcastle-psg.md):
 - [PSG-shaped simulation validation
   supplement](https://johnmuschelli.com/recurSurvTests/articles/psg-validation-supplement.md):
 - [Pena--Strawderman--Hollander reference implementation

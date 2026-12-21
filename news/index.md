@@ -52,6 +52,14 @@
   appearance, so curve columns and the sign of the equal-cause contrasts
   no longer depend on row order.
 
+### Data
+
+- `newcastle_bouts` and `newcastle_hypnograms`: sleep bouts and
+  30-second hypnograms for 28 adults from the Newcastle polysomnography
+  data set (van Hees et al. 2015; Zenodo <doi:10.5281/zenodo.1160410>,
+  CC BY 4.0). Built by `data-raw/newcastle/make_newcastle.R`. A draft
+  vignette, `vignettes/newcastle-psg.Rmd`, analyses the bouts.
+
 ### New functions
 
 - Two-group comparison tests (permutation reference by default):
