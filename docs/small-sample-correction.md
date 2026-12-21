@@ -426,9 +426,37 @@ sorted values. The test statistic was unaffected.
   tasks on JHPCE) reruns all 12 cells with the jackknife on exactly the data
   of `results-1000-499-raw.rds` (checked on 9 replicates), at tau = Inf and
   tau = 15, and pairs each p-value with the committed bootstrap one.
-  Results pending: `results-jackknife-1000-summary.csv`.
-- Remaining excess (about 1 point at 400 reps) may need a small-sample
-  correction; decide after the 1000-replicate rerun.
+  Results: `results-jackknife-1000-summary.csv` (JHPCE, 2026-12-21; no
+  failed refits in 24,000 tests).
+
+Paired results (same 1000 data sets per cell; rejection % at 5%):
+
+| scenario | n | bootstrap | jackknife, tau = Inf | jackknife, tau = 15 |
+|---|---|---|---|---|
+| equal (null) | 50 | 7.3 | 5.3 | 5.3 |
+| equal (null) | 100 | 8.9 | 6.5 | 5.6 |
+| equal (null) | 200 | 6.8 | 4.7 | 4.6 |
+| unequal 60:40 | 50 | 70.9 | 63.4 | 62.4 |
+| unequal 60:40 | 100 | 91.0 | 87.7 | 91.4 |
+| unequal 60:40 | 200 | 99.6 | 99.5 | 99.9 |
+| rare (10%) | all | 100 | 100 | 100 |
+| crossing | 50 | 11.6 | 8.5 | 64.6 |
+| crossing | 100 | 12.1 | 10.4 | 91.8 |
+| crossing | 200 | 10.9 | 9.9 | 99.9 |
+
+- Size: the jackknife F reference averages 5.3% over the six null cells
+  (MC SE about 0.3 for the mean), against 7.7% for the bootstrap on the same
+  data. The largest cell (n = 100, tau = Inf, 6.5%) is about 2 MC SE above
+  5%. **No further small-sample correction is needed**; the jackknife
+  default stands.
+- Power: the bootstrap's extra power at n = 50 (70.9 vs 63.4%) is mostly its
+  liberal size.
+- Crossing: with tau = Inf the contrast compares the curves near the last
+  event time, where they nearly meet (8.5-10.4%); tau = 15 gives 64.6, 91.8
+  and 99.9%. Choose tau in advance.
+- The 400-replicate variance check (`variance-check-400-199-summary.csv`)
+  gave a higher jackknife mean (6.2%) at B = 199 on different seeds; cite
+  this 1000-replicate run.
 
 ### AFT averaged-residual check and two-covariate PH checks (local runs, 2026-12-17)
 

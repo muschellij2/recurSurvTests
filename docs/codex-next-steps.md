@@ -168,9 +168,9 @@ them, and do not reintroduce the wording they replaced.
   **jackknife by default** (delete-one-subject covariance, F(r, n - r)
   reference; `p.value` is the reported p-value). Pilot comparison:
   `data-raw/ss-rcif-causes/variance-check-400-199-summary.csv` (jackknife
-  mean size 6.2%). A 1000-replicate jackknife rerun on the same data is
-  running on JHPCE (`jackknife.R`, results
-  `results-jackknife-1000-summary.csv`).
+  mean size 6.2%). The 1000-replicate jackknife rerun on the same data is in
+  `results-jackknife-1000-summary.csv`: null 5.3% on average (bootstrap
+  7.7%); no further correction needed.
 - `ss_rcif()` now orders causes by factor levels or sorted values (it used
   order of appearance).
 - `wc_curve_test()` / `wc_rmst_test()` permutation loops are about 25% faster;
@@ -193,7 +193,7 @@ them, and do not reintroduce the wording they replaced.
 | K | Truncated null grid (run 9) in the null-grid paragraph | **Done 2026-12-16** (Codex; replication and power-cost sentences added from `data-raw/wc-logrank-truncation-power/`) | `data-raw/wc-logrank-null-grid/results-summary-tau90.csv`; findings in `docs/small-sample-correction.md` ("Truncated null grid") | Codex |
 | H | TODO 5a: real PSG workflow | **Blocked on the user**: data access (e.g. an NSRR data-use agreement) and decisions on bout and used-gap rules | — | User |
 | I | TODO 5b: state-specific RCIF | **Blocked: new code** (origin-state input to `ss_rcif()`, tests) | roadmap 5b | Claude/user; probably a later paper |
-| L | RCIF cause-pattern paragraph (Simulation section, after the RCIF estimator text) | **Ready**, except the jackknife size sentence, which waits for `results-jackknife-1000-summary.csv` | `data-raw/ss-rcif-causes/results-1000-499-summary.csv`, `variance-check-400-199-summary.csv`; "RCIF cause patterns" in `docs/small-sample-correction.md` | Codex |
+| L | RCIF cause-pattern paragraph (Simulation section, after the RCIF estimator text) | **Ready** (jackknife rerun in: `results-jackknife-1000-summary.csv`) | `data-raw/ss-rcif-causes/results-1000-499-summary.csv`, `variance-check-400-199-summary.csv`; "RCIF cause patterns" in `docs/small-sample-correction.md` | Codex |
 | M | Crossing and delayed effects for `wc_logrank()` and the comparison tests | **Ready** | `data-raw/wc-logrank-crossing/results-1000-999-summary.csv`; "Crossing and delayed effects" in `docs/small-sample-correction.md` | Codex |
 | J | Citation checks | **Done 2026-12-16** (papers read; wording updated in code and manuscript) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
 
@@ -289,15 +289,16 @@ from the two CSVs named in the status table. Content:
    report: power 71-100% for unequal and rare causes (bootstrap run); the
    bootstrap was liberal (6.8-8.9%) because its SE is about 10% too small
    (variance-check SD / mean SE 1.10 versus 1.04 for the jackknife). For
-   the jackknife size, use `rej_jk_tauInf` from
-   `results-jackknife-1000-summary.csv` once it is pushed (Claude will add
-   it to `docs/small-sample-correction.md`); until then leave a
-   `<!-- TODO(rcif-jk) -->` comment rather than citing the 400-replicate
-   pilot.
+   the jackknife size and power, read `rej_jk_tauInf`, `rej_jk_tau15`,
+   `rej_boot` from `data-raw/ss-rcif-causes/results-jackknife-1000-summary.csv`
+   (same data sets as the bootstrap run): null 4.7-6.5% (mean 5.3%) for the
+   jackknife against 6.8-8.9% for the bootstrap. Do not cite the
+   400-replicate variance-check pilot for size.
 5. The default contrast compares the curves at the last event time, so it
    has little power when cause-specific curves cross (crossing: 11-12%).
-   Use `tau` to target a window (at n = 100, tau = 15 gives 94% from the
-   variance-check CSV, `rej_boot`). Recommend choosing tau in advance.
+   Use `tau` to target a window: with the jackknife, tau = 15 gives 64.6,
+   91.8 and 99.9% against crossing at n = 50, 100, 200 (`rej_jk_tau15`),
+   versus 8.5-10.4% with tau = Inf. Recommend choosing tau in advance.
 6. Optional, one sentence: observed cause fractions are not the target. In
    crossing 34% of completed gaps are cause A, but F_A(inf) = 0.5, because
    short gaps are observed more often.
@@ -427,6 +428,7 @@ ss_rcif_equal_causes_test(), whose default covariance is now a subject
 jackknife; M is the crossing and delayed-effects paragraph and table.
 Items A-G and K are done. Read every
 number from data-raw/ss-rcif-causes/results-1000-499-summary.csv,
+data-raw/ss-rcif-causes/results-jackknife-1000-summary.csv,
 data-raw/ss-rcif-causes/variance-check-400-199-summary.csv and
 data-raw/wc-logrank-crossing/results-1000-999-summary.csv, and add each
 claim to data-raw/trace-manuscript-numbers.R, then run it.
