@@ -98,8 +98,10 @@ complete paired clusters are resampled, preserving the paired visits.</p>
 
 
 <dt id="arg-contrast">contrast<a class="anchor" aria-label="anchor" href="#arg-contrast"></a></dt>
-<dd><p><code>"difference"</code>, <code>"ratio"</code>, or <code>"log_ratio"</code>, defined as
-group 1 minus/divided by group 0.</p></dd>
+<dd><p><code>"difference"</code>, <code>"ratio"</code>, or <code>"log_ratio"</code>: the second
+group minus (or divided by) the first. Groups are taken in order of first
+appearance after the data are sorted by <code>id</code>; the returned <code>groups</code>
+element gives that order.</p></dd>
 
 
 <dt id="arg-interval">interval<a class="anchor" aria-label="anchor" href="#arg-interval"></a></dt>

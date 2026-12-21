@@ -51,6 +51,10 @@
   orders causes by factor levels, or sorted values, instead of order of
   appearance, so curve columns and the sign of the equal-cause contrasts
   no longer depend on row order.
+- `recurrent_surv_contrast_ci(contrast = "log_ratio")` no longer errors
+  when more than one time is requested. Its documentation now states the
+  group order (first appearance after sorting by `id`; see the returned
+  `groups`).
 
 ### Data
 

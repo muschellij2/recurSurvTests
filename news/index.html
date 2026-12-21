@@ -55,6 +55,8 @@
 <h3 id="bug-fixes-0-1-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-1-0"></a></h3>
 <ul><li>
 <code><a href="../reference/ss_rcif.html">ss_rcif()</a></code> orders causes by factor levels, or sorted values, instead of order of appearance, so curve columns and the sign of the equal-cause contrasts no longer depend on row order.</li>
+<li>
+<code>recurrent_surv_contrast_ci(contrast = "log_ratio")</code> no longer errors when more than one time is requested. Its documentation now states the group order (first appearance after sorting by <code>id</code>; see the returned <code>groups</code>).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="data-0-1-0">Data<a class="anchor" aria-label="anchor" href="#data-0-1-0"></a></h3>

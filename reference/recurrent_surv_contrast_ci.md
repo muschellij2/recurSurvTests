@@ -51,8 +51,10 @@ recurrent_surv_contrast_ci(
 
 - contrast:
 
-  `"difference"`, `"ratio"`, or `"log_ratio"`, defined as group 1
-  minus/divided by group 0.
+  `"difference"`, `"ratio"`, or `"log_ratio"`: the second group minus
+  (or divided by) the first. Groups are taken in order of first
+  appearance after the data are sorted by `id`; the returned `groups`
+  element gives that order.
 
 - interval:
 
