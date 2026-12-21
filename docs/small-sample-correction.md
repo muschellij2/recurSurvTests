@@ -302,6 +302,55 @@ datasets per cell, B = 499 permutations)
   - alpha = 1 in one arm: size 5.8-6.1%;
   - alpha = 1 in both arms: size 5.3-6.0%.
 
+### Crossing and delayed effects (JHPCE, 2026-12-21)
+
+Script `data-raw/wc-logrank-crossing/simulate.R`; results
+`results-1000-999-summary.csv` (1000 reps per cell, B = 999 permutations,
+18 cells). Arm A gaps log-normal(2, 1) on the WC target; arm B transforms
+log gaps about c = 2 + qnorm(p): crossing L_B = c + s (L - c), so curves
+cross at the p-th percentile of arm A (B shorter below, longer above);
+delayed L_B = L below the median and stretched above it. n per arm 50 or
+100; about 5.6-7.9 gaps per subject. Tests at 5%: `wc_logrank()` rho = 0
+and rho = 1 (jackknife_df), `wc_maxcombo_test()` (FH (0,0), (0,1), (1,0),
+(1,1), permutation), `wc_curve_test()` (Cramer-von Mises, permutation),
+`wc_rmst_test()` (tau = 20, permutation). MC SE about 0.7 points at 5%.
+
+- **Null:** 4.5-5.4% for every test at both sizes.
+- **Crossing early (p = 0.25; most of the difference is longer late
+  gaps):** rho = 0 32.1/56.5% (s = 1.3; n = 50/100) and 69.2/93.6%
+  (s = 1.6); MaxCombo best, 38.4/65.1% and 81.4/98.4%; rho = 1 weakest
+  (15.5-61.5%).
+- **Crossing at the median (p = 0.5):** directional tests nearly fail
+  (rho = 1 3.9-6.8%, RMST 5.9-7.1%, rho = 0 11.1-33.3%). MaxCombo
+  18.3-79.9% (best) and Cramer-von Mises 8.7-70.3% are the only useful
+  tests.
+- **Crossing late (p = 0.75; most of the difference is shorter early
+  gaps):** rho = 0 fails (4.8-8.5%); rho = 1 18.0-69.2%; Cramer-von Mises
+  best, 23.4/45.1% (s = 1.3) and 69.6/98.2% (s = 1.6); MaxCombo
+  13.8-78.3% (2nd or 3rd).
+- **Delayed (late stretch only):** rho = 0 12.5-50.2%; MaxCombo best,
+  14.1-64.4%; rho = 1, Cramer-von Mises and RMST weak (6.4-24.9%).
+- RMST at tau = 20 is never the best test here; a crossing difference
+  largely cancels in the restricted mean.
+
+Recommendations:
+- MaxCombo is the most powerful test in 12 of the 16 alternative cells
+  (every early, median and delayed cell). In the 4 late-crossing cells
+  Cramer-von Mises beats it by 10-32 points (MaxCombo ranks 2nd or 3rd).
+- Pre-specify MaxCombo when the effect shape is unknown; add Cramer-von
+  Mises when a difference in short (early) gaps is plausible.
+- rho = 0 alone can miss a late crossing completely, and rho = 1 alone a
+  median crossing or a delayed effect.
+- Note on direction: rho = 1 weights early gap times (S^rho), so it gains
+  when the difference is in short gaps (p = 0.75) and loses for delayed
+  effects; rho = 0 is the reverse.
+
+Summary-file fix (2026-12-21): the first combine wrote a spurious
+`rej_cross` column (the design parameter `p_cross` was read as a p-value
+column). `SIM_SUMMARY_ONLY=1` rebuilt the summary from the committed raw
+file, which is unchanged. `data-raw/benchmark/verify.R` passes for this
+study (data identical; rho = 1 jackknife p-values reproduced).
+
 ### RCIF cause patterns (JHPCE job 38451097, 2026-12-20)
 
 Script `data-raw/ss-rcif-causes/simulate.R`; results
