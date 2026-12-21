@@ -166,6 +166,19 @@ degrees of freedom.</p></li>
 subject out does not change any other subject's \(1/m^*\) weight.</p>
     </div>
     <div class="section level2">
+    <h2 id="calibration">Calibration<a class="anchor" aria-label="anchor" href="#calibration"></a></h2>
+
+
+<p>In 2,000 null data sets per cell (exchangeable gaps, gap counts that grow
+with the covariate, 50-200 subjects, with and without frailty;
+<code>data-raw/wc-first-gap-test/</code>), the default jackknife rejected 3.7-5.5% at
+the 5% level for the AFT model and 2.4-4.4% for the Cox model. The
+multiplier bootstrap with its chi-square reference rejected 5.2-6.9% (AFT)
+and 6.2-8.2% (Cox). Power against an episode trend was higher for the AFT
+model, especially with frailty. Use the jackknife; prefer <code>model = "aft"</code>
+to detect non-exchangeable gaps.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Huang CY, Luo X, Follmann DA (2011). A model checking method for the
 proportional hazards model with recurrent gap time data. <em>Biostatistics</em>,
