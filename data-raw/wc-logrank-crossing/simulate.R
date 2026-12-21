@@ -27,7 +27,8 @@
 # array task (SIM_CELL = task id) and saves it to cells/; rerunning the script
 # without SIM_CELL then combines the saved cells into the raw and summary
 # files (it stops and lists missing tasks; SIM_RUN_MISSING=1 computes them
-# in that process). There are 18 cells. An n = 50 cell takes about 9
+# in that process). SIM_SUMMARY_ONLY=1 rebuilds the summary CSV from the
+# committed raw file. There are 18 cells. An n = 50 cell takes about 9
 # CPU-hours with B = 999 and an n = 100 cell several times that (the
 # permutation curve and restricted-mean tests dominate).
 suppressMessages(pkgload::load_all(".", quiet = TRUE))
@@ -110,44 +111,51 @@ sim_header("wc-logrank-crossing", list(reps = reps, B = B, cores = cores,
 tag <- sprintf("results-%d-%d", reps, B)
 cell_dir <- file.path(out_dir, "cells")
 dir.create(cell_dir, showWarnings = FALSE)
-only <- Sys.getenv("SIM_CELL", "")
-run_cells <- if (nzchar(only)) as.integer(only) else seq_len(nrow(cells))
-# A combine run (no SIM_CELL) must not silently compute missing cells on one
-# core: list them and stop unless SIM_RUN_MISSING=1.
-missing <- run_cells[!file.exists(file.path(
-  cell_dir, sprintf("%s-%s.rds", cells$cell[run_cells], tag)))]
-if (!nzchar(only) && length(missing) && Sys.getenv("SIM_RUN_MISSING") != "1") {
-  stop("Cells not yet computed: tasks ", paste(missing, collapse = ","),
-       ". Submit them with\n  sbatch --array=", paste(missing, collapse = ","),
-       " data-raw/wc-logrank-crossing/simulation.sbatch\nor set SIM_RUN_MISSING=1.")
-}
-res <- list()
-for (k in run_cells) {
-  cell_file <- file.path(cell_dir, sprintf("%s-%s.rds", cells$cell[k], tag))
-  if (file.exists(cell_file)) {
-    res[[k]] <- readRDS(cell_file)
-    next
+raw_file <- file.path(out_dir, paste0(tag, "-raw.rds"))
+if (identical(Sys.getenv("SIM_SUMMARY_ONLY"), "1")) {
+  # Rebuild the summary from the committed raw file (no cells/ needed).
+  res <- readRDS(raw_file)
+} else {
+  only <- Sys.getenv("SIM_CELL", "")
+  run_cells <- if (nzchar(only)) as.integer(only) else seq_len(nrow(cells))
+  # A combine run (no SIM_CELL) must not silently compute missing cells on one
+  # core: list them and stop unless SIM_RUN_MISSING=1.
+  missing <- run_cells[!file.exists(file.path(
+    cell_dir, sprintf("%s-%s.rds", cells$cell[run_cells], tag)))]
+  if (!nzchar(only) && length(missing) && Sys.getenv("SIM_RUN_MISSING") != "1") {
+    stop("Cells not yet computed: tasks ", paste(missing, collapse = ","),
+         ". Submit them with\n  sbatch --array=", paste(missing, collapse = ","),
+         " data-raw/wc-logrank-crossing/simulation.sbatch\nor set SIM_RUN_MISSING=1.")
   }
-  z <- sim_lapply(seq_len(reps), one_rep, k = k, cores = cores,
-                  label = cells$cell[k],
-                  checkpoint = file.path(out_dir, "checkpoints",
-                                         sprintf("%s-%s.rds", cells$cell[k], tag)))
-  ok <- sim_ok(z)
-  if (length(ok) < length(z)) {
-    sim_log(cells$cell[k], ": dropped ", length(z) - length(ok), " failed replicate(s)")
+  res <- list()
+  for (k in run_cells) {
+    cell_file <- file.path(cell_dir, sprintf("%s-%s.rds", cells$cell[k], tag))
+    if (file.exists(cell_file)) {
+      res[[k]] <- readRDS(cell_file)
+      next
+    }
+    z <- sim_lapply(seq_len(reps), one_rep, k = k, cores = cores,
+                    label = cells$cell[k],
+                    checkpoint = file.path(out_dir, "checkpoints",
+                                           sprintf("%s-%s.rds", cells$cell[k], tag)))
+    ok <- sim_ok(z)
+    if (length(ok) < length(z)) {
+      sim_log(cells$cell[k], ": dropped ", length(z) - length(ok), " failed replicate(s)")
+    }
+    res[[k]] <- do.call(rbind, ok)
+    saveRDS(res[[k]], cell_file)
   }
-  res[[k]] <- do.call(rbind, ok)
-  saveRDS(res[[k]], cell_file)
+  if (nzchar(only)) {
+    sim_log("cell ", only, " saved to ", cell_dir)
+    quit(save = "no")
+  }
+  res <- merge(do.call(rbind, res), cells, by = "cell")
+  saveRDS(res, raw_file)
 }
-if (nzchar(only)) {
-  sim_log("cell ", only, " saved to ", cell_dir)
-  quit(save = "no")
-}
-res <- merge(do.call(rbind, res), cells, by = "cell")
-saveRDS(res, file.path(out_dir, paste0(tag, "-raw.rds")))
 
 rr <- function(p) { p <- p[is.finite(p)]; 100 * mean(p < 0.05) }
-pcols <- grep("^p_", names(res), value = TRUE)
+# p-value columns only: p_cross is a design parameter, not a test.
+pcols <- setdiff(grep("^p_", names(res), value = TRUE), "p_cross")
 summ <- do.call(rbind, lapply(split(res, res$cell), function(z) {
   data.frame(shape = z$shape[1], s = z$s[1], p_cross = z$p_cross[1],
              n = z$n[1], reps = nrow(z), mbar = mean(z$mbar),

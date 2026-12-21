@@ -175,8 +175,9 @@ them, and do not reintroduce the wording they replaced.
   order of appearance).
 - `wc_curve_test()` / `wc_rmst_test()` permutation loops are about 25% faster;
   results unchanged.
-- The crossing (`wc-logrank-crossing`) study has 18 cells, but the first
-  array covered 16; cells 17-18 are being run. Item M waits for them.
+- Crossing results are in (`data-raw/wc-logrank-crossing/results-1000-999-summary.csv`,
+  all 18 cells); findings in `docs/small-sample-correction.md`, section
+  "Crossing and delayed effects". Item M is ready.
 
 ## Status of every item
 
@@ -193,7 +194,7 @@ them, and do not reintroduce the wording they replaced.
 | H | TODO 5a: real PSG workflow | **Blocked on the user**: data access (e.g. an NSRR data-use agreement) and decisions on bout and used-gap rules | — | User |
 | I | TODO 5b: state-specific RCIF | **Blocked: new code** (origin-state input to `ss_rcif()`, tests) | roadmap 5b | Claude/user; probably a later paper |
 | L | RCIF cause-pattern paragraph (Simulation section, after the RCIF estimator text) | **Ready**, except the jackknife size sentence, which waits for `results-jackknife-1000-summary.csv` | `data-raw/ss-rcif-causes/results-1000-499-summary.csv`, `variance-check-400-199-summary.csv`; "RCIF cause patterns" in `docs/small-sample-correction.md` | Codex |
-| M | Crossing and delayed effects for `wc_logrank()` | **Waiting on JHPCE results** (`data-raw/wc-logrank-crossing/results-1000-999-summary.csv`) | — | Codex after the push |
+| M | Crossing and delayed effects for `wc_logrank()` and the comparison tests | **Ready** | `data-raw/wc-logrank-crossing/results-1000-999-summary.csv`; "Crossing and delayed effects" in `docs/small-sample-correction.md` | Codex |
 | J | Citation checks | **Done 2026-12-16** (papers read; wording updated in code and manuscript) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
 
 Recommendation for H and I: replace both TODO markers with one or two
@@ -304,13 +305,33 @@ from the two CSVs named in the status table. Content:
 Do not call this test a log-rank test. Add each new claim to
 `data-raw/trace-manuscript-numbers.R` and run it.
 
-## Item M: crossing / delayed effects (after the push)
+## Item M: crossing and delayed effects (ready 2026-12-21)
 
-Once `data-raw/wc-logrank-crossing/results-1000-999-summary.csv` exists,
-Claude will summarize it in `docs/small-sample-correction.md`. Then write
-a paragraph comparing `wc_logrank()` rho = 0 and rho = 1, MaxCombo, the
-curve (Cramer-von Mises) test and the RMST permutation test under crossing
-and delayed effects, with null size. Wait for that summary.
+Add one paragraph, with a small table read in a chunk from
+`data-raw/wc-logrank-crossing/results-1000-999-summary.csv` (columns
+`rej_lr0`, `rej_lr1`, `rej_maxcombo`, `rej_cvm`, `rej_rmst`), in the
+simulation section near the power results. Content:
+
+1. Design in one sentence: arm B's log gaps are stretched about the p-th
+   percentile of arm A (p = 0.25, 0.5, 0.75; stretch s = 1.3, 1.6), so the
+   WC curves cross there; a delayed effect stretches only above the median;
+   50 or 100 subjects per arm; 1000 replicates; permutation tests with 999
+   draws.
+2. Size: every test 4.5-5.4% under the null.
+3. Which test wins depends on where the curves cross. Read the numbers
+   from the CSV; the pattern is in the docs section. rho = 0 misses a late
+   crossing, rho = 1 misses a median crossing and delayed effects, RMST
+   (tau = 20) is never best, MaxCombo is best in 12 of 16 alternative cells
+   (early and median crossing, delayed effects), and Cramer-von Mises is
+   best for late crossing (difference in short gaps), beating MaxCombo by
+   10-32 points there.
+4. Recommendation: pre-specify MaxCombo when the effect shape is unknown,
+   add Cramer-von Mises when a difference in short gaps is plausible, and
+   report the WC curves with them.
+
+Describe rho = 1 as weighting early gap times. Do not call MaxCombo or the
+curve test a log-rank test; `wc_logrank()` is the Luo-Huang G_rho* test.
+Add each claim to `data-raw/trace-manuscript-numbers.R` and run it.
 
 ## Item G: null grid results (run 8 done, 2026-12-16)
 
@@ -400,12 +421,14 @@ package recurSurvTests (branch manuscript-revamp). Read AGENTS.md,
 docs/manuscript-style-guide.md and docs/codex-next-steps.md first; the
 latter is your task list and its "Guardrails for Codex" section is binding.
 
-Do item L of docs/codex-next-steps.md (the RCIF cause-pattern paragraph,
-including the corrected description of ss_rcif_equal_causes_test(), whose
-default covariance is now a subject jackknife); items A-G and K are done,
-and item M waits for cluster results. Read every
-number from data-raw/ss-rcif-causes/results-1000-499-summary.csv and
-data-raw/ss-rcif-causes/variance-check-400-199-summary.csv, and add each
+Do items L and M of docs/codex-next-steps.md: L is the RCIF cause-pattern
+paragraph, including the corrected description of
+ss_rcif_equal_causes_test(), whose default covariance is now a subject
+jackknife; M is the crossing and delayed-effects paragraph and table.
+Items A-G and K are done. Read every
+number from data-raw/ss-rcif-causes/results-1000-499-summary.csv,
+data-raw/ss-rcif-causes/variance-check-400-199-summary.csv and
+data-raw/wc-logrank-crossing/results-1000-999-summary.csv, and add each
 claim to data-raw/trace-manuscript-numbers.R, then run it.
 
 If you add an example that uses the default inference, put
