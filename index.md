@@ -74,9 +74,8 @@ different estimand and are deliberately not implemented here. The
 package’s distinct scope is the Luo-Huang `G_rho*` two- and K-group
 tests, the separately labeled Zhao score/variance variants and
 simulations, and the Sivadasan-Sankaran recurrent cause-specific
-incidence methods. See the [full scope
-audit](https://johnmuschelli.com/recurSurvTests/docs/related-software.md)
-for the comparison and sources.
+incidence methods. The full scope audit, with the comparison and
+sources, is in `docs/related-software.md` in the source repository.
 
 In practical terms, use `reda::mcfDiff()` or
 `mets::recurrent_marginal()`/`mets::test_logrankRecurrent()` for
