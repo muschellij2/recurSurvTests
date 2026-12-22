@@ -208,7 +208,7 @@ add_range("200 gaps (2,000 new datasets each) gave 4.2%–7.0% with truncation a
           "4.2", "7.0", tn$jackknife_pct[tn$tau == "q90"], f_tp, "jackknife, q90")
 add_range("5.1%–7.9% without; the 7.0% cell (28 subjects, 20 gaps) has median",
           "5.1", "7.9", tn$jackknife_pct[tn$tau == "none"], f_tp, "jackknife, none")
-add("$\\hat\\nu \\approx 16$, where we recommend permutation anyway.", "16",
+add("$\\hat\\nu \\approx 16$, where we recommend permutation for exchangeable arms.", "16",
     tn$median_nu_hat[tn$tau == "q90" & tn$n_total == 28 & tn$m_target == 20], f_tp)
 cost <- function(scen, q) {
   a <- tp[tp$scenario == scen & tp$tau == "none", ]
@@ -650,7 +650,7 @@ add("subjects. These are single-run, machine-specific timings (@fig-timing).",
 add("count for this implementation, and the package warns above 2,000", "2,000",
     2000, "R/utils.R",
     ok = any(grepl("perm_warn_n\", 2000)", readLines("R/utils.R"), fixed = TRUE)))
-add("references warn when the smallest group has fewer than 15 subjects.", "15", 15,
+add("has fewer than 15 subjects.", "15", 15,
     "R/utils.R", ok = any(grepl("min_arm\", 15)", readLines("R/utils.R"), fixed = TRUE)))
 add("as above, follow-up scaled to each subject's median gap, 20% or 40% of", "40",
     paste(sort(unique(a$noevent_target)), collapse = "/"), f_a,
@@ -892,6 +892,232 @@ for (f in f_cr) {
     match = any(grepl(basename(f), qmd, fixed = TRUE)) && file.exists(f),
     note = "simulation result or displayed table", stringsAsFactors = FALSE)
 }
+## Bladder example and the 2026-12-21 simulation additions
+f_bl <- "data-raw/benchmark-datasets/results.csv"
+bl <- csv(f_bl)
+bl <- bl[bl$dataset == "bladder1", ]
+bl_value <- function(q) as.numeric(bl$recurSurvTests[bl$quantity == q])
+add("contain 118 subjects in placebo", "118", bl_value("n_subjects"), f_bl)
+bl_raw <- survival::bladder1
+add("Two subjects have zero follow-up", "Two",
+    length(unique(bl_raw$id[bl_raw$start == 0 & bl_raw$stop == 0])),
+    "data-raw/benchmark-datasets/NOTES.md",
+    ok = length(unique(bl_raw$id[bl_raw$start == 0 & bl_raw$stop == 0])) == 2L)
+bl_cox_rows <- bl[grepl("wc_coxph (beta-hat|robust SE)", bl$quantity) &
+                    grepl("ties=breslow", bl$quantity), ]
+add("All four estimates and four robust standard errors agree", "four",
+    nrow(bl_cox_rows), f_bl, ok = nrow(bl_cox_rows) == 8L &&
+      all(bl_cox_rows$agreement == "printed_precision"))
+add("values to three decimals. The three-arm", "three",
+    nrow(bl_cox_rows), f_bl, ok = nrow(bl_cox_rows) == 8L &&
+      all(bl_cox_rows$agreement == "printed_precision"))
+bl_terms <- c("pyridoxine", "thiotepa", "number", "size")
+bl_beta <- c(-0.297, -0.531, 0.258, 0.056)
+bl_se <- c(0.298, 0.306, 0.056, 0.077)
+for (i in seq_along(bl_terms)) {
+  q_beta <- sprintf("wc_coxph beta-hat (WC weights) [%s, ties=breslow]", bl_terms[i])
+  q_se <- sprintf("wc_coxph robust SE [%s, ties=breslow]", bl_terms[i])
+  add("beta = c(-0.297, -0.531, 0.258, 0.056)",
+      sprintf("%.3f", abs(bl_beta[i])), abs(as.numeric(bl$reference[bl$quantity == q_beta])), f_bl)
+  add("se = c(0.298, 0.306, 0.056, 0.077)",
+      sprintf("%.3f", bl_se[i]), as.numeric(bl$reference[bl$quantity == q_se]), f_bl)
+}
+bl_ref <- bl[grepl("max\\|wc_surv - (survrec|newTestSurvRec)", bl$quantity), ]
+add("Independent checks found that the WC curves agreed", "agreed",
+    max(as.numeric(bl_ref$recurSurvTests)), f_bl,
+    ok = nrow(bl_ref) == 2L && all(bl_ref$agreement == "exact"))
+
+f_fg <- "data-raw/wc-first-gap-test/results-2000-1000-200-summary.csv"
+fg <- csv(f_fg)
+fg0 <- fg[fg$kappa == 0, ]
+add_range("rejection of 3.7%–5.5% for AFT", "3.7", "5.5",
+          pct(fg0$rej_aft_jk), f_fg)
+add_range("2.4%–4.4% for Cox", "2.4", "4.4",
+          pct(fg0$rej_cox_jk), f_fg)
+add_range("6.2%–8.2% for Cox", "6.2", "8.2",
+          pct(fg0$rej_cox_mult), f_fg)
+fg_example <- fg[fg$kappa == 0.4 & fg$rho == 0.5 & fg$n == 200, ]
+add("rejection was 70.1%", "70.1", pct(fg_example$rej_aft_jk), f_fg)
+add("versus 22.8%", "22.8", pct(fg_example$rej_cox_jk), f_fg)
+add("SEs 1.4 and 1.3 percentage points", "1.4", pct(fg_example$se_aft_jk), f_fg)
+add("SEs 1.4 and 1.3 percentage points", "1.3", pct(fg_example$se_cox_jk), f_fg)
+add("jackknife power remained below 15%", "15",
+    max(pct(unlist(fg[fg$kappa > 0 & fg$n == 50,
+                       c("rej_aft_jk", "rej_cox_jk")]))), f_fg,
+    ok = max(unlist(fg[fg$kappa > 0 & fg$n == 50,
+                            c("rej_aft_jk", "rej_cox_jk")])) < 0.15)
+
+f_pow <- "data-raw/calibration-open-issues/results-part3-summary.csv"
+pw <- csv(f_pow)
+add_range("rejected 7.0%–8.6% under the null", "7.0", "8.6",
+          pct(pw$rej_lr0_asy[pw$null]), f_pow)
+add("Monte Carlo SE at most 0.63", "0.63",
+    max(pct(pw$se_lr0_asy[pw$null])), f_pow,
+    ok = max(pct(pw$se_lr0_asy[pw$null])) < 0.63)
+add("at most 3.8 percentage points of power", "3.8",
+    max(pct(pw$adj_lr0_perm[!pw$null] - pw$adj_lr0_jk[!pw$null])), f_pow)
+
+f_heavy <- "data-raw/dense-structures/heavy_tail/results-1000-500-999-summary.csv"
+ht <- csv(f_heavy)
+ht_alt <- ht[!ht$null, ]
+ht_ratio <- c(ht_alt$rej_all_maxcombo / ht_alt$rej_all_lh_jk,
+              ht_alt$rej_all_rmst_30 / ht_alt$rej_all_lh_jk)
+add("about 1.5–2 times the power", "1.5", min(ht_ratio), f_heavy,
+    ok = min(ht_ratio) > 1.45)
+add("about 1.5–2 times the power", "2", max(ht_ratio), f_heavy,
+    ok = max(ht_ratio) < 2)
+ht_strong <- ht[ht$alpha_B == 1 & ht$frailty_sd == 0, ]
+add("percentages were 84.6%, 85.4%, and 57.4%", "84.6",
+    pct(ht_strong$rej_all_maxcombo), f_heavy)
+add("percentages were 84.6%, 85.4%, and 57.4%", "85.4",
+    pct(ht_strong$rej_all_rmst_30), f_heavy)
+add("percentages were 84.6%, 85.4%, and 57.4%", "57.4",
+    pct(ht_strong$rej_all_lh_jk), f_heavy)
+add("SEs 1.6, 1.6, and 2.2 points", "1.6",
+    pct(ht_strong$se_all_maxcombo), f_heavy)
+add("SEs 1.6, 1.6, and 2.2 points", "1.6",
+    pct(ht_strong$se_all_rmst_30), f_heavy)
+add("SEs 1.6, 1.6, and 2.2 points", "2.2",
+    pct(ht_strong$se_all_lh_jk), f_heavy)
+
+f_terminal <- "data-raw/dense-structures/terminal/results-1000-500-999-summary.csv"
+te <- csv(f_terminal)
+te_rej <- pct(unlist(te[, grep("^rej_all_", names(te))]))
+add_range("rejection was 3.9%–6.4%", "3.9", "6.4", te_rej, f_terminal)
+add("Monte Carlo SE at most 0.8", "0.8",
+    max(pct(unlist(te[, grep("^se_all_", names(te))]))), f_terminal,
+    ok = max(pct(unlist(te[, grep("^se_all_", names(te))]))) < 0.8)
+
+## Non-exchangeable nulls and the other comparison tests
+f_open <- "data-raw/calibration-open-issues/results-summary.csv"
+op <- csv(f_open)
+op0 <- op[op$null, ]
+add("With frailty, the `rho = 0` jackknife can over-reject even with",
+    "rho = 0", max(pct(op0$rej_lr0_jk[op0$frail_A == 1 &
+                                         op0$frail_B == 1 & op0$n_A != op0$n_B])),
+    f_open, ok = any(op0$rej_lr0_jk[op0$frail_A == 1 &
+                                     op0$frail_B == 1 & op0$n_A != op0$n_B] > 0.07))
+add("unbalanced arms, while permutation requires exchangeable groups",
+    "exchangeable", max(pct(op0$rej_lr0_perm)), f_open,
+    ok = max(op0$rej_lr0_perm) > 0.1)
+add("`rho = 1` jackknife held its level in the new null designs", "rho = 1",
+    max(pct(op0$rej_lr1_jk)), f_open,
+    ok = all(op0$rej_lr1_jk >= 0.023 & op0$rej_lr1_jk <= 0.058))
+add("discrete epoch length (2,000 datasets per cell)", "2,000",
+    unique(op0$reps), f_open)
+add_range("jackknife rejected 2.4%–5.8% across all these cells",
+          "2.4", "5.8", pct(op0$rej_lr1_jk), f_open)
+add("Monte Carlo SE at most 0.53 points", "0.53",
+    max(pct(op0$se_lr1_jk)), f_open,
+    ok = max(pct(op0$se_lr1_jk)) < 0.53)
+op_f1 <- op0[grepl("^exch_f1_", op0$cell), ]
+add("of SD 1 in both arms gave", "1", unique(op_f1$frail_A), f_open,
+    ok = all(op_f1$frail_A == 1 & op_f1$frail_B == 1))
+add_range("gave 7.0%–8.1% jackknife rejection", "7.0", "8.1",
+          pct(op_f1$rej_lr0_jk), f_open)
+add_range("while permutation gave 5.0%–5.1%", "5.0", "5.1",
+          pct(op_f1$rej_lr0_perm), f_open)
+op_nonex <- op0[!grepl("^exch_|^epoch_", op0$cell), ]
+add("permutation reached 11.2%", "11.2",
+    max(pct(op_nonex$rej_lr0_perm)), f_open)
+op_epoch <- op0[op0$part == 2, ]
+add_range("rejection was 4.7%–6.1% across the epoch null cells",
+          "4.7", "6.1", pct(op_epoch$rej_lr0_jk), f_open)
+
+f_other <- function(x) paste0("data-raw/other-tests-validation/results-", x,
+                              "-2000-1000-199-summary.csv")
+ot <- lapply(c("stratified", "trend", "tost", "interval"),
+             function(x) csv(f_other(x)))
+names(ot) <- c("stratified", "trend", "tost", "interval")
+src_other <- paste(vapply(names(ot), f_other, ""), collapse = "; ")
+add("We evaluated four other comparisons", "four", length(ot), src_other,
+    ok = length(ot) == 4L)
+add("most 1.2 points under the null and 1.6 under alternatives). With three",
+    "three", 3, "data-raw/other-tests-validation/simulate.R",
+    ok = any(grepl("3 strata with baseline rates",
+                   readLines("data-raw/other-tests-validation/simulate.R"),
+                   fixed = TRUE)))
+add("with 2,000 null and 1,000 alternative", "2,000",
+    unique(unlist(lapply(ot, function(x) unique(x$reps[x$null])))), src_other)
+add("with 2,000 null and 1,000 alternative", "1,000",
+    unique(unlist(lapply(ot, function(x) unique(x$reps[!x$null])))), src_other)
+add("and 199 permutations where applicable", "199", 199,
+    "data-raw/other-tests-validation/simulate.sbatch",
+    ok = any(grepl("simulate.R 2000 1000 199",
+                   readLines("data-raw/other-tests-validation/simulate.sbatch"),
+                   fixed = TRUE)))
+ot_se_null <- unlist(lapply(ot, function(x)
+  unlist(x[x$null, grep("^mcse_", names(x)), drop = FALSE])))
+ot_se_alt <- unlist(lapply(ot, function(x)
+  unlist(x[!x$null, grep("^mcse_", names(x)), drop = FALSE])))
+add("most 1.2 points under the null", "1.2", max(pct(ot_se_null)),
+    src_other, ok = max(pct(ot_se_null)) < 1.2)
+add("and 1.6 under alternatives", "1.6", max(pct(ot_se_alt)),
+    src_other, ok = max(pct(ot_se_alt)) < 1.6)
+st <- ot$stratified
+add_range("3.9%–4.8% under the null", "3.9", "4.8",
+          pct(st$rej_strat_jk[st$null]), f_other("stratified"))
+add_range("4.6%–5.4% with", "4.6", "5.4",
+          pct(st$rej_strat_perm[st$null]), f_other("stratified"))
+add_range("rejected 29.6%–99.8%", "29.6", "99.8",
+          pct(st$rej_unstrat_jk[st$null]), f_other("stratified"))
+tr <- ot$trend
+add("For four ordered groups", "four", 4,
+    "data-raw/other-tests-validation/simulate.R",
+    ok = any(grepl("scores = 1:4",
+                   readLines("data-raw/other-tests-validation/simulate.R"),
+                   fixed = TRUE)))
+add_range("rejected 4.0%–5.7% under the null", "4.0", "5.7",
+          pct(tr$rej_trend_jk[tr$null]), f_other("trend"))
+add_range("and 3.0%–4.8% against a U-shaped alternative", "3.0", "4.8",
+          pct(tr$rej_trend_jk[tr$setting == "ushape"]), f_other("trend"))
+add_range("rejected 2.9%–5.3% without frailty", "2.9", "5.3",
+          pct(tr$rej_omni_jk[tr$null & tr$theta == 0]), f_other("trend"))
+add_range("and 6.6%–8.0% with frailty", "6.6", "8.0",
+          pct(tr$rej_omni_jk[tr$null & tr$theta > 0]), f_other("trend"))
+add_range("rejected 4.8%–5.7% under these exchangeable nulls", "4.8", "5.7",
+          pct(tr$rej_omni_perm[tr$null]), f_other("trend"))
+to <- ot$tost
+add("with 100 subjects per group", "100", unique(to$n[to$n == 100]),
+    f_other("tost"))
+add("false equivalence rate at the tested margin was at", "margin",
+    max(pct(to$rej_tost_jk[to$null])), f_other("tost"),
+    ok = all(to$null[to$setting != "equal"]))
+add("most 5.8%; with 100 subjects", "5.8",
+    max(pct(to$rej_tost_jk[to$null])), f_other("tost"))
+add("in 49.5% of equal-distribution datasets", "49.5",
+    pct(to$rej_tost_jk[to$setting == "equal" & to$n == 100 & to$theta == 0]),
+    f_other("tost"))
+add("and 16.0% with", "16.0",
+    pct(to$rej_tost_jk[to$setting == "equal" & to$n == 100 & to$theta > 0]),
+    f_other("tost"))
+it <- ot$interval
+add_range("global null rejection was 4.2%–6.5%", "4.2", "6.5",
+          pct(c(it$rej_int_perm[it$null], it$rej_int_asy[it$null])),
+          f_other("interval"))
+add_range("effect began was 3.2%–5.4%", "3.2", "5.4",
+          pct(c(it$rate_false_perm[!it$null], it$rate_false_asy[!it$null])),
+          f_other("interval"))
+
+## ---------------------------------------------------------------------------
+## METRON Table 1 reproduction (Sisuma and Sankaran 2022)
+mt_f <- "data-raw/metron-table1/results-500-500-summary.csv"
+mt <- csv(mt_f)
+mt_null <- mt[grepl("^\\(1,1,1\\)", mt$label), ]
+add_range("chi-square test rejected 5.8%–7.0% with unit weights", "5.8", "7.0",
+          pct(mt_null$rej_boot_w1), mt_f)
+add_range("and 6.2%–7.0% with pooled-incidence weights", "6.2", "7.0",
+          pct(mt_null$rej_boot_wF), mt_f)
+add_range("jackknife F test rejected 4.6%–6.2%", "4.6", "6.2",
+          pct(c(mt_null$rej_jk_w1, mt_null$rej_jk_wF)), mt_f)
+add("design yields about 19 completed gaps", "19", mean(mt_null$mbar), mt_f)
+add_range("33–165 under the alternatives", "33", "165",
+          mt$mbar[!grepl("^\\(1,1,1\\)", mt$label)], mt_f)
+add_range("all methods rejected 99%–100% of", "99", "100",
+          pct(unlist(mt[!grepl("^\\(1,1,1\\)", mt$label),
+                        c("rej_boot_w1", "rej_boot_wF", "rej_jk_w1", "rej_jk_wF")])),
+          mt_f)
+
 res <- do.call(rbind, claims)
 res$problem <- !res$match | !res$tracked
 cat(sprintf("Checked %d claims (%d distinct manuscript lines).\n", nrow(res),

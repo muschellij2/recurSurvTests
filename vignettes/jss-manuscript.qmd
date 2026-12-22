@@ -49,8 +49,10 @@ test over-rejected (5.4%–7.5% at the 5% level in our exchangeable-arm
 designs). The package therefore defaults to a delete-one-subject jackknife
 covariance with an effective-degrees-of-freedom F reference, which rejected
 4.8%–5.7% in the same designs, and also offers a studentized permutation
-reference. No reference we examined holds its size when the smaller arm has
-much larger between-subject heterogeneity. The package also provides
+reference. With frailty, the `rho = 0` jackknife can over-reject even with
+unbalanced arms, while permutation requires exchangeable groups; the
+`rho = 1` jackknife held its level in the new null designs. The package
+also provides
 WC-weighted Cox and quantile regression and renewal-model diagnostics.
 
 **Keywords:** recurrent events, gap time, Wang–Chang estimator,
@@ -185,9 +187,14 @@ finite-sample calibration below.
 recomputes the studentized statistic. It is exact when subjects are
 exchangeable between groups under the null, and studentization keeps it
 asymptotically valid when they are not [@janssen1997; @pauly2015;
-@brendel2014]. Because the pooled hazard and rank weights do not depend
-on the labels, each permutation costs one matrix product. The analytic
-references warn when the smallest group has fewer than 15 subjects.
+@brendel2014]. In our finite-sample simulations, permutation was reliably
+calibrated under exchangeability; unequal frailty spread or windows could
+make it over-reject. When frailty is likely, `rho = 1` with the
+jackknife reference is the better calibrated rank comparison, though its
+early-gap weighting can lose power for late differences. Because the pooled
+hazard and rank weights do not depend on the labels, each permutation costs
+one matrix product. The analytic references warn when the smallest group
+has fewer than 15 subjects.
 
 `zhao_rank_test()` implements Zhao et al.'s extended log-rank,
 Gehan–Breslow, and Peto–Prentice scores [@zhao2020]. Its
@@ -213,8 +220,8 @@ Sivadasan–Sankaran equal-cause RCIF contrast, with a delete-one-subject
 jackknife covariance and an F reference by default; the subject bootstrap
 remains an option
 [@sisuma2022]. It compares integrated cause-specific incidence with
-one-`k`th of the pooled incidence. Direct numerical validation
-against author code is still needed.
+one-`k`th of the pooled incidence. No author code is available; we
+reran the published simulation design instead (see Simulation evidence).
 
 ## Software and executable example
 
@@ -426,6 +433,89 @@ These data-defined windows contain alternating sleep and wake bouts, and
 30-second scoring creates ties. The `disorder` indicator pools diagnoses;
 these estimates are descriptive, not clinical conclusions.
 
+### Example: bladder tumour recurrences
+
+The `survival::bladder1` data contain 118 subjects in placebo, pyridoxine,
+and thiotepa arms. We convert the contiguous `(start, stop]` records to gaps;
+death censors the current gap. For subjects whose final record ends in a
+recurrence, we append a zero-length censored gap. This retains the final
+completed recurrence in the Wang–Chang and Huang–Chen convention [@huang2003].
+
+```{r}
+#| label: bladder-data
+bl_raw <- survival::bladder1
+bl_raw <- bl_raw[order(bl_raw$id, bl_raw$start), ]
+bl_prev <- ave(bl_raw$stop, bl_raw$id,
+               FUN = function(x) c(0, head(x, -1)))
+stopifnot(all(bl_raw$start == bl_prev))
+bl <- data.frame(id = bl_raw$id, gap = bl_raw$stop - bl_raw$start,
+                 status = as.integer(bl_raw$status == 1),
+                 treatment = bl_raw$treatment, number = bl_raw$number,
+                 size = bl_raw$size)
+bl_last <- !duplicated(bl$id, fromLast = TRUE)
+bl_zero <- bl[bl_last & bl$status == 1, ]
+bl_zero$gap <- 0
+bl_zero$status <- 0L
+bl <- rbind(bl, bl_zero)
+bl$.ord <- seq_len(nrow(bl))
+bl <- bl[order(bl$id, bl$.ord), ]
+bl$.ord <- NULL
+bl$episode <- ave(bl$gap, bl$id, FUN = seq_along)
+bl$arm <- factor(bl$treatment,
+                 levels = c("placebo", "pyridoxine", "thiotepa"))
+bl$pyridoxine <- as.integer(bl$arm == "pyridoxine")
+bl$thiotepa <- as.integer(bl$arm == "thiotepa")
+```
+
+Two subjects have zero follow-up; they remain in the curve and Cox analyses.
+The WC medians are longer than the pooled Kaplan–Meier medians in every arm:
+
+```{r}
+#| label: bladder-curves
+bl_median <- function(x) min(x$time[x$surv <= 0.5])
+bl_medians <- do.call(rbind, lapply(levels(bl$arm), function(a) {
+  d <- bl[bl$arm == a, ]
+  data.frame(arm = a,
+             WC = bl_median(wc_surv(d, episode = "episode")),
+             pooled = bl_median(psh_surv(d, episode = "episode")))
+}))
+bl_medians
+```
+
+We fit the WC-weighted Cox model with Breslow ties and compare its
+coefficients and robust standard errors with Table 2 of @huang2003.
+
+```{r}
+#| label: tbl-bladder-cox
+#| tbl-cap: "Bladder tumour Cox estimates and robust standard errors. Published columns are from Huang and Chen (2003), Table 2."
+bl_cox <- wc_coxph(~ pyridoxine + thiotepa + number + size, bl,
+                   episode = "episode", ties = "breslow")
+bl_published <- data.frame(term = c("pyridoxine", "thiotepa", "number", "size"),
+                           beta = c(-0.297, -0.531, 0.258, 0.056),
+                           se = c(0.298, 0.306, 0.056, 0.077))
+bl_tab <- data.frame(Term = bl_published$term,
+                     Estimate = round(unname(coef(bl_cox)), 3),
+                     `Robust SE` = round(sqrt(diag(vcov(bl_cox))), 3),
+                     Published = bl_published$beta,
+                     `Published SE` = bl_published$se, check.names = FALSE)
+rownames(bl_tab) <- NULL
+knitr::kable(bl_tab, booktabs = TRUE)
+```
+
+All four estimates and four robust standard errors agree with the published
+values to three decimals. The three-arm Luo–Huang comparison gives:
+
+```{r}
+#| label: bladder-three-arm
+bl_k <- wc_logrank_k(bl, "arm", episode = "episode")
+bl_k$p.value
+```
+
+The jackknife-reference p-value is `r signif(bl_k$p.value, 3)`.
+Independent checks found that the WC curves agreed with `survrec` and
+`newTestSurvRec` to within
+`r format(max(as.numeric(subset(read.csv(file.path(repo_root, "data-raw/benchmark-datasets/results.csv")), dataset == "bladder1" & grepl("max\\|wc_surv", quantity))$recurSurvTests)), scientific = TRUE)`.
+
 
 ## Simulation evidence
 
@@ -451,6 +541,19 @@ The default contrast compares curves at the last event time and had only
 `tau = 15` before analysis raised crossing rejection to 64.6%, 91.8%,
 and 99.9% at 50, 100, and 200 subjects, respectively. Rejection
 percentages have Monte Carlo standard errors of at most 1.6 points.
+
+We also reran the Table 1 design of @sisuma2022: an Exp(1) subject
+frailty, Weibull shape-1/2 cause-specific hazards for three causes,
+censoring at time 2, 100 or 200 subjects, and 500 datasets with 500
+bootstrap draws per cell. Under equal causes, the paper's bootstrap
+chi-square test rejected 5.8%–7.0% with unit weights (published 5.9%–6.7%)
+and 6.2%–7.0% with pooled-incidence weights (published 5.0%); the default
+jackknife F test rejected 4.6%–6.2%. Power did not reproduce. The printed
+design yields about 19 completed gaps per subject under the null and
+33–165 under the alternatives, and all methods rejected 99%–100% of
+alternatives, against 60%–90% published. The paper does not report event
+counts, so its alternatives were probably much less informative than the
+printed design implies.
 
 ### Renewal diagnostics and regression models
 
@@ -596,6 +699,18 @@ The first-gap check was less powerful (75.7%–97.9% and 10.6%–21.7%).
 Naive `cox.zph` rejected 14.6%–24.7% under the null with correlated gaps and
 attributed the second violation to $Z_1$ in 37.4%–41.3% of datasets.
 
+We also compared all-gap and first-gap coefficients with
+`wc_first_gap_test()` in an informative-gap-count design. Under exchangeable
+gaps ($\kappa=0$), 2,000 datasets per cell with 50–200 subjects and frailty
+correlation 0 or 0.5 gave jackknife rejection of 3.7%–5.5% for AFT and
+2.4%–4.4% for Cox; the optional multiplier chi-square reference rejected
+6.2%–8.2% for Cox. Under episode trends ($\kappa=0.2$ or $0.4$), 1,000
+datasets per cell gave greater AFT than Cox power, especially with frailty:
+at $\kappa=0.4$, correlation 0.5 and 200 subjects, rejection was 70.1%
+versus 22.8% (Monte Carlo SEs 1.4 and 1.3 percentage points). At 50
+subjects, jackknife power remained below 15% in every alternative cell;
+a non-significant result does not establish gap exchangeability.
+
 ### Calibration of the rank tests
 
 The independent two-arm PSG-shaped simulation has 7 control and 21
@@ -720,6 +835,58 @@ Under the alternatives the jackknife's mean power was 4% lower
 (relative to the chi-square mean), mostly with 25 subjects per arm, where part of the chi-square
 test's power reflects its excess size.
 
+In a further two-arm study with 10, 20, or 50 subjects per arm, 2,000 null
+datasets and 1,000 alternatives per cell, the asymptotic `rho = 0`
+reference rejected 7.0%–8.6% under the null (Monte Carlo SE at most 0.63
+percentage points). After adjusting each reference to its matching null
+5% quantile, the jackknife lost at most 3.8 percentage points of power
+against permutation. Its closer null calibration supports the default
+jackknife reference.
+
+We also tested wake-bout distributions with the same median and different
+Pareto tails, using 30 subjects per arm and 500 alternative datasets per
+cell. The `rho = 1` and 5-minute RMST tests had little power for this late
+effect. MaxCombo and 30-minute RMST had about 1.5–2 times the power of the
+jackknife `rho = 0` test; for the stronger tail difference without frailty,
+the rejection percentages were 84.6%, 85.4%, and 57.4%, respectively
+(Monte Carlo SEs 1.6, 1.6, and 2.2 points).
+
+In 1,000 null datasets per cell with 30 subjects per arm, death ended
+follow-up and its hazard depended on subject frailty; arm B's death hazard
+was up to three times arm A's. Across the Luo–Huang, MaxCombo, RMST, and
+curve comparisons, rejection was 3.9%–6.4% (Monte Carlo SE at most 0.8
+points). We did not simulate a death hazard depending on the current gap.
+
+Further null simulations varied frailty spread, recording windows, arm
+allocation, and discrete epoch length (2,000 datasets per cell). At
+`rho = 1`, the jackknife rejected 2.4%–5.8% across all these cells
+(Monte Carlo SE at most 0.53 points). At `rho = 0`, equal frailty spread
+of SD 1 in both arms gave 7.0%–8.1% jackknife rejection with balanced
+or unbalanced allocation, while permutation gave 5.0%–5.1%. When spread
+or windows differed between arms, `rho = 0` permutation reached 11.2%.
+Rounding gaps to discrete epochs did not worsen jackknife calibration:
+rejection was 4.7%–6.1% across the epoch null cells.
+
+We evaluated four other comparisons with 2,000 null and 1,000 alternative
+datasets per cell and 199 permutations where applicable (Monte Carlo SE at
+most 1.2 points under the null and 1.6 under alternatives). With three
+strata and treatment confounded by stratum, `wc_stratified_test()` rejected
+3.9%–4.8% under the null with its jackknife reference and 4.6%–5.4% with
+permutation; an unstratified `wc_logrank()` rejected 29.6%–99.8%.
+
+For four ordered groups, `wc_trend_test()` rejected 4.0%–5.7% under the null
+with its jackknife reference and 3.0%–4.8% against a U-shaped alternative,
+as expected for a monotone contrast. The `wc_logrank_k()` omnibus jackknife
+rejected 2.9%–5.3% without frailty and 6.6%–8.0% with frailty; its
+permutation reference rejected 4.8%–5.7% under these exchangeable nulls.
+
+For `wc_tost()`, the false equivalence rate at the tested margin was at
+most 5.8%; with 100 subjects per group, its jackknife declared equivalence
+in 49.5% of equal-distribution datasets without frailty and 16.0% with
+frailty. For `wc_interval_test()`, global null rejection was 4.2%–6.5%.
+Under a delayed effect, the familywise rate of falsely flagging times
+before the effect began was 3.2%–5.4%.
+
 We also crossed WC curves by stretching arm B's log gaps about the 25th,
 50th, or 75th percentile of arm A (stretch 1.3 or 1.6), or delayed the
 stretch until after the median. Each cell used 1,000 datasets with 50 or
@@ -751,8 +918,8 @@ RMST at `tau = 20` was never best. We recommend pre-specifying MaxCombo
 when the effect shape is unknown, adding Cramér–von Mises when short-gap
 differences are plausible, and reporting the WC curves.
 
-No reference is calibrated when the small arm also has the larger frailty
-spread. In that design, with 7 versus 21 subjects, the chi-square,
+The `rho = 0` references over-rejected when the small arm also had the larger
+frailty spread. In that design, with 7 versus 21 subjects, the chi-square,
 jackknife and permutation references rejected 11.9%, 9.3% and 11.5%. With
 28 versus 84 subjects the jackknife rejected 5.7%. Supremum and
 late-weighted statistics fared worse in the same design, even with
@@ -760,9 +927,9 @@ permutation: the studentized Kolmogorov–Smirnov contrast of WC curves
 rejected 56% at 7 versus 21 and 21% at 28 versus 84. Integrated contrasts
 (Cramér–von Mises and the restricted mean gap difference) stayed within
 5.5% at 28 versus 84. We therefore use the jackknife reference by default
-for $G_\rho^*$, permutation as a check when arms are small and plausibly
-exchangeable, and integrated rather than supremum contrasts when arms may
-differ in frailty spread.
+for $G_\rho^*$, choose `rho = 1` when frailty is likely, use permutation
+when arms can be assumed exchangeable under the null, and favor integrated
+over supremum contrasts when arms may differ in frailty spread.
 
 We also varied the number of subjects and gaps per subject in 15
 exchangeable-arm null designs (@tbl-null-grid). Each cell used 2,000
@@ -816,12 +983,12 @@ including 5.8% and 5.9% in the two cells that over-rejected without
 truncation. Subject-score kurtosis then leveled off and effective degrees
 of freedom grew nearly in proportion to subject count, as predicted for
 bounded scores. At 12 subjects, the jackknife remained conservative;
-permutation is the recommended reference there.
+permutation is the recommended reference for these exchangeable arms.
 
 An independent replication of the cells with 28 or 60 subjects and 20 or
 200 gaps (2,000 new datasets each) gave 4.2%–7.0% with truncation and
 5.1%–7.9% without; the 7.0% cell (28 subjects, 20 gaps) has median
-$\hat\nu \approx 16$, where we recommend permutation anyway. In the same
+$\hat\nu \approx 16$, where we recommend permutation for exchangeable arms. In the same
 replication, truncation at the 90th percentile cost at most 1.9 percentage
 points of permutation-test power when arm B's whole gap distribution was
 stretched by 1.5, and 1.3–5.5 points when only its long gaps were; the
@@ -889,12 +1056,13 @@ observation regime, not a type-I error estimate under equal marginal
 curves.
 
 The jackknife reference reduces the small-sample excess of the
-Luo–Huang test in the designs above, but can still over-reject when
-median $\hat\nu$ is low. In addition,
-no reference we examined holds its size when a small arm has much larger
-between-subject heterogeneity than a large arm. We mapped size over
-subject and gap counts (@tbl-null-grid); other observation-window
-designs remain to be mapped.
+Luo–Huang test in the designs above, but `rho = 0` can still over-reject
+with frailty even when median $\hat\nu$ is not low. Permutation needs
+exchangeable groups for finite-sample calibration; a small arm with much
+larger frailty spread can defeat both `rho = 0` references. The `rho = 1`
+jackknife held its level across the null designs we examined. We mapped
+size over subject and gap counts (@tbl-null-grid), frailty spread, and
+observation windows.
 The Zhao printed Equation 6 and
 pooled-risk variance conventions require separate validation.
 The Newcastle example uses data-defined windows and pooled diagnoses. A

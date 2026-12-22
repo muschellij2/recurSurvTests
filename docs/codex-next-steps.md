@@ -14,6 +14,15 @@ Claude made these changes after or alongside Codex's sessions. They are
 committed on `manuscript-revamp` (commits 80a3a20 to c4a548f). Do not undo
 them, and do not reintroduce the wording they replaced.
 
+- 2026-12-22: Claude reviewed and committed Codex's items N, O, P and Q.
+  Claude added a METRON Table 1 paragraph at the end of "Recurrent
+  cause-specific incidence" (Simulation section): size reproduces, power
+  does not, because the printed design is far more informative than the
+  paper's power implies (`data-raw/metron-table1/NOTES.md`). The software
+  sentence on `ss_rcif_equal_causes_test()` now points to that paragraph
+  instead of saying author-code validation is still needed. Its numbers are
+  in the trace script under "METRON Table 1 reproduction". Keep both.
+
 **Manuscript (`vignettes/jss-manuscript.qmd`), on top of Codex's edits**
 
 - Review fixes to items A–E and G (80a3a20):
@@ -234,11 +243,11 @@ them, and do not reintroduce the wording they replaced.
 | I | TODO 5b: state-specific RCIF | **Blocked: new code** (origin-state input to `ss_rcif()`, tests) | roadmap 5b | Claude/user; probably a later paper |
 | L | RCIF cause-pattern paragraph (Simulation section, after the RCIF estimator text) | **Done 2026-12-21** (Codex; reviewed, one sentence fixed) | `data-raw/ss-rcif-causes/results-1000-499-summary.csv`, `variance-check-400-199-summary.csv`; "RCIF cause patterns" in `docs/small-sample-correction.md` | Codex |
 | M | Crossing and delayed effects for `wc_logrank()` and the comparison tests | **Done 2026-12-21** (Codex; reviewed, one sentence fixed) | `data-raw/wc-logrank-crossing/results-1000-999-summary.csv`; "Crossing and delayed effects" in `docs/small-sample-correction.md` | Codex |
-| O | `wc_first_gap_test()` size and power (one paragraph, Simulation section) | **Ready 2026-12-21** | `data-raw/wc-first-gap-test/results-2000-1000-200-summary.csv`; "All-gap versus first-gap test" in `docs/small-sample-correction.md` | Codex |
-| P | Power by reference, heavy tails, terminal events (Simulation section) | **Ready 2026-12-21** | `data-raw/calibration-open-issues/results-part3-summary.csv`; `data-raw/dense-structures/{heavy_tail,terminal}/results-1000-500-999-summary.csv`; "Power by reference, heavy tails and terminal events" in `docs/small-sample-correction.md` | Codex |
-| Q | Calibration of non-exchangeable nulls and of the stratified, trend, TOST and interval tests | **Ready 2026-12-21** | `data-raw/calibration-open-issues/results-summary.csv`; `data-raw/other-tests-validation/results-*-summary.csv`; "Non-exchangeable and discrete-epoch nulls" and "Stratified, trend, TOST and interval tests" in `docs/small-sample-correction.md` | Codex |
+| O | `wc_first_gap_test()` size and power (one paragraph, Simulation section) | **Done 2026-12-22** (Codex; reviewed, numbers traced) | `data-raw/wc-first-gap-test/results-2000-1000-200-summary.csv`; "All-gap versus first-gap test" in `docs/small-sample-correction.md` | Codex |
+| P | Power by reference, heavy tails, terminal events (Simulation section) | **Done 2026-12-22** (Codex; reviewed, numbers traced) | `data-raw/calibration-open-issues/results-part3-summary.csv`; `data-raw/dense-structures/{heavy_tail,terminal}/results-1000-500-999-summary.csv`; "Power by reference, heavy tails and terminal events" in `docs/small-sample-correction.md` | Codex |
+| Q | Calibration of non-exchangeable nulls and of the stratified, trend, TOST and interval tests | **Done 2026-12-22** (Codex; reviewed, numbers traced) | `data-raw/calibration-open-issues/results-summary.csv`; `data-raw/other-tests-validation/results-*-summary.csv`; "Non-exchangeable and discrete-epoch nulls" and "Stratified, trend, TOST and interval tests" in `docs/small-sample-correction.md` | Codex |
 | R | Interval coverage and dense-data structures | **Ready 2026-12-22** | `data-raw/ci-coverage-extra/results-2000-499-summary.csv`; `data-raw/dense-structures/{drift_window,alternating,multi_night}/results-1000-500-999-summary.csv`; "Contrast, RMST and quantile interval coverage" and "Dense-data structures" in `docs/small-sample-correction.md` | Codex |
-| N | Second applied example: bladder tumour recurrences (`survival::bladder1`) | **Ready 2026-12-21** | `data-raw/benchmark-datasets/NOTES.md`, `results.csv`, `analyse.R` | Codex |
+| N | Second applied example: bladder tumour recurrences (`survival::bladder1`) | **Done 2026-12-22** (Codex; reviewed, numbers traced) | `data-raw/benchmark-datasets/NOTES.md`, `results.csv`, `analyse.R` | Codex |
 | J | Citation checks | **Done 2026-12-16** (papers read; wording updated in code and manuscript) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
 
 Recommendation for I: replace its TODO marker with one or two sentences of
@@ -613,23 +622,14 @@ rho = 0 cell, or add a short second table; read the numbers from
 You are working in the R package recurSurvTests on branch manuscript-revamp.
 Run git pull first. Read AGENTS.md, docs/manuscript-style-guide.md and
 docs/codex-next-steps.md. The "Guardrails for Codex" section is binding, and
-"Changes made outside Codex" lists work you must not revert. Items L, M and
-H are done; do not redo them.
+"Changes made outside Codex" lists work you must not revert. Items L, M,
+H, N, O, P and Q are done; do not redo them.
 
-Do items N, O, P, Q and R of docs/codex-next-steps.md (skip any already done). N is a short bladder tumour example
-(survival::bladder1) after the Newcastle example, showing that
-wc_coxph() reproduces Huang and Chen (2003) Table 2. Base it on
-data-raw/benchmark-datasets/analyse.R and NOTES.md; read numbers from
-data-raw/benchmark-datasets/results.csv or compute them inline. Add every
-claim taken from results.csv to data-raw/trace-manuscript-numbers.R and
-run it; all claims must match. O is one paragraph on the size and power
-of wc_first_gap_test(), read from
-data-raw/wc-first-gap-test/results-2000-1000-200-summary.csv. P covers
-power by reference distribution, heavy-tailed bouts and terminal events;
-follow its bullet list, including what not to report yet. Q covers
-non-exchangeable nulls and the stratified, trend, TOST and interval tests;
-R covers interval coverage and dense-data structures; follow their bullet
-lists.
+Do item R of docs/codex-next-steps.md: interval coverage (contrast, RMST,
+quantile) and dense-data structures (drift with unequal windows,
+alternating states, multi-night). Follow its bullet list. Add every number
+you introduce to data-raw/trace-manuscript-numbers.R and run it; all claims
+must match.
 
 Do not call the METRON RCIF test, MaxCombo or the curve test a log-rank
 test. wc_logrank() is the Luo-Huang G_rho* test. Do not edit R/ or
