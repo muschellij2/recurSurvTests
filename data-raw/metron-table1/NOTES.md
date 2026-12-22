@@ -64,4 +64,49 @@ point), rejection % at 5%:
   the jackknife default is calibrated here (4.2%, 5.4%).
 - Mean 19.2 completed gaps per subject.
 
-Remaining cells (power, and n = 200): pending (JHPCE).
+## Full Table 1 (JHPCE, 2026-12-22; `results-500-500-summary.csv`)
+
+All 12 cells, 500 replicates, B = 500, no failed fits. Rejection % at 5%;
+paper's values in brackets (bootstrap + chi-square).
+
+| lambda | n | mean gaps | Boot w = 1 | Boot w = F | JK w = 1 | JK w = F |
+|---|---|---|---|---|---|---|
+| (1,1,1) | 100 | 19.5 | 5.8 [6.7] | 6.2 [5.0] | 4.8 | 4.6 |
+| (1,2,1) | 100 | 33.2 | 100 [60] | 99.2 [65] | 100 | 99.2 |
+| (1,3,1) | 100 | 52.2 | 100 [75] | 100 [70.8] | 100 | 100 |
+| (1,4,1) | 100 | 74.5 | 100 [78.3] | 100 [74] | 100 | 100 |
+| (1,5,1) | 100 | 100.6 | 100 [85.8] | 100 [75] | 100 | 100 |
+| (2,3,4) | 100 | 165.2 | 100 [81.7] | 99.0 [79.4] | 100 | 99.0 |
+| (1,1,1) | 200 | 19.2 | 7.0 [5.87] | 7.0 [5.0] | 6.2 | 6.0 |
+| (1,2,1) | 200 | 33.5 | 100 [76] | 100 [67.5] | 100 | 100 |
+| (1,3,1) | 200 | 52.3 | 100 [81.7] | 100 [75] | 100 | 100 |
+| (1,4,1) | 200 | 73.6 | 100 [85] | 100 [77.5] | 100 | 100 |
+| (1,5,1) | 200 | 100.4 | 100 [87.5] | 100 [85] | 100 | 100 |
+| (2,3,4) | 200 | 162.6 | 100 [90] | 100 [85] | 100 | 100 |
+
+Size. Pooling the local and JHPCE null cells at n = 100 (1,000
+replicates, MC SE about 0.7 points): bootstrap/chi-square 6.3% (w = 1) and
+6.6% (w = F) against the paper's 6.7% and 5.0%; jackknife 4.5% and 5.0%.
+At n = 200 the bootstrap gives 7.0% for both weights against 5.87% and
+5.0%, and the jackknife 6.2% and 6.0%. The paper's method is somewhat
+oversized in our hands at both n, mostly beyond what the paper reports for
+w = F. The jackknife is closer to 5% at n = 100 and about one MC SE above
+it at n = 200.
+
+Power does not reproduce. The paper reports 60-90%, rising slowly with
+lambda_2; we get 99-100% in every alternative cell, for all four methods.
+Under the design as printed the data are very informative: about 19 gaps
+per subject at the null and 33-165 under the alternatives (Weibull shape
+1/2 with an Exp(1) frailty gives many very short gaps before C = 2), and
+the alternatives move a whole cause's share of events (for (1,2,1), cause
+2 has half the events instead of a third). With thousands of events per
+sample such a contrast cannot plausibly be detected only 60% of the time.
+The paper's power numbers therefore imply a different (much less
+informative) data-generating process than the one printed: for example a
+smaller event rate or a shorter follow-up, a hazard parametrisation other
+than the cumulative z lambda_l t^alpha, or gap-level rather than
+subject-level resampling inflating the bootstrap variance. The paper does
+not report the mean number of events per subject, so we cannot tell which.
+Its size results are consistent with ours; its power results are not
+comparable without that detail.
+
