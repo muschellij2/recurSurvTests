@@ -1113,10 +1113,101 @@ add_range("jackknife F test rejected 4.6%–6.2%", "4.6", "6.2",
 add("design yields about 19 completed gaps", "19", mean(mt_null$mbar), mt_f)
 add_range("33–165 under the alternatives", "33", "165",
           mt$mbar[!grepl("^\\(1,1,1\\)", mt$label)], mt_f)
+mt_v <- do.call(rbind, lapply(c("", "-pow", "-lit", "-pow-lit"), function(v)
+  csv(sprintf("data-raw/metron-table1/results-500-500%s-summary.csv", v))))
+mt_vf <- paste(sprintf("data-raw/metron-table1/results-500-500%s-summary.csv",
+                       c("", "-pow", "-lit", "-pow-lit")), collapse = "; ")
+mt_vnull <- mt_v[grepl("^\\(1,1,1\\)", mt_v$label), ]
+add_range("rejection stayed within 4.4%–7.0%", "4.4", "7.0",
+          pct(unlist(mt_vnull[c("rej_boot_w1", "rej_boot_wF", "rej_jk_w1", "rej_jk_wF")])),
+          mt_vf)
+mt_pl <- csv("data-raw/metron-table1/results-500-500-pow-lit-summary.csv")
+add("both readings, the unit-weight bootstrap test rejected only 28.0% and", "28.0",
+    pct(mt_pl$rej_boot_w1[mt_pl$label == "(2,3,4)_n100"]),
+    "data-raw/metron-table1/results-500-500-pow-lit-summary.csv")
+add("42.0% for $(2,3,4)$ at 100 and 200 subjects", "42.0",
+    pct(mt_pl$rej_boot_w1[mt_pl$label == "(2,3,4)_n200"]),
+    "data-raw/metron-table1/results-500-500-pow-lit-summary.csv")
 add_range("all methods rejected 99%–100% of", "99", "100",
           pct(unlist(mt[!grepl("^\\(1,1,1\\)", mt$label),
                         c("rej_boot_w1", "rej_boot_wF", "rej_jk_w1", "rej_jk_wF")])),
           mt_f)
+
+## Item R: confidence intervals and dense-data structures
+f_ci <- "data-raw/ci-coverage-extra/results-2000-499-summary.csv"
+ci <- csv(f_ci)
+ci_wc <- ci[ci$estimator == "wc" & ci$target == "wc_marginal", ]
+ci_slice <- function(fun, interval = NULL, quantity = NULL) {
+  z <- ci_wc[ci_wc$fun == fun, ]
+  if (!is.null(interval)) z <- z[z$interval == interval, ]
+  if (!is.null(quantity)) z <- z[z$quantity == quantity, ]
+  stopifnot(nrow(z) > 0L)
+  z
+}
+ci_point <- ci_slice("contrast", "pointwise")
+ci_point <- ci_point[ci_point$quantity != "joint", ]
+ci_band <- ci_slice("contrast", "simultaneous", "joint")
+ci_rmst <- ci_slice("rmst")
+ci_quant <- ci_slice("quantile")
+add("simultaneous contrast band covered all three times jointly", "three",
+    length(unique(ci_band$quantity)), f_ci,
+    ok = all(ci_band$quantity == "joint") &&
+      length(unique(ci_point$quantity)) == 3L)
+add("In 2,000 datasets per cell with 499 subject-bootstrap draws", "2,000",
+    unique(ci$reps), f_ci, ok = all(ci$reps == 2000))
+add("In 2,000 datasets per cell with 499 subject-bootstrap draws", "499",
+    499, "data-raw/ci-coverage-extra/simulate.sbatch",
+    ok = any(grepl("simulate.R 2000 499", readLines("data-raw/ci-coverage-extra/simulate.sbatch"), fixed = TRUE)))
+add_range("survival contrasts covered their targets in 92.3%–95.2%", "92.3", "95.2",
+          pct(ci_point$coverage), f_ci)
+add_range("simultaneous contrast band covered all three times jointly in 92.2%–96.2%",
+          "92.2", "96.2", pct(ci_band$coverage), f_ci)
+add_range("WC restricted mean gap-time and quantile intervals covered in 91.8%–95.3%",
+          "91.8", "95.3", pct(ci_rmst$coverage), f_ci)
+add_range("and 91.6%–95.2%, respectively", "91.6", "95.2",
+          pct(ci_quant$coverage), f_ci)
+add("Monte Carlo SE at most 0.7 percentage", "0.7",
+    max(pct(c(ci_point$coverage_se, ci_band$coverage_se,
+              ci_rmst$coverage_se, ci_quant$coverage_se))), f_ci,
+    ok = max(c(ci_point$coverage_se, ci_band$coverage_se,
+               ci_rmst$coverage_se, ci_quant$coverage_se)) <= 0.007)
+ci_psh <- ci[ci$estimator == "psh" & ci$target == "wc_marginal" & ci$rho == 0.5, ]
+add("With informative gap counts (`rho = 0.5`)", "0.5",
+    unique(ci_psh$rho), f_ci, ok = nrow(ci_psh) > 0L && all(ci_psh$rho == 0.5))
+add_range("restricted mean in only 0.7%–60.1%", "0.7", "60.1",
+          pct(ci_psh$coverage[ci_psh$fun == "rmst"]), f_ci)
+add_range("WC marginal quantile in 1.5%–71.0%", "1.5", "71.0",
+          pct(ci_psh$coverage[ci_psh$fun == "quantile"]), f_ci)
+
+f_drift <- "data-raw/dense-structures/drift_window/results-1000-500-999-summary.csv"
+dr <- csv(f_drift)
+dr_rej <- grep("^rej_all_", names(dr), value = TRUE)
+dr_unequal <- dr[dr$drift > 0 & dr$ratio > 1 & dr$frailty_sd == 0, ]
+add("In 1,000 simulated datasets per cell with the same time-of-night process",
+    "1,000", unique(dr$reps), f_drift, ok = all(dr$reps == 1000))
+add_range("reject in 98.3%–100% of datasets without frailty", "98.3", "100",
+          pct(unlist(dr_unequal[dr_rej])), f_drift)
+add_range("to 3.8%–7.2% across the simulated designs", "3.8", "7.2",
+          pct(dr$rej_trunc_lh_jk), f_drift)
+
+f_alt <- "data-raw/dense-structures/alternating/results-1000-500-999-summary.csv"
+al <- csv(f_alt)
+al_rej <- grep("^rej_", names(al), value = TRUE)
+add_range("3.2%–5.9%. When each subject contributed several nights", "3.2", "5.9",
+          pct(unlist(al[al$null, al_rej])), f_alt)
+f_night <- "data-raw/dense-structures/multi_night/results-1000-500-999-summary.csv"
+ni <- csv(f_night)
+night_cols <- function(prefix) grep(paste0("^", prefix), names(ni), value = TRUE)
+add("In 1,000 null datasets per cell with alternating sleep and wake bouts",
+    "1,000", unique(al$reps[al$null]), f_alt,
+    ok = all(al$reps[al$null] == 1000))
+add_range("one subject history gave 4.0%–5.8% rejection", "4.0", "5.8",
+          pct(unlist(ni[ni$null, night_cols("rej_pooled_")])), f_night)
+add_range("night as a separate subject gave 13.3%–20.7%", "13.3", "20.7",
+          pct(unlist(ni[ni$null, night_cols("rej_night_")])), f_night)
+add("1.3 percentage points). The latter analysis", "1.3",
+    max(pct(unlist(ni[ni$null, night_cols("se_night_")]))), f_night,
+    ok = max(unlist(ni[ni$null, night_cols("se_night_")])) <= 0.013)
 
 res <- do.call(rbind, claims)
 res$problem <- !res$match | !res$tracked

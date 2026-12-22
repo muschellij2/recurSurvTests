@@ -22,6 +22,12 @@ them, and do not reintroduce the wording they replaced.
   sentence on `ss_rcif_equal_causes_test()` now points to that paragraph
   instead of saying author-code validation is still needed. Its numbers are
   in the trace script under "METRON Table 1 reproduction". Keep both.
+- 2026-12-22 (later): Claude reviewed and committed Codex's item R. Claude
+  rewrote the end of the METRON paragraph: the paper's Equation 3.1 hazard
+  form and literal Equation 2.13 estimator were also simulated; size
+  reproduces under every reading, power under none
+  (`data-raw/metron-table1/NOTES.md`). Work is now on `main`;
+  `manuscript-revamp` is no longer used.
 
 **Manuscript (`vignettes/jss-manuscript.qmd`), on top of Codex's edits**
 
@@ -246,7 +252,7 @@ them, and do not reintroduce the wording they replaced.
 | O | `wc_first_gap_test()` size and power (one paragraph, Simulation section) | **Done 2026-12-22** (Codex; reviewed, numbers traced) | `data-raw/wc-first-gap-test/results-2000-1000-200-summary.csv`; "All-gap versus first-gap test" in `docs/small-sample-correction.md` | Codex |
 | P | Power by reference, heavy tails, terminal events (Simulation section) | **Done 2026-12-22** (Codex; reviewed, numbers traced) | `data-raw/calibration-open-issues/results-part3-summary.csv`; `data-raw/dense-structures/{heavy_tail,terminal}/results-1000-500-999-summary.csv`; "Power by reference, heavy tails and terminal events" in `docs/small-sample-correction.md` | Codex |
 | Q | Calibration of non-exchangeable nulls and of the stratified, trend, TOST and interval tests | **Done 2026-12-22** (Codex; reviewed, numbers traced) | `data-raw/calibration-open-issues/results-summary.csv`; `data-raw/other-tests-validation/results-*-summary.csv`; "Non-exchangeable and discrete-epoch nulls" and "Stratified, trend, TOST and interval tests" in `docs/small-sample-correction.md` | Codex |
-| R | Interval coverage and dense-data structures | **Ready 2026-12-22** | `data-raw/ci-coverage-extra/results-2000-499-summary.csv`; `data-raw/dense-structures/{drift_window,alternating,multi_night}/results-1000-500-999-summary.csv`; "Contrast, RMST and quantile interval coverage" and "Dense-data structures" in `docs/small-sample-correction.md` | Codex |
+| R | Interval coverage and dense-data structures | **Done 2026-12-22** (Codex; reviewed, numbers traced) | `data-raw/ci-coverage-extra/results-2000-499-summary.csv`; `data-raw/dense-structures/{drift_window,alternating,multi_night}/results-1000-500-999-summary.csv`; "Contrast, RMST and quantile interval coverage" and "Dense-data structures" in `docs/small-sample-correction.md` | Codex |
 | N | Second applied example: bladder tumour recurrences (`survival::bladder1`) | **Done 2026-12-22** (Codex; reviewed, numbers traced) | `data-raw/benchmark-datasets/NOTES.md`, `results.csv`, `analyse.R` | Codex |
 | J | Citation checks | **Done 2026-12-16** (papers read; wording updated in code and manuscript) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
 
@@ -619,11 +625,11 @@ rho = 0 cell, or add a short second table; read the numbers from
 ## Prompt to paste into Codex
 
 ```text
-You are working in the R package recurSurvTests on branch manuscript-revamp.
+You are working in the R package recurSurvTests on branch main.
 Run git pull first. Read AGENTS.md, docs/manuscript-style-guide.md and
 docs/codex-next-steps.md. The "Guardrails for Codex" section is binding, and
 "Changes made outside Codex" lists work you must not revert. Items L, M,
-H, N, O, P and Q are done; do not redo them.
+H, N, O, P, Q and R are done; do not redo them.
 
 Do item R of docs/codex-next-steps.md: interval coverage (contrast, RMST,
 quantile) and dense-data structures (drift with unequal windows,
