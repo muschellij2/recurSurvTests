@@ -65,3 +65,14 @@ curve, and bootstrap diagnostics.
 The restricted mean gap time is `integral_0^tau S(u) du`. It remains
 estimable when a survival median is not reached. Resampling is by
 subject, preserving recurrent-gap clustering and WC weights.
+
+## Coverage
+
+In package simulations (`data-raw/ci-coverage-extra/`; lognormal gaps
+with a subject random effect, informative gap counts when it is present,
+25 to 100 subjects per arm, 2,000 datasets per design, `B = 499`),
+nominal 95% Wang-Chang intervals covered 91.8-95.3% (91.8-93.7% at 25
+subjects per arm). With informative gap counts the PSH intervals target
+their own pooled-curve limit; their coverage of the Wang-Chang marginal
+target was low (0.7-60.1%), so use `estimator = "wc"` when the
+subject-level marginal gap distribution is the target.

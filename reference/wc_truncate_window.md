@@ -69,6 +69,14 @@ sensitivity analysis whenever recording lengths differ by group; see
 also
 [`gap_drift_test()`](https://johnmuschelli.com/recurSurvTests/reference/gap_drift_test.md).
 
+In package simulations (`data-raw/dense-structures/drift_window/`; 30
+subjects per arm, identical processes, the median gap drifting by a
+factor of 2 or 3 over 8 hours, one arm's windows 1.5 or 2 times longer),
+every test rejected in 98-100% of datasets without frailty and 13-68%
+with frailty. After `window = "common"` the jackknife
+[`wc_logrank()`](https://johnmuschelli.com/recurSurvTests/reference/wc_logrank.md)
+rejected 3.8-7.2%.
+
 The window is half-open, `[0, window)`: an event occurring exactly at
 `window` is treated as censored, so the gap that ends at `window`
 becomes the terminal censored gap. Subjects whose total follow-up is at

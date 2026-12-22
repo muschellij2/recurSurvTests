@@ -65,6 +65,29 @@
   and
   [`wc_trend_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_trend_test.md).
 
+### Documentation
+
+- [`?wc_logrank`](https://johnmuschelli.com/recurSurvTests/reference/wc_logrank.md)
+  now states that the `rho = 0` jackknife over-rejects with subject
+  frailty at any allocation (7.0-8.1% with frailty SD 1), and that
+  permutation is not protected when the groups differ in frailty spread
+  or window length. It recommends `rho = 1` when frailty is likely
+  (2.4-5.8% in every simulated null).
+  [`?wc_logrank_k`](https://johnmuschelli.com/recurSurvTests/reference/wc_logrank_k.md)
+  gains a calibration section for the omnibus test with more than two
+  groups. Defaults are unchanged.
+- [`?recurrent_surv_contrast_ci`](https://johnmuschelli.com/recurSurvTests/reference/recurrent_surv_contrast_ci.md),
+  [`?recurrent_surv_rmst_ci`](https://johnmuschelli.com/recurSurvTests/reference/recurrent_surv_rmst_ci.md)
+  and
+  [`?recurrent_surv_quantile_ci`](https://johnmuschelli.com/recurSurvTests/reference/recurrent_surv_quantile_ci.md)
+  report simulated coverage of the Wang-Chang intervals (about 92-95% at
+  the 95% level) and the low coverage of PSH intervals for the
+  Wang-Chang target when gap counts are informative.
+  [`?wc_truncate_window`](https://johnmuschelli.com/recurSurvTests/reference/wc_truncate_window.md)
+  reports the simulated effect of drift with unequal recording windows
+  (98-100% rejection of an identical process; 3.8-7.2% after
+  truncation).
+
 ### Bug fixes
 
 - [`ss_rcif()`](https://johnmuschelli.com/recurSurvTests/reference/ss_rcif.md)

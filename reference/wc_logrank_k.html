@@ -103,6 +103,20 @@ covariance used), and, for the F references, <code>statistic_F</code>, <code>df1
 <code>psi_i</code>, and <code>detail</code>, the event-time table.</p></li>
 </ul></div>
     <div class="section level2">
+    <h2 id="calibration-with-more-than-two-groups">Calibration with more than two groups<a class="anchor" aria-label="anchor" href="#calibration-with-more-than-two-groups"></a></h2>
+
+
+<p>In package simulations with four groups of 20, 50 or 100 subjects
+(exponential gaps, gamma frailty variance 0 or 0.5, <code>rho = 0</code>;
+<code>data-raw/other-tests-validation/results-trend-2000-1000-199-summary.csv</code>),
+the 3-df omnibus test rejected at the 5% level under the null:</p><table class="table table"><tr><td>Frailty</td><td>jackknife_df</td><td>asymptotic</td><td>permutation</td></tr><tr><td>none</td><td>2.9-5.3</td><td>8.1-12.2</td><td>4.8-5.1</td></tr><tr><td>variance 0.5</td><td>6.6-8.0</td><td>8.2-13.7</td><td>5.2-5.7</td></tr></table><p>The jackknife is conservative with 20 subjects per group and no frailty,
+and anti-conservative with frailty, as for the two-group test with
+<code>rho = 0</code> (see <code><a href="wc_logrank.html">wc_logrank()</a></code>). Prefer <code>inference = "permutation"</code> for the
+omnibus test when frailty is likely and the groups can be assumed
+exchangeable under the null. For ordered groups, <code><a href="wc_trend_test.html">wc_trend_test()</a></code> held
+4.0-5.7% with the jackknife in the same simulations.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Luo X, Huang CY (2011). Analysis of recurrent gap time data using the weighted
 risk-set method and the modified within-cluster resampling method.

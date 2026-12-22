@@ -88,7 +88,11 @@ reference.</p></dd>
 <dt id="arg-tau">tau<a class="anchor" aria-label="anchor" href="#arg-tau"></a></dt>
 <dd><p>Upper limit of the gap-time domain. <code>Inf</code> uses the largest
 completed gap; a finite <code>tau</code> within the bulk of the data is recommended,
-because the far tail rests on few subjects.</p></dd>
+because the far tail rests on few subjects. In package simulations the
+simultaneous band covered the true difference in 72-89% of datasets when
+one group's survival fell to about 1% before <code>tau</code>, and in 90-95% when
+only times with that survival at least 0.05 were counted
+(<code>data-raw/interval-band-check/</code>).</p></dd>
 
 
 <dt id="arg-inference">inference<a class="anchor" aria-label="anchor" href="#arg-inference"></a></dt>

@@ -185,7 +185,10 @@ the groups differ in, for example, frailty spread or censoring (Pauly,
 Brunner and Konietschke, 2015; Brendel, Janssen, Mayer and Pauly, 2014,
 for weighted log-rank permutation tests with independent survival data).
 It is the recommended choice with fewer than about 30 subjects or when
-<code>nu_hat</code> is below about 20. The pooled hazard and the rank weights do not
+<code>nu_hat</code> is below about 20, provided the groups can be assumed
+exchangeable under the null; with 7-14 subjects in the smaller group it
+over-rejected when the groups differed in frailty spread or window (see
+below). The pooled hazard and the rank weights do not
 depend on the labels, so each permutation costs one matrix product.</p></li>
 </ul><p><strong>Effective degrees of freedom.</strong> Write the covariance as
 <code>V = sum_i c_i c_i'</code>, with <code>c_i = psi_i / n</code> for HC0 and
@@ -213,13 +216,25 @@ within 4.4-6.0% in every cell with median <code>nu_hat &gt;= 20</code> and outsi
 range in 5 of 7 cells below it, while permutation held in every cell. The permutation
 option warns above 2000 subjects (<code>options(recurSurvTests.perm_warn_n = )</code>),
 where it is slow and agrees with the analytic options.</p>
-<p>With balanced groups, subject frailty and <code>rho = 0</code>, the jackknife can
-exceed nominal size even when <code>nu_hat &gt;= 20</code> (6.5% at 14 vs 14 and 6.1% at
-28 vs 28 with frailty SD 0.55; <code>data-raw/df-correction-14v14/</code>). Late risk
-sets then hold a few high-frailty subjects, so the score and its variance
+<p><strong>Subject frailty and <code>rho = 0</code>.</strong> With subject frailty, the <code>rho = 0</code>
+jackknife can exceed nominal size even when <code>nu_hat &gt;= 20</code>: 6.5% at 14 vs
+14 and 6.1% at 28 vs 28 with frailty SD 0.55
+(<code>data-raw/df-correction-14v14/</code>), and 7.0-8.1% at 14 vs 14, 7 vs 21 and
+14 vs 42 with frailty SD 1, balanced or not
+(<code>data-raw/calibration-open-issues/results-summary.csv</code>). Late risk sets
+then hold a few high-frailty subjects, so the score and its variance
 estimate are negatively correlated; no degrees-of-freedom correction
-removes this. Prefer <code>"permutation"</code>, or a common-window truncation
-(<code><a href="wc_truncate_window.html">wc_truncate_window()</a></code>), in that setting.</p>
+removes this. In the same simulations <code>rho = 1</code> with the jackknife held
+2.4-5.8% in every null design. When frailty is likely, prefer <code>rho = 1</code>
+(it weights early gaps, so it has less power for late differences),
+<code>"permutation"</code> if the groups can be assumed exchangeable, or a
+common-window truncation (<code><a href="wc_truncate_window.html">wc_truncate_window()</a></code>).</p>
+<p><strong>Groups that differ in frailty spread or window length.</strong> When the groups
+share the Wang-Chang curve but differ in frailty spread or observation
+window, both <code>rho = 0</code> options over-rejected in some designs with 7 or 14
+subjects in the smaller group (jackknife up to 9.6%, permutation up to
+11.2%), because permutation is exact only under exchangeability. <code>rho = 1</code>
+with the jackknife stayed within 2.4-5.8% in these designs.</p>
 <p><strong>Calibration (5,000 null replicates per design, PSG-shaped data,
 <code>data-raw/wc-logrank-k-diagnostics/results.csv</code>).</strong> Rejection rates at the
 5% level, <code>rho = 0</code>:</p><table class="table table"><tr><td>Design</td><td>asymptotic</td><td>jackknife_df</td><td>hc0_df</td><td>permutation</td></tr><tr><td>K = 3, 30/45/60 subjects</td><td>6.7</td><td>5.1</td><td>4.9</td><td>4.5</td></tr><tr><td>K = 3, 45/45/45</td><td>6.9</td><td>5.2</td><td>5.2</td><td>4.7</td></tr><tr><td>K = 3, 60/90/120</td><td>6.7</td><td>5.7</td><td>5.8</td><td>5.4</td></tr><tr><td>K = 3, 120/180/240</td><td>5.4</td><td>4.8</td><td>4.9</td><td>4.6</td></tr><tr><td>2 groups, 7 vs 21, unequal frailty spread</td><td>5.6</td><td>3.8</td><td>4.2</td><td>3.4</td></tr><tr><td>same, large spread in the small group</td><td>12.3</td><td>9.2</td><td>7.6</td><td>11.6</td></tr></table><p>At <code>rho = 1</code> every option was within 4.5-5.4% except in the last design

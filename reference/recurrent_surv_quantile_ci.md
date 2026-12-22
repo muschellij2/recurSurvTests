@@ -86,6 +86,17 @@ curve band have different coverage targets. Use
 [`recurrent_surv_ci()`](https://johnmuschelli.com/recurSurvTests/reference/recurrent_surv_ci.md)
 for the latter two curve-level quantities.
 
+## Coverage
+
+In package simulations (`data-raw/ci-coverage-extra/`; lognormal gaps
+with a subject random effect, informative gap counts when it is present,
+25 to 100 subjects per arm, 2,000 datasets per design, `B = 499`),
+nominal 95% Wang-Chang intervals covered 91.6-95.2% (91.6-94.0% at 25
+subjects per arm). With informative gap counts the PSH intervals target
+their own pooled-curve limit; their coverage of the Wang-Chang marginal
+target was low (1.5-71.0%), so use `estimator = "wc"` when the
+subject-level marginal gap distribution is the target.
+
 ## Examples
 
 ``` r
