@@ -10,6 +10,24 @@
 #' @param inference,B,seed Reference distribution for the Wald statistic; see
 #'   [wc_logrank()] and the section *Small-sample inference* there.
 #'
+#' @section Calibration with more than two groups:
+#' In package simulations with four groups of 20, 50 or 100 subjects
+#' (exponential gaps, gamma frailty variance 0 or 0.5, `rho = 0`;
+#' `data-raw/other-tests-validation/results-trend-2000-1000-199-summary.csv`),
+#' the 3-df omnibus test rejected at the 5% level under the null:
+#'
+#' | Frailty | jackknife_df | asymptotic | permutation |
+#' |---|---|---|---|
+#' | none | 2.9-5.3 | 8.1-12.2 | 4.8-5.1 |
+#' | variance 0.5 | 6.6-8.0 | 8.2-13.7 | 5.2-5.7 |
+#'
+#' The jackknife is conservative with 20 subjects per group and no frailty,
+#' and anti-conservative with frailty, as for the two-group test with
+#' `rho = 0` (see [wc_logrank()]). Prefer `inference = "permutation"` for the
+#' omnibus test when frailty is likely and the groups can be assumed
+#' exchangeable under the null. For ordered groups, [wc_trend_test()] held
+#' 4.0-5.7% with the jackknife in the same simulations.
+#'
 #' @return A list with:
 #'   * `score`: the `K - 1` score vector `G` (first group is the reference);
 #'   * `cov`: the covariance of `G` used for the Wald statistic (HC0 for

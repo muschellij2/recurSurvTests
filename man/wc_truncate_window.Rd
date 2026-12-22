@@ -55,6 +55,13 @@ removes this recording-length confounding. It is recommended as a
 sensitivity analysis whenever recording lengths differ by group; see also
 \code{\link[=gap_drift_test]{gap_drift_test()}}.
 
+In package simulations (\verb{data-raw/dense-structures/drift_window/}; 30
+subjects per arm, identical processes, the median gap drifting by a factor
+of 2 or 3 over 8 hours, one arm's windows 1.5 or 2 times longer), every
+test rejected in 98-100\% of datasets without frailty and 13-68\% with
+frailty. After \code{window = "common"} the jackknife \code{\link[=wc_logrank]{wc_logrank()}} rejected
+3.8-7.2\%.
+
 The window is half-open, \verb{[0, window)}: an event occurring exactly at
 \code{window} is treated as censored, so the gap that ends at \code{window} becomes
 the terminal censored gap. Subjects whose total follow-up is at most

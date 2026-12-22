@@ -1,0 +1,6 @@
+Loading required package: colorout
+Warning message:
+package ‘testthat’ was built under R version 4.4.1 
+[01:11:09] cell 1 (1,1,1)_n100: 500 reps, 38.1 min
+ cell        label   n reps mbar rej_boot_w1 rej_boot_wF rej_jk_w1 rej_jk_wF na
+    1 (1,1,1)_n100 100  500 19.2       0.068        0.07     0.042     0.054  0

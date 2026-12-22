@@ -110,7 +110,10 @@ the groups differ in, for example, frailty spread or censoring (Pauly,
 Brunner and Konietschke, 2015; Brendel, Janssen, Mayer and Pauly, 2014,
 for weighted log-rank permutation tests with independent survival data).
 It is the recommended choice with fewer than about 30 subjects or when
-\code{nu_hat} is below about 20. The pooled hazard and the rank weights do not
+\code{nu_hat} is below about 20, provided the groups can be assumed
+exchangeable under the null; with 7-14 subjects in the smaller group it
+over-rejected when the groups differed in frailty spread or window (see
+below). The pooled hazard and the rank weights do not
 depend on the labels, so each permutation costs one matrix product.
 }
 
@@ -142,13 +145,26 @@ range in 5 of 7 cells below it, while permutation held in every cell. The permut
 option warns above 2000 subjects (\code{options(recurSurvTests.perm_warn_n = )}),
 where it is slow and agrees with the analytic options.
 
-With balanced groups, subject frailty and \code{rho = 0}, the jackknife can
-exceed nominal size even when \code{nu_hat >= 20} (6.5\% at 14 vs 14 and 6.1\% at
-28 vs 28 with frailty SD 0.55; \verb{data-raw/df-correction-14v14/}). Late risk
-sets then hold a few high-frailty subjects, so the score and its variance
+\strong{Subject frailty and \code{rho = 0}.} With subject frailty, the \code{rho = 0}
+jackknife can exceed nominal size even when \code{nu_hat >= 20}: 6.5\% at 14 vs
+14 and 6.1\% at 28 vs 28 with frailty SD 0.55
+(\verb{data-raw/df-correction-14v14/}), and 7.0-8.1\% at 14 vs 14, 7 vs 21 and
+14 vs 42 with frailty SD 1, balanced or not
+(\code{data-raw/calibration-open-issues/results-summary.csv}). Late risk sets
+then hold a few high-frailty subjects, so the score and its variance
 estimate are negatively correlated; no degrees-of-freedom correction
-removes this. Prefer \code{"permutation"}, or a common-window truncation
-(\code{\link[=wc_truncate_window]{wc_truncate_window()}}), in that setting.
+removes this. In the same simulations \code{rho = 1} with the jackknife held
+2.4-5.8\% in every null design. When frailty is likely, prefer \code{rho = 1}
+(it weights early gaps, so it has less power for late differences),
+\code{"permutation"} if the groups can be assumed exchangeable, or a
+common-window truncation (\code{\link[=wc_truncate_window]{wc_truncate_window()}}).
+
+\strong{Groups that differ in frailty spread or window length.} When the groups
+share the Wang-Chang curve but differ in frailty spread or observation
+window, both \code{rho = 0} options over-rejected in some designs with 7 or 14
+subjects in the smaller group (jackknife up to 9.6\%, permutation up to
+11.2\%), because permutation is exact only under exchangeability. \code{rho = 1}
+with the jackknife stayed within 2.4-5.8\% in these designs.
 
 \strong{Calibration (5,000 null replicates per design, PSG-shaped data,
 \code{data-raw/wc-logrank-k-diagnostics/results.csv}).} Rejection rates at the

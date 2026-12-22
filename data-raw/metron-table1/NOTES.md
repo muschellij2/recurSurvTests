@@ -42,4 +42,26 @@ the package default (jackknife, F), each with w = 1 and w = F.
 Local run: cell 1 (null, n = 100). JHPCE: all 12 cells
 (`sbatch data-raw/metron-table1/simulate.sbatch`).
 
-Results: pending.
+Results so far (local, cell 1 only; `results-local-cell1-500-500-summary.csv`,
+`run-cell1.log`; 38 minutes on 5 cores). These files are named apart from
+the JHPCE results so the combine step does not overwrite them.
+
+Null cell (lambda = 1, 1, 1; n = 100; 500 replicates; MC SE about 1
+point), rejection % at 5%:
+
+| Method | w = 1 | w = F |
+|---|---|---|
+| Paper, Table 1 (bootstrap, chi-square) | 6.7 | 5.0 |
+| Package, bootstrap covariance + chi-square (paper's method) | 6.8 | 7.0 |
+| Package default, jackknife + F | 4.2 | 5.4 |
+
+- With w = 1 the package reproduces the paper's size (6.8% vs 6.7%).
+- With w = F the package gives 7.0% against 5.0% printed, about 2 Monte
+  Carlo SE apart; the full JHPCE run (n = 200 too) will show whether this
+  is chance.
+- The paper's bootstrap/chi-square method is slightly oversized, as the
+  package's earlier RCIF simulations found (`data-raw/ss-rcif-causes/`);
+  the jackknife default is calibrated here (4.2%, 5.4%).
+- Mean 19.2 completed gaps per subject.
+
+Remaining cells (power, and n = 200): pending (JHPCE).

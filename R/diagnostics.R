@@ -137,6 +137,13 @@
 #' sensitivity analysis whenever recording lengths differ by group; see also
 #' [gap_drift_test()].
 #'
+#' In package simulations (`data-raw/dense-structures/drift_window/`; 30
+#' subjects per arm, identical processes, the median gap drifting by a factor
+#' of 2 or 3 over 8 hours, one arm's windows 1.5 or 2 times longer), every
+#' test rejected in 98-100% of datasets without frailty and 13-68% with
+#' frailty. After `window = "common"` the jackknife [wc_logrank()] rejected
+#' 3.8-7.2%.
+#'
 #' @param data A data frame in long gap-time format with one row per observed
 #'   gap.
 #' @param window Either a positive number giving the elapsed-time window, or

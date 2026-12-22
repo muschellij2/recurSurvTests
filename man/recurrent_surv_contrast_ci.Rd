@@ -50,3 +50,14 @@ Compares two WC or PSH curves at requested gap times using a cluster
 bootstrap. Independent arms are resampled within arm; when \code{pair} is given,
 complete paired clusters are resampled, preserving the paired visits.
 }
+\section{Coverage}{
+
+In package simulations (\verb{data-raw/ci-coverage-extra/}; lognormal gaps with
+a subject random effect, informative gap counts when it is present, 25 to
+100 subjects per arm, 2,000 datasets per design, \code{B = 499}), nominal 95\%
+Wang-Chang intervals covered 92.3-95.2\% pointwise and, as a simultaneous band, all three evaluation times jointly in 92.2-96.2\%. With informative gap counts the PSH
+intervals target their own pooled-curve limit; their coverage of the
+Wang-Chang marginal target was low (76.8-94.8\% pointwise), so use \code{estimator = "wc"} when the subject-level
+marginal gap distribution is the target.
+}
+

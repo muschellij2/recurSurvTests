@@ -1,0 +1,54 @@
+Loading required package: colorout
+Warning message:
+package ‘testthat’ was built under R version 4.4.1 
+[23:49:13] n=20 theta=0.0 asymptotic: coverage 0.720
+[23:49:29] n=50 theta=0.0 asymptotic: coverage 0.828
+[23:50:35] n=100 theta=0.0 asymptotic: coverage 0.887
+[23:50:41] n=20 theta=0.5 asymptotic: coverage 0.900
+[23:50:58] n=50 theta=0.5 asymptotic: coverage 0.950
+[23:52:01] n=100 theta=0.5 asymptotic: coverage 0.940
+[23:53:02] n=20 theta=0.0 permutation: coverage 0.718
+[23:58:02] n=50 theta=0.0 permutation: coverage 0.830
+[00:12:53] n=100 theta=0.0 permutation: coverage 0.870
+[00:13:42] n=20 theta=0.5 permutation: coverage 0.948
+[00:16:36] n=50 theta=0.5 permutation: coverage 0.948
+[00:27:05] n=100 theta=0.5 permutation: coverage 0.950
+         inf   n theta reps cover_all cover_t_le_2 cover_where_S1_ge_0.05
+  asymptotic  20   0.0  400     0.720        0.873                  0.920
+  asymptotic  50   0.0  400     0.828        0.915                  0.932
+  asymptotic 100   0.0  400     0.887        0.932                  0.945
+  asymptotic  20   0.5  400     0.900        0.922                  0.900
+  asymptotic  50   0.5  400     0.950        0.953                  0.950
+  asymptotic 100   0.5  400     0.940        0.945                  0.940
+ permutation  20   0.0  400     0.718        0.850                  0.895
+ permutation  50   0.0  400     0.830        0.917                  0.943
+ permutation 100   0.0  400     0.870        0.938                  0.953
+ permutation  20   0.5  400     0.948        0.963                  0.948
+ permutation  50   0.5  400     0.948        0.948                  0.948
+ permutation 100   0.5  400     0.950        0.953                  0.950
+ med_first_miss_t med_S1_true_at_miss share_miss_S1hat_zero
+           2.1534             0.00972                0.4018
+           2.0525             0.01251                0.2754
+           1.5196             0.04741                0.1333
+           0.3663             0.71435                0.0250
+           0.6362             0.49750                0.0000
+           0.2635             0.78757                0.0000
+           1.9350             0.01678                0.3363
+           2.1348             0.01023                0.2647
+           2.0983             0.01117                0.1346
+           0.6231             0.50735                0.0952
+           0.1283             0.88310                0.0000
+           0.0807             0.92397                0.0000
+ share_miss_truth_above
+                  0.134
+                  0.246
+                  0.311
+                  0.425
+                  0.600
+                  0.542
+                  0.195
+                  0.265
+                  0.250
+                  0.286
+                  0.714
+                  0.600

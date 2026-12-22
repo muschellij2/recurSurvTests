@@ -47,6 +47,26 @@ covariance so repeated gaps remain clustered. For two groups it is an omnibus
 version of \code{\link[=wc_logrank]{wc_logrank()}} and gives the same statistic and p-value under
 every \code{inference} option.
 }
+\section{Calibration with more than two groups}{
+
+In package simulations with four groups of 20, 50 or 100 subjects
+(exponential gaps, gamma frailty variance 0 or 0.5, \code{rho = 0};
+\code{data-raw/other-tests-validation/results-trend-2000-1000-199-summary.csv}),
+the 3-df omnibus test rejected at the 5\% level under the null:\tabular{llll}{
+   Frailty \tab jackknife_df \tab asymptotic \tab permutation \cr
+   none \tab 2.9-5.3 \tab 8.1-12.2 \tab 4.8-5.1 \cr
+   variance 0.5 \tab 6.6-8.0 \tab 8.2-13.7 \tab 5.2-5.7 \cr
+}
+
+
+The jackknife is conservative with 20 subjects per group and no frailty,
+and anti-conservative with frailty, as for the two-group test with
+\code{rho = 0} (see \code{\link[=wc_logrank]{wc_logrank()}}). Prefer \code{inference = "permutation"} for the
+omnibus test when frailty is likely and the groups can be assumed
+exchangeable under the null. For ordered groups, \code{\link[=wc_trend_test]{wc_trend_test()}} held
+4.0-5.7\% with the jackknife in the same simulations.
+}
+
 \examples{
 dat <- data.frame(
   id = rep(1:9, each = 3), episode = rep(1:3, 9),

@@ -28,8 +28,10 @@ are runs to finish, write-ups, and a few decisions.
    is a reconstruction of their test. The manuscript says "direct numerical
    validation against author code is still needed". Author code is not
    available. Reproducing the paper's own simulation table and data example
-   is the feasible substitute. The PDF is not in `pubs/`
-   (doi:10.1007/s40300-022-00228-x).
+   is the feasible substitute. **In progress 2026-12-22:** the PDF is in
+   `pubs/`; the data example (Table 2) uses non-public warranty data, so
+   only Table 1 can be reproduced (`data-raw/metron-table1/`, notes in its
+   `NOTES.md`; local null cell and JHPCE array).
 2. **Group order. Done 2026-12-21:** every two- and K-group function now
    uses factor levels (or sorted values); NEWS lists it under changed
    defaults.

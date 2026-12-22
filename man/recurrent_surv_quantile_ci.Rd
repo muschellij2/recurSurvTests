@@ -63,6 +63,17 @@ A quantile interval, a pointwise curve interval, and a simultaneous curve
 band have different coverage targets. Use \code{\link[=recurrent_surv_ci]{recurrent_surv_ci()}} for the
 latter two curve-level quantities.
 }
+\section{Coverage}{
+
+In package simulations (\verb{data-raw/ci-coverage-extra/}; lognormal gaps with
+a subject random effect, informative gap counts when it is present, 25 to
+100 subjects per arm, 2,000 datasets per design, \code{B = 499}), nominal 95\%
+Wang-Chang intervals covered 91.6-95.2\% (91.6-94.0\% at 25 subjects per arm). With informative gap counts the PSH
+intervals target their own pooled-curve limit; their coverage of the
+Wang-Chang marginal target was low (1.5-71.0\%), so use \code{estimator = "wc"} when the subject-level
+marginal gap distribution is the target.
+}
+
 \examples{
 \donttest{
 dat <- data.frame(
