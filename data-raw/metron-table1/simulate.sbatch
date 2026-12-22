@@ -9,6 +9,16 @@
 # After every task finishes (squeue -u $USER shows none), combine and commit:
 #   SIM_COMBINE_ONLY=1 Rscript data-raw/metron-table1/simulate.R 500 500
 #   git add data-raw/metron-table1/results-500-500-*
+#
+# Variants (2026-12-22; the paper is ambiguous on the hazard form and the
+# estimator; see NOTES.md). Each writes files with its own suffix:
+#   sbatch --job-name=metron-pow    --export=ALL,SIM_HAZARD=pow data-raw/metron-table1/simulate.sbatch
+#   sbatch --job-name=metron-lit    --export=ALL,SIM_CW=literal_eq15 data-raw/metron-table1/simulate.sbatch
+#   sbatch --job-name=metron-powlit --export=ALL,SIM_HAZARD=pow,SIM_CW=literal_eq15 data-raw/metron-table1/simulate.sbatch
+# Check with squeue -u $USER -n metron-pow,metron-lit,metron-powlit
+# Combine each with the same variables, e.g.
+#   SIM_HAZARD=pow SIM_COMBINE_ONLY=1 Rscript data-raw/metron-table1/simulate.R 500 500
+#   git add data-raw/metron-table1/results-500-500-pow-*
 #SBATCH --job-name=metron-t1
 #SBATCH --array=1-12
 #SBATCH --cpus-per-task=16
