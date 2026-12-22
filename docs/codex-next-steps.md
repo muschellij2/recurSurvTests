@@ -209,6 +209,14 @@ them, and do not reintroduce the wording they replaced.
   computed without refits (identical results, about 20x faster).
 - Local runs finished: calibration part 3 (power by reference), heavy-tailed
   wake bouts and terminal events. Item P below.
+- JHPCE calibration parts 1-2 and other-tests finished. `?wc_logrank` and
+  `?wc_logrank_k` advice changed (defaults unchanged): the rho = 0 excess
+  with frailty is not limited to balanced arms; permutation is calibrated
+  only under exchangeability; rho = 1 is recommended when frailty is likely.
+  Item Q below.
+- JHPCE ci-cov and dense-structure runs finished (2026-12-22). Help pages of
+  the three interval functions and `wc_truncate_window()` now report the
+  simulated coverage and the drift result. Item R below.
 
 ## Status of every item
 
@@ -228,6 +236,8 @@ them, and do not reintroduce the wording they replaced.
 | M | Crossing and delayed effects for `wc_logrank()` and the comparison tests | **Done 2026-12-21** (Codex; reviewed, one sentence fixed) | `data-raw/wc-logrank-crossing/results-1000-999-summary.csv`; "Crossing and delayed effects" in `docs/small-sample-correction.md` | Codex |
 | O | `wc_first_gap_test()` size and power (one paragraph, Simulation section) | **Ready 2026-12-21** | `data-raw/wc-first-gap-test/results-2000-1000-200-summary.csv`; "All-gap versus first-gap test" in `docs/small-sample-correction.md` | Codex |
 | P | Power by reference, heavy tails, terminal events (Simulation section) | **Ready 2026-12-21** | `data-raw/calibration-open-issues/results-part3-summary.csv`; `data-raw/dense-structures/{heavy_tail,terminal}/results-1000-500-999-summary.csv`; "Power by reference, heavy tails and terminal events" in `docs/small-sample-correction.md` | Codex |
+| Q | Calibration of non-exchangeable nulls and of the stratified, trend, TOST and interval tests | **Ready 2026-12-21** | `data-raw/calibration-open-issues/results-summary.csv`; `data-raw/other-tests-validation/results-*-summary.csv`; "Non-exchangeable and discrete-epoch nulls" and "Stratified, trend, TOST and interval tests" in `docs/small-sample-correction.md` | Codex |
+| R | Interval coverage and dense-data structures | **Ready 2026-12-22** | `data-raw/ci-coverage-extra/results-2000-499-summary.csv`; `data-raw/dense-structures/{drift_window,alternating,multi_night}/results-1000-500-999-summary.csv`; "Contrast, RMST and quantile interval coverage" and "Dense-data structures" in `docs/small-sample-correction.md` | Codex |
 | N | Second applied example: bladder tumour recurrences (`survival::bladder1`) | **Ready 2026-12-21** | `data-raw/benchmark-datasets/NOTES.md`, `results.csv`, `analyse.R` | Codex |
 | J | Citation checks | **Done 2026-12-16** (papers read; wording updated in code and manuscript) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
 
@@ -403,6 +413,56 @@ from the CSVs (proportions; multiply by 100), not from the notes.
   simulated.
 - Add the claims to the trace script.
 
+## Item Q: non-exchangeable nulls and the other comparison tests (ready 2026-12-21)
+
+Short additions to the Simulation section (and the Inference section where
+it gives advice). Read every number from the CSVs (proportions; multiply by
+100), not from the notes.
+
+- Calibration parts 1-2 (`data-raw/calibration-open-issues/results-summary.csv`,
+  columns `rej_lr0_jk`, `rej_lr0_perm`, `rej_lr1_jk`, `rej_maxcombo`):
+  rho = 1 with the jackknife held its level in every null cell; the rho = 0
+  jackknife over-rejects with frailty SD 1 at any allocation; permutation is
+  calibrated only under exchangeable nulls; discrete epochs do not hurt.
+  Update any manuscript sentence that limits the rho = 0 excess to balanced
+  arms, or that calls permutation safe when the groups differ in spread or
+  window. Match the new advice in `?wc_logrank` (rho = 1 when frailty is
+  likely; permutation when the groups can be assumed exchangeable).
+- Other tests (`data-raw/other-tests-validation/results-*-summary.csv`):
+  one or two sentences each for `wc_stratified_test()`, `wc_trend_test()`,
+  `wc_tost()`; note that the `wc_logrank_k()` omnibus jackknife behaves like
+  the two-group rho = 0 test and permutation is calibrated.
+- `wc_interval_test()`: report global size and false-flag rates. If the
+  band coverage under the alternative is mentioned, say that the shortfall
+  (70-89% without frailty) comes from the far tail, where one group's
+  survival is near zero, and that coverage is 92-95% where that survival is
+  at least 0.05 (`data-raw/interval-band-check/results-400-199-summary.csv`,
+  "Interval band coverage under the alternative" in
+  `docs/small-sample-correction.md`).
+- Add the claims to the trace script.
+
+## Item R: interval coverage and dense-data structures (ready 2026-12-22)
+
+Short additions to the Simulation section. Read every number from the CSVs
+(proportions; multiply by 100).
+
+- Coverage (`data-raw/ci-coverage-extra/results-2000-499-summary.csv`):
+  WC contrast, RMST and quantile intervals cover about 92-95%; PSH
+  intervals have low coverage of the WC marginal target with informative
+  counts (rho = 0.5). For the simultaneous band, report the joint rows
+  (`quantity == "joint"`, `interval == "simultaneous"`); the pointwise joint
+  rows (83-88%) are not a claim the package makes.
+- Drift with unequal windows (`drift_window`): an identical process is
+  rejected in 98-100% of datasets without frailty when windows differ;
+  `wc_truncate_window("common")` restores 3.8-7.2%. This belongs near the
+  PSG example's recording-length discussion.
+- Several nights per subject (`multi_night`): keep nights in one subject
+  history (4.0-5.8%); treating nights as subjects gives 13-21% under the
+  null.
+- Alternating bouts (`alternating`): size 3.2-5.9% for every bout-handling
+  choice; one sentence.
+- Add the claims to the trace script.
+
 ## Item N: bladder tumour example (ready 2026-12-21)
 
 A short second example (one subsection, two or three chunks) after the
@@ -556,7 +616,7 @@ docs/codex-next-steps.md. The "Guardrails for Codex" section is binding, and
 "Changes made outside Codex" lists work you must not revert. Items L, M and
 H are done; do not redo them.
 
-Do items N, O and P of docs/codex-next-steps.md. N is a short bladder tumour example
+Do items N, O, P, Q and R of docs/codex-next-steps.md (skip any already done). N is a short bladder tumour example
 (survival::bladder1) after the Newcastle example, showing that
 wc_coxph() reproduces Huang and Chen (2003) Table 2. Base it on
 data-raw/benchmark-datasets/analyse.R and NOTES.md; read numbers from
@@ -566,7 +626,10 @@ run it; all claims must match. O is one paragraph on the size and power
 of wc_first_gap_test(), read from
 data-raw/wc-first-gap-test/results-2000-1000-200-summary.csv. P covers
 power by reference distribution, heavy-tailed bouts and terminal events;
-follow its bullet list, including what not to report yet.
+follow its bullet list, including what not to report yet. Q covers
+non-exchangeable nulls and the stratified, trend, TOST and interval tests;
+R covers interval coverage and dense-data structures; follow their bullet
+lists.
 
 Do not call the METRON RCIF test, MaxCombo or the curve test a log-rank
 test. wc_logrank() is the Luo-Huang G_rho* test. Do not edit R/ or

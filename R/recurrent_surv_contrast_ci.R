@@ -16,6 +16,15 @@
 #' @param interval Pointwise percentile intervals or simultaneous max-t bands.
 #' @param conf.level,B,seed Usual bootstrap controls.
 #' @return Observed group curves, a contrast curve with limits, and bootstrap diagnostics.
+#' @section Coverage:
+#' In package simulations (`data-raw/ci-coverage-extra/`; lognormal gaps with
+#' a subject random effect, informative gap counts when it is present, 25 to
+#' 100 subjects per arm, 2,000 datasets per design, `B = 499`), nominal 95%
+#' Wang-Chang intervals covered 92.3-95.2% pointwise and, as a simultaneous band, all three evaluation times jointly in 92.2-96.2%. With informative gap counts the PSH
+#' intervals target their own pooled-curve limit; their coverage of the
+#' Wang-Chang marginal target was low (76.8-94.8% pointwise), so use `estimator = "wc"` when the subject-level
+#' marginal gap distribution is the target.
+#'
 #' @export
 recurrent_surv_contrast_ci <- function(data, group, pair = NULL,
     estimator = c("wc", "psh"), id = "id", gap = "gap", status = "status",

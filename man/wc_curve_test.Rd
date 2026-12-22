@@ -42,7 +42,11 @@ pooled Wang-Chang distribution;
 
 \item{tau}{Upper limit of the gap-time domain. \code{Inf} uses the largest
 completed gap; a finite \code{tau} within the bulk of the data is recommended,
-because the far tail rests on few subjects.}
+because the far tail rests on few subjects. In package simulations the
+simultaneous band covered the true difference in 72-89\% of datasets when
+one group's survival fell to about 1\% before \code{tau}, and in 90-95\% when
+only times with that survival at least 0.05 were counted
+(\verb{data-raw/interval-band-check/}).}
 
 \item{inference}{\code{"permutation"} (default; studentized subject-label
 permutation, see Details), \code{"asymptotic"} (Gaussian multiplier for

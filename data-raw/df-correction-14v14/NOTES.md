@@ -218,3 +218,43 @@ default 4,000 replicates per cell is about 31 core-minutes, **about 7 minutes
 on 5 cores**:
 
     Rscript data-raw/df-correction-14v14/prototype.R 4000 5
+
+## 7. Partial shrinkage of e_t in the variance (local run, 2026-12-22)
+
+The untested idea of Section 5, item 4. Columns `p_sh1`, `p_sh3`, `p_sh10`
+of `prototype.R`: the HC0 contributions use
+e~_t = l_t n1/n + (1 - l_t) e_t, with l_t = kappa / (kappa + number of
+subjects at risk at t), kappa = 1, 3, 10, and the t(nu_hat) reference; G is
+unchanged. kappa = 0 reproduces HC0 exactly (checked on every replicate);
+kappa = Inf is the fixed-fraction `p_fedf`. 4,000 replicates per cell
+(MC SE 0.35), all 8 cells, both rho (`results-4000-shrink-summary.csv`,
+`run-4000-shrink.log`).
+
+Rejection % at 5%, rho = 0:
+
+| Cell | jackknife_df | hc0_df | kappa 1 | kappa 3 | kappa 10 | fixed n1/n |
+|---|---|---|---|---|---|---|
+| 14v14, no frailty | 4.9 | 4.5 | 4.5 | 4.5 | 4.5 | 4.4 |
+| 14v14, frailty 0.55 | 6.5 | 6.6 | 6.5 | 6.1 | 5.5 | 3.3 |
+| 28v28, no frailty | 5.0 | 4.7 | 4.7 | 4.7 | 4.7 | 4.7 |
+| 28v28, frailty 0.55 | 5.7 | 6.0 | 6.0 | 5.9 | 5.5 | 4.0 |
+| 7v21, no frailty | 3.3 | 2.5 | 2.5 | 2.5 | 2.5 | 2.4 |
+| 7v21, frailty 0.55 | 5.8 | 4.6 | 4.5 | 4.4 | 4.1 | 3.0 |
+| BF (SD 0.3 / 0.9) | 3.8 | 4.2 | 4.0 | 3.9 | 3.5 | 2.3 |
+| BF reversed (0.9 / 0.3) | 10.1 | 8.2 | 8.2 | 8.2 | 8.0 | 7.8 |
+
+At rho = 1 every shrinkage variant is within 0.2 point of hc0_df (2.3-5.0%).
+
+**Conclusion: not adopted.**
+
+- Shrinkage removes the balanced-frailty excess only in proportion to how
+  far it goes: kappa = 10 takes 14v14 from 6.6% to 5.5% and 28v28 from 6.0%
+  to 5.5%; full shrinkage overshoots to 3.3-4.0%.
+- It does nothing for the non-exchangeable case (BF reversed 8.0-8.2%),
+  which the JHPCE calibration runs show is the larger practical problem.
+- It makes the unbalanced and BF cells more conservative (7v21 with
+  frailty 4.6% to 4.1%; BF 4.2% to 3.5%).
+- It is an HC0 modification; the default jackknife would need its own
+  version, which would remove the jackknife's advantage in the 7v21 cells.
+- `rho = 1` with the jackknife (3.2-5.3% in these cells, 2.4-5.8% in the
+  JHPCE calibration runs) remains the better advice when frailty is likely.

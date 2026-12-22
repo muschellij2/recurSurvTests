@@ -39,6 +39,22 @@
   signed scores, z statistics and contrasts change sign when the two rules
   disagree. This matches `ss_rcif()` and `wc_trend_test()`.
 
+## Documentation
+
+* `?wc_logrank` now states that the `rho = 0` jackknife over-rejects with
+  subject frailty at any allocation (7.0-8.1% with frailty SD 1), and that
+  permutation is not protected when the groups differ in frailty spread or
+  window length. It recommends `rho = 1` when frailty is likely (2.4-5.8% in
+  every simulated null). `?wc_logrank_k` gains a calibration section for the
+  omnibus test with more than two groups. Defaults are unchanged.
+* `?recurrent_surv_contrast_ci`, `?recurrent_surv_rmst_ci` and
+  `?recurrent_surv_quantile_ci` report simulated coverage of the Wang-Chang
+  intervals (about 92-95% at the 95% level) and the low coverage of PSH
+  intervals for the Wang-Chang target when gap counts are informative.
+  `?wc_truncate_window` reports the simulated effect of drift with unequal
+  recording windows (98-100% rejection of an identical process; 3.8-7.2%
+  after truncation).
+
 ## Bug fixes
 
 * `ss_rcif()` orders causes by factor levels, or sorted values, instead of

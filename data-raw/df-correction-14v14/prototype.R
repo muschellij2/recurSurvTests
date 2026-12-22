@@ -27,6 +27,9 @@
 #   p_jkbm     jackknife variance, t(nu_BM)           (hybrid)
 #   p_fedf     fixed-fraction HC0: psi_i = (Z_i - n1/n) a_i, t(its nu_hat)
 #              (candidate; equals p_pvar up to (n-1)/n when balanced)
+#   p_sh<k>    partially shrunk HC0: e_t -> l_t n1/n + (1 - l_t) e_t,
+#              l_t = k / (k + number at risk), k = 1, 3, 10, t(its nu_hat)
+#              (candidate, 2026-12-22)
 #   p_pvar     label-free permutation variance of G, chi-square(1)
 #              (diagnostic: valid only for exchangeable arms)
 # Diagnostics kept per replicate: G, the variances, the dfs, kurtosis of psi.
@@ -138,6 +141,23 @@ analyse <- function(cc, Z, mstar, rho) {
   V_fe <- sum(psi_fe^2) / n^2
   nu_fe <- .effective_df(matrix(psi_fe / n, ncol = 1), matrix(V_fe))
   V_pv <- (n - n1) * n1 / (n^3 * (n - 1)) * sum(setup$a^2)
+  # Partial shrinkage (variance only; G unchanged): e~_t = l_t n1/n +
+  # (1 - l_t) e_t with l_t = kappa / (kappa + number of subjects at risk at
+  # t), so the label dependence is removed late (few at risk) and kept early.
+  # kappa = 0 is HC0 (checked against V0 below); kappa = Inf is V_fe.
+  rr <- cc$dN_i - cc$R_i * rep(setup$dl, each = n)
+  n_at <- colSums(cc$R_i > 0)
+  e_pl <- ifelse(setup$risk > 0, colSums(cc$R_i * Z) / setup$risk, 0)
+  sh <- function(kappa) {
+    lt <- kappa / (kappa + pmax(n_at, 1))
+    et <- lt * n1 / n + (1 - lt) * e_pl
+    ps <- rowSums(outer(Z, et, "-") * rep(setup$w, each = n) * rr)
+    V <- sum(ps^2) / n^2
+    c(V = V, nu = .effective_df(matrix(ps / n, ncol = 1), matrix(V)))
+  }
+  sh0 <- sh(0)
+  if (abs(sh0[["V"]] / V0 - 1) > 1e-6) stop("shrinkage HC0 check failed")
+  sh1 <- sh(1); sh3 <- sh(3); sh10 <- sh(10)
   # Late-time arm balance: dN-weighted mean of e_t (1 - e_t) over event times
   # above the 75th percentile of the grid (the quantity that drives V).
   e_t <- ifelse(setup$risk > 0, colSums(cc$R_i * Z) / setup$risk, 0)
@@ -153,6 +173,8 @@ analyse <- function(cc, Z, mstar, rho) {
     p_cr2bm = pt(c2$V, c2$nu_bm), p_cr2bmR = pt(c2R$V, c2R$nu_bm),
     p_cr2nu = pt(c2$V, nu2), p_jkbm = pt(Vj, c2$nu_bm),
     p_fedf = pt(V_fe, nu_fe),
+    p_sh1 = pt(sh1[["V"]], sh1[["nu"]]), p_sh3 = pt(sh3[["V"]], sh3[["nu"]]),
+    p_sh10 = pt(sh10[["V"]], sh10[["nu"]]),
     p_pvar = stats::pchisq(G^2 / V_pv, 1, lower.tail = FALSE))
 }
 

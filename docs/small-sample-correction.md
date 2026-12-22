@@ -302,6 +302,181 @@ datasets per cell, B = 499 permutations)
   - alpha = 1 in one arm: size 5.8-6.1%;
   - alpha = 1 in both arms: size 5.3-6.0%.
 
+### Interval band coverage under the alternative (local run, 2026-12-22)
+
+(`data-raw/interval-band-check/`; the late-difference alternative of
+`data-raw/other-tests-validation/` interval block, 400 datasets per cell,
+B = 199; for every miss, where along gap time the band first missed.)
+
+| Inference | n per arm | frailty | all times | times t <= 2 | times with true S_1 >= 0.05 | median first-miss t | median true S_1 there |
+|---|---|---|---|---|---|---|---|
+| asymptotic | 20 / 50 / 100 | none | 72.0 / 82.8 / 88.8 | 87.2 / 91.5 / 93.2 | 92.0 / 93.2 / 94.5 | 2.15 / 2.05 / 1.52 | 0.010 / 0.013 / 0.047 |
+| permutation | 20 / 50 / 100 | none | 71.8 / 83.0 / 87.0 | 85.0 / 91.8 / 93.8 | 89.5 / 94.2 / 95.2 | 1.94 / 2.13 / 2.10 | 0.017 / 0.010 / 0.011 |
+| asymptotic | 20 / 50 / 100 | 0.5 | 90.0 / 95.0 / 94.0 | 92.2 / 95.2 / 94.5 | 90.0 / 95.0 / 94.0 | 0.37 / 0.64 / 0.26 | 0.71 / 0.50 / 0.79 |
+| permutation | 20 / 50 / 100 | 0.5 | 94.8 / 94.8 / 95.0 | 96.2 / 94.8 / 95.2 | 94.8 / 94.8 / 95.0 | 0.62 / 0.13 / 0.08 | 0.51 / 0.88 / 0.92 |
+
+- **Without frailty the misses are in the far tail.** Group B's true
+  survival is about 1% where the band first misses (the hazard is 2.5 times
+  higher after t0 = 0.5, so S_1(3) = 0.001); the estimated S_1 was exactly 0
+  at the first miss in 13-40% of the missed datasets. Restricted to times
+  where S_1 >= 0.05, coverage is 92.0-95.2% (89.5% for permutation at 20
+  per arm). The JHPCE shortfall (69.9-89.4%) is a tail effect: the band's
+  standard error collapses where one group has almost no subjects left.
+- **With frailty** the band holds (94.0-95.0%) except the asymptotic
+  reference at 20 per arm (90.0%, misses early, where S_1 is about 0.7);
+  permutation, the default, held 94.8-95.0%.
+- Advice (added to `?wc_interval_test`): choose `tau` inside the bulk of
+  both groups' data; the band is not reliable where either group's
+  survival is near zero.
+
+### Contrast, RMST and quantile interval coverage (JHPCE, 2026-12-22)
+
+(`data-raw/ci-coverage-extra/results-2000-499-summary.csv`; 2,000 datasets
+per cell, B = 499 subject-bootstrap draws; lognormal gaps with subject
+random effect variance rho in {0, 0.5}, follow-up U(2, 10), 25, 50 or 100
+subjects per arm, null and AFT shift 0.5.)
+
+- **WC intervals hold their level.** Pointwise contrast intervals
+  (difference, ratio, log ratio at S_0 about 0.75, 0.50, 0.25) covered
+  92.3-95.2%; the simultaneous band covered all three times jointly in
+  92.2-96.2%; RMST (tau = 3) 91.8-95.3%; quantiles 91.6-95.2%. The low end
+  is at 25 subjects per arm (RMST 91.8-93.7%, quantiles 91.6-94.0%); at 100
+  per arm every WC interval covered 93.2-95.2%.
+- **PSH intervals cover their own target, not the WC marginal.** With
+  rho = 0 (uninformative counts) PSH and WC coincide (91.5-95.3%). With
+  rho = 0.5, PSH intervals covered the WC marginal RMST in only 0.7-60.1%
+  and quantiles in 1.5-71.0% of datasets, against 88.5-93.1% and
+  80.4-94.2% for their own pooled limit.
+- Ratio contrasts have a mean bias up to 0.15 (S_1 / S_0 at S_0 = 0.25 is
+  skewed); coverage is unaffected.
+- `recurrent_surv_contrast_ci()`, `recurrent_surv_rmst_ci()` and
+  `recurrent_surv_quantile_ci()` had no simulation evidence before this run.
+
+### Dense-data structures (JHPCE and local, 2026-12-22)
+
+(`data-raw/dense-structures/{drift_window,alternating,multi_night}/results-1000-500-999-summary.csv`;
+1,000 null and 500 alternative datasets per cell, 30 subjects per arm,
+999 permutations; 30-second epochs. Heavy tails and terminal events are in
+the section above.)
+
+- **Drift with unequal recording windows** (all cells are nulls: the same
+  process in both arms; the median gap drifts by log 2 or log 3 over 8 h;
+  arm B windows 1, 1.5 or 2 times arm A's):
+  - no drift: every test 3.5-6.5%;
+  - drift, equal windows: 3.3-7.3% (the 7.3% is drift log 3 with frailty);
+  - drift, unequal windows: 98.3-100% without frailty and 12.6-67.8% with
+    frailty SD 0.5, for every test;
+  - after `wc_truncate_window("common")`: 3.8-5.9%, and 7.2% in the drift
+    log 3, equal-window, frailty cell.
+  - Reading: with drift, the WC curve averages gaps over each subject's
+    window, so arms with different windows have different WC curves even
+    though the process is the same. The rejection is correct for the WC
+    estimand but is not a treatment difference. Truncating to a common
+    window removes it. This is the strongest argument for
+    `wc_truncate_window()` with PSG data whose recording lengths differ by
+    arm.
+- **Alternating sleep/wake bouts** (bouts defined as in `newcastle_bouts`;
+  null, fragmented-wake null with fewer bouts in arm B, and sleep bouts
+  x 1.25; first bout x 1 or 2.5): null size 3.2-5.9% for every test and
+  every analysis (all bouts, dropping the first bout, the last bout or
+  both); power 30.2-40.6%. Dropping the structural first bout costs a
+  little power (30.2-38.8% against 34.0-40.6%) and does not change size.
+- **Several nights per subject** (2-3 nights, night effect SD 0.25 or 0.5):
+  - pooled per subject (nights concatenated, clustering kept): 4.0-5.8%;
+  - one random night per subject: 4.5-5.8%;
+  - each night as its own subject (clustering ignored): 13.3-20.7% under
+    the null;
+  - power at gap scale x 1.25: pooled 20.8-31.0%, one night 16.6-29.4%.
+  - Reading: nights of one subject must stay in one subject's history (or
+    be reduced to one night); treating nights as subjects is
+    pseudo-replication.
+
+### Non-exchangeable and discrete-epoch nulls (JHPCE, calibration parts 1-2, 2026-12-21)
+
+(`data-raw/calibration-open-issues/results-summary.csv`; 2,000 null and
+1,000 alternative datasets per cell, 999 permutations. Arm A is listed
+first and is the smaller arm in 7v21 and 14v42.)
+
+- Design: renewal lognormal gaps, log gap = log 10 + log mult + F_i + e_ij,
+  with frailty SD s_f and within-subject SD chosen so the marginal gap
+  distribution, hence the WC curve, is the same for every s_f. Windows
+  U(150, 250) x window ratio (about 11 gaps per subject). Part 1: 23
+  non-exchangeable nulls (frailty SD 0 vs 1, window ratio 2:1, or both)
+  plus exchangeable reference nulls. Part 2: gaps rounded up to epochs of
+  0.05, 0.5 or 1 (median gap 10), frailty SD 0.55, 14 and 30 per arm.
+
+Size (%) at the 5% level:
+
+| Null | LH jk rho=0 | LH perm rho=0 | LH asy rho=0 | LH jk rho=1 | MaxCombo | CvM |
+|---|---|---|---|---|---|---|
+| exchangeable, no frailty | 3.5-5.0 | 4.2-4.8 | 6.1-7.7 | 3.0-4.1 | 3.4-5.2 | 4.2-4.6 |
+| exchangeable, frailty SD 1 | 7.0-8.1 | 5.0-5.1 | 8.8-9.7 | 4.8-5.8 | 4.8-5.6 | 4.2-5.2 |
+| frailty SD 1 in A only | 7.3-9.6 | 7.2-10.9 | 9.4-12.4 | 4.6-5.8 | 10.8-19.6 | 4.2-7.4 |
+| frailty SD 1 in B only | 3.9-5.0 | 3.0-3.5 | 5.5-6.8 | 2.9-3.8 | 2.6-2.8 | 2.8-3.2 |
+| window A longer, no frailty | 3.2-5.3 | 3.7-6.3 | 5.3-7.3 | 2.4-4.5 | 2.8-7.2 | 3.0-5.6 |
+| window B longer, no frailty | 7.8-8.2 | 8.5-9.0 | 9.3-9.7 | 3.6-5.0 | 9.2-12.4 | 6.2-6.6 |
+| windows differ, frailty SD 1 both | 7.1-8.3 | 4.8-5.2 | 8.6-9.8 | 4.7-5.7 | 4.0-5.4 | 4.2-6.2 |
+| frailty in A and windows differ (7v21) | 8.6-8.8 | 10.0-11.2 | 10.8-11.4 | 4.5-5.1 | 19.4-24.8 | 6.4-7.6 |
+| epochs none / 0.05 / 0.5 / 1 | 4.7-6.0 | 4.0-5.5 | 6.5-8.5 | 4.0-5.5 | 3.2-6.8 | 3.2-6.6 |
+
+Findings:
+
+- **rho = 1 with the jackknife held 2.4-5.8% in every null cell** of parts
+  1-3, exchangeable or not; it is the only option that did.
+- **The rho = 0 excess with frailty is not limited to balanced arms.** With
+  frailty SD 1 in both arms the jackknife gave 7.0-8.1% at 14v14, 7v21 and
+  14v42 (permutation 5.0-5.1%). Open issue 1 (6.5% at 14v14 with SD 0.55)
+  is the mild end of the same effect.
+- **Permutation protects only exchangeable nulls.** When the small arm has
+  the larger frailty spread or the shorter window (fewer gaps per subject),
+  rho = 0 permutation reached 7.2-11.2%, as bad as or worse than the
+  jackknife. This repeats the Phase 1 Behrens-Fisher finding.
+- **MaxCombo** is calibrated under exchangeable nulls (3.4-5.6%) and reaches
+  9-25% in non-exchangeable cells, as its help page warns. Its 7.2% in the
+  heavy-tail null with frailty is therefore probably chance or specific to
+  heavy tails, not a general excess.
+- **Discrete epochs do not hurt.** Rounding to epochs of 0.05-1 median-gap
+  units gave jackknife size 4.7-6.0% against 5.4-5.7% for continuous times;
+  power at mult 1.25 fell slightly with coarse epochs (n = 30: 22.8% none,
+  17.3% at res = 1).
+- Help pages changed: `?wc_logrank` now recommends rho = 1 when frailty is
+  likely, permutation only when the groups can be assumed exchangeable, and
+  states the non-exchangeable excess. Defaults unchanged.
+
+### Stratified, trend, TOST and interval tests (JHPCE, 2026-12-21)
+
+(`data-raw/other-tests-validation/results-{stratified,trend,tost,interval}-2000-1000-199-summary.csv`;
+2,000 null and 1,000 alternative datasets per cell, B = 199; exponential
+gaps with gamma frailty variance theta in {0, 0.5}, follow-up U(2, 8), n
+per group or stratum 20, 50, 100.)
+
+- **`wc_stratified_test()`** (3 strata, group confounded with stratum):
+  size jackknife 3.9-4.8%, permutation 4.6-5.4%, asymptotic 5.9-8.3%. The
+  unstratified `wc_logrank()` rejected 29.6-99.8% under this null, so the
+  stratification is needed. Power (n = 50, no frailty): 87.5-89.4% with the
+  confounding, 69.9-73.2% against it.
+- **`wc_trend_test()`** (4 ordered groups): size jackknife 4.0-5.7%,
+  permutation 4.0-5.8%, asymptotic 5.0-7.4%; no power against a U shape
+  (jackknife and permutation 3.0-4.8%), as intended; monotone power 60-100% without frailty, 19-69%
+  with it.
+- **`wc_logrank_k()` 3-df omnibus**, the comparator: size jackknife
+  2.9-5.3% without frailty and 6.6-8.0% with it, asymptotic 8.1-13.7%,
+  permutation 4.8-5.7%. Same pattern as the two-group rho = 0 test.
+  `?wc_logrank_k` now has a calibration section recommending permutation
+  when frailty is likely.
+- **`wc_tost()`** (margin 15% of the restricted mean, tau = 2): size at the
+  margins at most 5.6-5.8% (n = 100, no frailty), 0-3.9% otherwise. Power
+  to declare equivalence is low at this tight margin (jackknife): 49.5% at
+  n = 100 without frailty, 16.0% with it, 0-4.4% at n <= 50.
+- **`wc_interval_test()`** (tau = 3; alternative: hazard x 2.5 after
+  t0 = 0.5 only): global size 4.2-6.5%; familywise rate of falsely flagged
+  times (t <= t0) 3.2-5.4% under the alternative (under the null it equals
+  the global size). The simultaneous band covered the true Delta(t) at
+  every grid time in 93.5-95.9% of null datasets, but only 69.9-89.4% under
+  the alternative without frailty (92.9-95.1% with frailty). The shortfall
+  is in the far tail, where one group's survival is near zero; see
+  "Interval band coverage under the alternative" above.
+
 ### Power by reference, heavy tails and terminal events (local runs, 2026-12-21)
 
 **Power versus reference distribution** (calibration part 3;
@@ -1015,12 +1190,16 @@ safe with about 7 heterogeneous subjects per arm.
    df was prototyped and rejected (it fixes these cells only by being
    conservative elsewhere: 2.0-2.5% at 7/21). Advice added to `?wc_logrank`:
    prefer permutation or common-window truncation with balanced arms,
-   frailty and rho = 0. Untested idea: shrink e_t toward n1/n inside the
-   variance only.
-2. Not yet checked (calibration parts 1 and 2, JHPCE):
-   - non-exchangeable nulls (unequal frailty spread or censoring by arm);
-   - discrete-epoch versus continuous times.
-   Power loss relative to HC0 and permutation: checked 2026-12-21 (part 3,
+   frailty and rho = 0. Shrinking e_t toward n1/n inside the variance was
+   tested 2026-12-22 and not adopted: kappa = 10 reduces 14/14 from 6.6% to
+   5.5% (HC0), but it does not help the non-exchangeable case and makes
+   unbalanced cells more conservative (`data-raw/df-correction-14v14/NOTES.md`
+   Section 7). With frailty, `?wc_logrank` now recommends rho = 1.
+2. Checked 2026-12-21 (calibration parts 1 and 2, "Non-exchangeable and
+   discrete-epoch nulls"): non-exchangeable nulls over-reject at rho = 0 for
+   every reference, including permutation, when the small arm has the larger
+   frailty spread or the shorter window; rho = 1 with the jackknife held
+   2.4-5.8% everywhere. Discrete epochs do not hurt. Power loss relative to HC0 and permutation: checked 2026-12-21 (part 3,
    "Power by reference, heavy tails and terminal events"): at most about
    4 points below permutation after size adjustment.
 3. The Zhao Equation 6 / pooled-risk variance has the same structure, so the

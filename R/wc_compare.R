@@ -968,7 +968,11 @@ wc_rmst_test <- function(data, group, tau, id = "id", gap = "gap",
 #'     `integral w(t) Delta(t) dt`.
 #' @param tau Upper limit of the gap-time domain. `Inf` uses the largest
 #'   completed gap; a finite `tau` within the bulk of the data is recommended,
-#'   because the far tail rests on few subjects.
+#'   because the far tail rests on few subjects. In package simulations the
+#'   simultaneous band covered the true difference in 72-89% of datasets when
+#'   one group's survival fell to about 1% before `tau`, and in 90-95% when
+#'   only times with that survival at least 0.05 were counted
+#'   (`data-raw/interval-band-check/`).
 #' @param inference `"permutation"` (default; studentized subject-label
 #'   permutation, see Details), `"asymptotic"` (Gaussian multiplier for
 #'   `"ks"`, the Welch-Satterthwaite chi-square-mixture approximation for
