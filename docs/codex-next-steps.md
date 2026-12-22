@@ -207,6 +207,8 @@ them, and do not reintroduce the wording they replaced.
   ("group 1 minus group 0", "first appearance"), check it.
 - The jackknife of the FH, MaxCombo, stratified and trend tests is now
   computed without refits (identical results, about 20x faster).
+- Local runs finished: calibration part 3 (power by reference), heavy-tailed
+  wake bouts and terminal events. Item P below.
 
 ## Status of every item
 
@@ -225,6 +227,7 @@ them, and do not reintroduce the wording they replaced.
 | L | RCIF cause-pattern paragraph (Simulation section, after the RCIF estimator text) | **Done 2026-12-21** (Codex; reviewed, one sentence fixed) | `data-raw/ss-rcif-causes/results-1000-499-summary.csv`, `variance-check-400-199-summary.csv`; "RCIF cause patterns" in `docs/small-sample-correction.md` | Codex |
 | M | Crossing and delayed effects for `wc_logrank()` and the comparison tests | **Done 2026-12-21** (Codex; reviewed, one sentence fixed) | `data-raw/wc-logrank-crossing/results-1000-999-summary.csv`; "Crossing and delayed effects" in `docs/small-sample-correction.md` | Codex |
 | O | `wc_first_gap_test()` size and power (one paragraph, Simulation section) | **Ready 2026-12-21** | `data-raw/wc-first-gap-test/results-2000-1000-200-summary.csv`; "All-gap versus first-gap test" in `docs/small-sample-correction.md` | Codex |
+| P | Power by reference, heavy tails, terminal events (Simulation section) | **Ready 2026-12-21** | `data-raw/calibration-open-issues/results-part3-summary.csv`; `data-raw/dense-structures/{heavy_tail,terminal}/results-1000-500-999-summary.csv`; "Power by reference, heavy tails and terminal events" in `docs/small-sample-correction.md` | Codex |
 | N | Second applied example: bladder tumour recurrences (`survival::bladder1`) | **Ready 2026-12-21** | `data-raw/benchmark-datasets/NOTES.md`, `results.csv`, `analyse.R` | Codex |
 | J | Citation checks | **Done 2026-12-16** (papers read; wording updated in code and manuscript) | `docs/citations-audit.md`: Luo, Huang & Wang 2013 as weighted Peng–Huang; Huang & Chen 2003 1/m* weights and bib title; form of the Commenges–Andersen statistic | User |
 
@@ -380,6 +383,26 @@ are proportions, so multiply by 100).
   result does not establish exchangeability.
 - Add the claims to the trace script.
 
+## Item P: power by reference, heavy tails, terminal events (ready 2026-12-21)
+
+Two or three short paragraphs in the Simulation section. Read every number
+from the CSVs (proportions; multiply by 100), not from the notes.
+
+- Power by reference (`data-raw/calibration-open-issues/results-part3-summary.csv`,
+  columns `rej_lr0_*`, `adj_lr0_*`, `rej_lr1_jk`): the asymptotic reference
+  is oversized (7-8.6%); after size adjustment the jackknife default costs at
+  most about 4 points against permutation. Use this to justify the default.
+- Heavy tails (`data-raw/dense-structures/heavy_tail/results-1000-500-999-summary.csv`):
+  same median, different tail; rho = 1 and RMST at 5 min lose most power,
+  MaxCombo and RMST at 30 min have about 1.5-2 times the power of the rho = 0
+  test. Do not report the MaxCombo null value with frailty (7.2%) as a
+  finding yet; it awaits the JHPCE other-tests run.
+- Terminal events (`data-raw/dense-structures/terminal/results-1000-500-999-summary.csv`):
+  all tests 3.9-6.4% when death depends on the frailty and arm B dies three
+  times as fast. Say that a death hazard depending on the current gap was not
+  simulated.
+- Add the claims to the trace script.
+
 ## Item N: bladder tumour example (ready 2026-12-21)
 
 A short second example (one subsection, two or three chunks) after the
@@ -533,7 +556,7 @@ docs/codex-next-steps.md. The "Guardrails for Codex" section is binding, and
 "Changes made outside Codex" lists work you must not revert. Items L, M and
 H are done; do not redo them.
 
-Do items N and O of docs/codex-next-steps.md. N is a short bladder tumour example
+Do items N, O and P of docs/codex-next-steps.md. N is a short bladder tumour example
 (survival::bladder1) after the Newcastle example, showing that
 wc_coxph() reproduces Huang and Chen (2003) Table 2. Base it on
 data-raw/benchmark-datasets/analyse.R and NOTES.md; read numbers from
@@ -541,7 +564,9 @@ data-raw/benchmark-datasets/results.csv or compute them inline. Add every
 claim taken from results.csv to data-raw/trace-manuscript-numbers.R and
 run it; all claims must match. O is one paragraph on the size and power
 of wc_first_gap_test(), read from
-data-raw/wc-first-gap-test/results-2000-1000-200-summary.csv.
+data-raw/wc-first-gap-test/results-2000-1000-200-summary.csv. P covers
+power by reference distribution, heavy-tailed bouts and terminal events;
+follow its bullet list, including what not to report yet.
 
 Do not call the METRON RCIF test, MaxCombo or the curve test a log-rank
 test. wc_logrank() is the Luo-Huang G_rho* test. Do not edit R/ or

@@ -1,0 +1,23 @@
+Loading required package: colorout
+Warning message:
+package ‘testthat’ was built under R version 4.4.1 
+part 3: reps = 2000/1000, B = 999, cores = 5, cells = 18, context = FALSE
+[17:39:13] power_f0.00_n10_m1.00: 2000 ok, 0 failed
+[17:39:54] power_f0.00_n10_m1.25: 1000 ok, 0 failed
+[17:40:39] power_f0.00_n10_m1.50: 1000 ok, 0 failed
+[17:42:33] power_f0.00_n20_m1.00: 2000 ok, 0 failed
+[17:43:29] power_f0.00_n20_m1.25: 1000 ok, 0 failed
+[17:44:25] power_f0.00_n20_m1.50: 1000 ok, 0 failed
+[17:48:50] power_f0.00_n50_m1.00: 2000 ok, 0 failed
+[17:50:58] power_f0.00_n50_m1.25: 1000 ok, 0 failed
+[17:52:59] power_f0.00_n50_m1.50: 1000 ok, 0 failed
+[17:54:33] power_f0.55_n10_m1.00: 2000 ok, 0 failed
+[17:55:20] power_f0.55_n10_m1.25: 1000 ok, 0 failed
+[17:56:03] power_f0.55_n10_m1.50: 1000 ok, 0 failed
+[17:58:03] power_f0.55_n20_m1.00: 2000 ok, 0 failed
+[17:59:02] power_f0.55_n20_m1.25: 1000 ok, 0 failed
+[18:00:03] power_f0.55_n20_m1.50: 1000 ok, 0 failed
+[18:05:12] power_f0.55_n50_m1.00: 2000 ok, 0 failed
+[18:07:35] power_f0.55_n50_m1.25: 1000 ok, 0 failed
+[18:09:53] power_f0.55_n50_m1.50: 1000 ok, 0 failed
+Done in 32.1 min. Combine with: Rscript data-raw/calibration-open-issues/simulate.R summary

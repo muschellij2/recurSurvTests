@@ -4,6 +4,9 @@
 # 0.5-1.7 h per task on 8 CPUs), part 2 has 16 cells (under 1 h per task).
 # Part 3 (power, about 50 min on 5 local cores) can run here too
 # (--array=1-18, SIM_PART=3) but does not need to.
+# Part 3 already ran locally (2026-12-21): results-part3-raw.rds and
+# results-part3-summary.csv. The summary below covers parts 1 and 2 only;
+# keep the part-3 files.
 # Submit from the repository root (after git pull):
 #   sbatch data-raw/calibration-open-issues/simulation.sbatch
 #   sbatch --array=1-16 --export=ALL,SIM_PART=2 data-raw/calibration-open-issues/simulation.sbatch

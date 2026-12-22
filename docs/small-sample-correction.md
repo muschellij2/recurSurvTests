@@ -302,6 +302,87 @@ datasets per cell, B = 499 permutations)
   - alpha = 1 in one arm: size 5.8-6.1%;
   - alpha = 1 in both arms: size 5.3-6.0%.
 
+### Power by reference, heavy tails and terminal events (local runs, 2026-12-21)
+
+**Power versus reference distribution** (calibration part 3;
+`data-raw/calibration-open-issues/results-part3-summary.csv`; 2,000 null and
+1,000 alternative datasets per cell, 999 permutations)
+
+- Design: two equal arms (10, 20 or 50 subjects), equal windows, frailty SD
+  0 or 0.55, arm B gaps x 1 (null), 1.25 or 1.5. Size-adjusted power rejects
+  when p is below the 5% quantile of p in the matching null cell.
+- Size at rho = 0:
+
+| Frailty | jackknife | HC0 | asymptotic | permutation |
+|---|---|---|---|---|
+| 0 | 4.2-6.0 | 4.6-6.0 | 7.0-8.6 | 4.9-6.1 |
+| 0.55 | 5.7-6.5 | 6.5 | 7.9-8.4 | 4.8-5.3 |
+
+- Raw power at rho = 0, gaps x 1.5: 37 / 52 / 74% (jackknife) against
+  41 / 60 / 78% (permutation) at 10 / 20 / 50 per arm without frailty;
+  26 / 40 / 63% against 22 / 39 / 65% with frailty.
+- Size-adjusted power at rho = 0 is close for all four references. At
+  gaps x 1.25 they are within about 2 points. At gaps x 1.5 the jackknife
+  is 1.4-3.7 points below permutation (no frailty: 33 / 53 / 76% against
+  36 / 56 / 78%) and up to 5.6 points below the asymptotic reference. The
+  asymptotic reference's higher raw power comes mostly from its size.
+- rho = 1 is calibrated (jackknife 4.3-5.5%) and has more power for this
+  scale shift (gaps x 1.5, no frailty: 50 / 75 / 98%).
+- The jackknife df stays small without frailty (median 12-14 at every n);
+  with frailty it grows with n (14 at 10 per arm, 20-24 at 50). Not yet
+  explained.
+- The frailty rows repeat the balanced-arm, frailty, rho = 0 excess (open
+  issue 1): jackknife 5.7-6.5%, permutation 4.8-5.3%.
+
+**Heavy-tailed wake bouts** (`data-raw/dense-structures/heavy_tail/`;
+1,000 null and 500 alternative datasets per cell, 30 subjects per arm,
+999 permutations)
+
+- Design: wake bout = 1 + Y, Y a 50/50 splice of a uniform body below the
+  median and a Pareto tail above it, so the median is the same in both arms
+  and only the tail index differs (null 1.5 vs 1.5; alternatives 1.2 and
+  1.0 in arm B). Frailty SD 0 or 0.4.
+
+| Cell | LH jk rho=0 | LH perm rho=0 | LH jk rho=1 | MaxCombo | RMST 5 | RMST 30 | CvM | KS |
+|---|---|---|---|---|---|---|---|---|
+| null, no frailty | 4.0 | 4.9 | 3.6 | 4.3 | 4.2 | 4.5 | 4.3 | 4.2 |
+| null, frailty 0.4 | 5.4 | 5.5 | 5.0 | 7.2 | 5.2 | 5.6 | 5.5 | 5.2 |
+| alpha_B 1.2, no frailty | 28.2 | 35.4 | 10.6 | 45.0 | 11.8 | 46.4 | 17.0 | 37.4 |
+| alpha_B 1.0, no frailty | 57.4 | 69.2 | 19.6 | 84.6 | 17.6 | 85.4 | 45.2 | 77.0 |
+| alpha_B 1.2, frailty 0.4 | 13.8 | 13.8 | 6.8 | 26.4 | 7.0 | 22.6 | 7.4 | 22.4 |
+| alpha_B 1.0, frailty 0.4 | 34.0 | 38.0 | 12.4 | 63.0 | 9.6 | 51.8 | 14.2 | 53.6 |
+
+- A tail-only difference is late: rho = 1 and the short RMST lose most of
+  their power; MaxCombo and RMST at 30 min have 1.5-2 times the power of
+  the rho = 0 log-rank-type test.
+- MaxCombo rejected 7.2% under the null with frailty (about 3 SE above 5%).
+  Compare with the MaxCombo null rows of `data-raw/other-tests-validation/`
+  (JHPCE) before treating this as a calibration problem.
+
+**Terminal event correlated with frailty** (`data-raw/dense-structures/terminal/`;
+1,000 null datasets per cell, 30 subjects per arm, 999 permutations)
+
+- Design: same gap process in both arms (lognormal, median 15 u days,
+  u ~ lognormal(0, 0.6)); death hazard lambda0 HR u^(-gamma), so frail
+  subjects (short gaps) die sooner when gamma > 0; arm B death HR 1 or 3;
+  about 30% of arm A dies by day 365. Death ends follow-up.
+
+| gamma | HR | died A / B | LH jk | LH perm | MaxCombo | RMST 15 | RMST 45 | CvM |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 1 | 30 / 30% | 6.4 | 6.1 | 5.4 | 5.6 | 5.1 | 5.7 |
+| 1 | 1 | 29 / 28% | 4.9 | 4.1 | 4.0 | 3.9 | 4.6 | 4.2 |
+| 2 | 1 | 23 / 24% | 5.7 | 4.6 | 5.2 | 4.7 | 5.1 | 4.8 |
+| 0 | 3 | 30 / 66% | 5.4 | 5.2 | 4.6 | 5.3 | 4.7 | 4.5 |
+| 1 | 3 | 28 / 60% | 5.3 | 4.6 | 5.2 | 5.6 | 5.1 | 5.6 |
+| 2 | 3 | 23 / 45% | 6.2 | 5.8 | 5.6 | 4.4 | 5.1 | 4.5 |
+
+- Every test holds its level (3.9-6.4%), even when arm B dies three times as
+  fast and death depends on the frailty. Death ends the window and the WC
+  estimator drops the censored last gap, so a terminal event that depends
+  on the frailty only, not on the current gap, does not bias the
+  comparison. A death hazard that depends on the current gap length was not
+  simulated.
+
 ### All-gap versus first-gap test (local run, 2026-12-21)
 
 `data-raw/wc-first-gap-test/` (2,000 null / 1,000 alternative replicates per
@@ -936,10 +1017,12 @@ safe with about 7 heterogeneous subjects per arm.
    prefer permutation or common-window truncation with balanced arms,
    frailty and rho = 0. Untested idea: shrink e_t toward n1/n inside the
    variance only.
-2. Not yet checked:
+2. Not yet checked (calibration parts 1 and 2, JHPCE):
    - non-exchangeable nulls (unequal frailty spread or censoring by arm);
-   - discrete-epoch versus continuous times;
-   - power loss relative to HC0.
+   - discrete-epoch versus continuous times.
+   Power loss relative to HC0 and permutation: checked 2026-12-21 (part 3,
+   "Power by reference, heavy tails and terminal events"): at most about
+   4 points below permutation after size adjustment.
 3. The Zhao Equation 6 / pooled-risk variance has the same structure, so the
    same correction applies there. Keep it labelled as a package addition,
    not Zhao's method.

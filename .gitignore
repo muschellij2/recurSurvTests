@@ -23,7 +23,7 @@ data-raw/zhao-2020-table-simulations-zhao_eq6/
 tests/testthat/Rplots.pdf
 Rplots.pdf
 data-raw/*/checkpoints/
-data-raw/*/cells/
+data-raw/**/cells/
 data-raw/*/results/checkpoints/
 # Papers and other PDFs dropped in the repository root (not vignette outputs)
 /*.pdf
