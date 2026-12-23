@@ -35,3 +35,6 @@ vignettes/jss.cls
 vignettes/jsslogo.jpg
 docs/codex-next-steps.html
 docs/hpc-next-runs.html
+
+# Claude Code agent worktrees (kept locally)
+.claude/worktrees/

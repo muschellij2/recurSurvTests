@@ -39,3 +39,5 @@
 ^vignettes/_extensions$
 ^vignettes/jss\.(bst|cls)$
 ^vignettes/jsslogo\.jpg$
+^docs/[^/]+\.html$
+^\.claude/worktrees$
