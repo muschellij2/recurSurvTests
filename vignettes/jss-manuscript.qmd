@@ -42,7 +42,7 @@ format:
     number-sections: true
     embed-resources: true
   jss-pdf:
-    pdf-engine: xelatex
+    pdf-engine: pdflatex
     keep-tex: true
 execute:
   echo: true
@@ -1127,6 +1127,18 @@ seeds and settings, and every results file read by this manuscript are in
 the package source under `data-raw/`. Reproduction commands, complete
 benchmark tables, reference checks, and source manifests are in the
 technical supplement.
+
+The results in this paper were obtained using [R]{.proglang} 4.4.0 with
+[recurSurvTests]{.pkg} 0.1.0 and [survival]{.pkg} 3.8-3. [R]{.proglang}
+itself and all packages used are available from the Comprehensive
+[R]{.proglang} Archive Network (CRAN) at <https://CRAN.R-project.org/>.
+The replication materials contain three scripts. `replication.R` runs every
+example, writes every table and figure from the stored simulation summaries,
+and checks each number in the text against them, in about a minute.
+`simulations-quick.R` reruns the designs behind @tbl-regression,
+@tbl-calibration and @tbl-null-grid with fewer replicates in about 26
+minutes on four cores. `run-simulations.sh` reruns every simulation with
+its original settings.
 
 ## Acknowledgments
 

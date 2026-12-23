@@ -15,9 +15,17 @@
 # not match or any quote is no longer found in the manuscript.
 
 qmd_file <- Sys.getenv("TRACE_QMD", "vignettes/jss-manuscript.qmd")
-stopifnot(file.exists(qmd_file), file.exists("DESCRIPTION"))
+stopifnot(file.exists(qmd_file), file.exists("data-raw/trace-manuscript-numbers.R"))
 qmd <- readLines(qmd_file, warn = FALSE)
-tracked <- system2("git", c("ls-files", "data-raw", "docs", "R", "vignettes"), stdout = TRUE)
+# In a git checkout, every source must be tracked; in the JSS replication
+# archive (no .git), every source must exist.
+in_git <- nzchar(Sys.which("git")) && dir.exists(".git")
+tracked <- if (in_git) {
+  system2("git", c("ls-files", "data-raw", "docs", "R", "vignettes"), stdout = TRUE)
+} else {
+  list.files(c("data-raw", "docs", "R", "vignettes"), recursive = TRUE,
+             full.names = TRUE, all.files = TRUE)
+}
 
 claims <- list()
 add <- function(quote, stated, value, source, ok = NULL, note = "") {
@@ -703,7 +711,12 @@ if (length(chunk_start) == 1L) {
   chunk_end <- chunk_start + which(grepl("^```", qmd[-seq_len(chunk_start)]))[1]
   code <- qmd[(chunk_start + 1L):(chunk_end - 1L)]
   ex <- new.env()
-  suppressMessages(pkgload::load_all(".", quiet = TRUE))
+  if (!"package:recurSurvTests" %in% search() && file.exists("DESCRIPTION") &&
+      requireNamespace("pkgload", quietly = TRUE)) {
+    suppressMessages(pkgload::load_all(".", quiet = TRUE))
+  } else {
+    library(recurSurvTests)
+  }
   options(recurSurvTests.min_arm = 0, recurSurvTests.min_nu = 0)
   code[length(code)] <- paste("aft_chk <-", code[length(code) - 1L], code[length(code)])
   code <- code[-(length(code) - 1L)]

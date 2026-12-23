@@ -1529,6 +1529,19 @@ read by this manuscript are in the package source under
 \texttt{data-raw/}. Reproduction commands, complete benchmark tables,
 reference checks, and source manifests are in the technical supplement.
 
+The results in this paper were obtained using \proglang{R} 4.4.0 with
+\pkg{recurSurvTests} 0.1.0 and \pkg{survival} 3.8-3. \proglang{R} itself
+and all packages used are available from the Comprehensive \proglang{R}
+Archive Network (CRAN) at \url{https://CRAN.R-project.org/}. The
+replication materials contain three scripts. \texttt{replication.R} runs
+every example, writes every table and figure from the stored simulation
+summaries, and checks each number in the text against them, in about a
+minute. \texttt{simulations-quick.R} reruns the designs behind
+Table~\ref{tbl-regression}, Table~\ref{tbl-calibration} and
+Table~\ref{tbl-null-grid} with fewer replicates in about 26 minutes on
+four cores. \texttt{run-simulations.sh} reruns every simulation with its
+original settings.
+
 \section{Acknowledgments}\label{acknowledgments}
 
 The author acknowledges the Joint High Performance Computing Exchange

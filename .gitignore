@@ -38,3 +38,9 @@ docs/hpc-next-runs.html
 
 # Claude Code agent worktrees (kept locally)
 .claude/worktrees/
+
+# Replication outputs (built by replication/build-archive.sh)
+replication/output/
+replication/replication.html
+replication/replication_files/
+recurSurvTests-replication.zip

@@ -37,6 +37,14 @@ them, and do not reintroduce the wording they replaced.
   so it does not split across pages. Render the PDF with
   `quarto render vignettes/jss-manuscript.qmd --to jss-pdf`; the JSS class
   needs `orcidlink.sty` (installed locally in TEXMFHOME; TeX Live 2020 lacks it).
+- 2026-12-23 (later): the PDF engine is now pdfLaTeX (JSS requires it).
+  Claude added `replication/` (JSS replication materials): `replication.R`
+  is GENERATED from the manuscript by `replication/make-replication-script.R`
+  (rerun it after changing manuscript code; do not edit `replication.R`);
+  `simulations-quick.R`, `run-simulations.sh`, `build-archive.sh` and
+  `README.md`. Computational details now names those scripts. A new
+  results file used by the manuscript needs a row in the README's study
+  table and an entry in `run-simulations.sh`.
 
 **Manuscript (`vignettes/jss-manuscript.qmd`), on top of Codex's edits**
 

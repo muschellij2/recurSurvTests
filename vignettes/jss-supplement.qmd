@@ -238,6 +238,10 @@ paper's incompletely specified design.
 
 ### What must be run before a complete manuscript render
 
+`replication/README.md` lists every simulation behind the manuscript, with
+its command, run time and seeding, and `replication/run-simulations.sh`
+reruns them. The table below covers the supplement's own outputs.
+
 The ordinary examples, estimator/reference checks, table formatting, and
 manuscript rendering are local and do not launch simulations. The remaining
 optional outputs have different costs:
@@ -251,7 +255,7 @@ optional outputs have different costs:
 | Two-group power grid | `data-raw/wc-logrank-power/simulate.R` via its Slurm array | Designed: 5,000 replicates per cell across N and effect size. | `data-raw/wc-logrank-power/`. |
 | Curve-interval coverage | `data-raw/curve-ci-coverage-simulation.R` | HPC recommended: 25,000-subject truth plus 1,000 data sets and 999 bootstraps. Verify task partitioning/aggregation before submitting the current array wrapper. | `data-raw/curve-ci-coverage-results.rds` (not currently available). |
 | Zhao report aggregation | `data-raw/zhao-2020-validation-report.R` | Local; it reads completed task outputs and does not simulate. | Existing task RDS files. |
-| Final manuscript artifacts | `data-raw/reproduce-manuscript.R` | Local; runs Quarto and writes public tables plus internal metadata. | Any optional combined outputs supplied above. |
+| Final manuscript artifacts | `replication/replication.R` | Local, about a minute; reproduces every example, table and figure and checks every number in the text. | The stored summaries under `data-raw/`. |
 
 The pooled-risk Zhao task directory is complete. The report retains all 120
 cells and source checksums; the task RDS summaries do not retain individual
