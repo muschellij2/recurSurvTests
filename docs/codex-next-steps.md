@@ -28,6 +28,15 @@ them, and do not reintroduce the wording they replaced.
   reproduces under every reading, power under none
   (`data-raw/metron-table1/NOTES.md`). Work is now on `main`;
   `manuscript-revamp` is no longer used.
+- 2026-12-23: Claude converted the manuscript to the JSS format
+  (`quarto-journals/jss` extension in `vignettes/_extensions/`, format
+  `jss-pdf`). The abstract, keywords and author address are now in the YAML
+  header; there is no `## Abstract` section. Package names use
+  `[pkg]{.pkg}` and the language `[R]{.proglang}`; use the same markup for
+  any new package name. Table 6 (`tbl-null-grid`) is raw LaTeX in the PDF
+  so it does not split across pages. Render the PDF with
+  `quarto render vignettes/jss-manuscript.qmd --to jss-pdf`; the JSS class
+  needs `orcidlink.sty` (installed locally in TEXMFHOME; TeX Live 2020 lacks it).
 
 **Manuscript (`vignettes/jss-manuscript.qmd`), on top of Codex's edits**
 

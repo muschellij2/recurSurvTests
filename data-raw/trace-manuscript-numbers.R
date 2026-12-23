@@ -992,15 +992,15 @@ add("Monte Carlo SE at most 0.8", "0.8",
 f_open <- "data-raw/calibration-open-issues/results-summary.csv"
 op <- csv(f_open)
 op0 <- op[op$null, ]
-add("With frailty, the `rho = 0` jackknife can over-reject even with",
+add("With frailty, the $\\rho = 0$ jackknife",
     "rho = 0", max(pct(op0$rej_lr0_jk[op0$frail_A == 1 &
                                          op0$frail_B == 1 & op0$n_A != op0$n_B])),
     f_open, ok = any(op0$rej_lr0_jk[op0$frail_A == 1 &
                                      op0$frail_B == 1 & op0$n_A != op0$n_B] > 0.07))
-add("unbalanced arms, while permutation requires exchangeable groups",
+add("exchangeable groups; the $\\rho = 1$ jackknife",
     "exchangeable", max(pct(op0$rej_lr0_perm)), f_open,
     ok = max(op0$rej_lr0_perm) > 0.1)
-add("`rho = 1` jackknife held its level in the new null designs", "rho = 1",
+add("the $\\rho = 1$ jackknife held its level in the new null", "rho = 1",
     max(pct(op0$rej_lr1_jk)), f_open,
     ok = all(op0$rej_lr1_jk >= 0.023 & op0$rej_lr1_jk <= 0.058))
 add("discrete epoch length (2,000 datasets per cell)", "2,000",

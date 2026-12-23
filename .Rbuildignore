@@ -36,3 +36,6 @@
 ^vignettes/[^/]+\.html$
 ^tests/testthat/Rplots\.pdf$
 ^Rplots\.pdf$
+^vignettes/_extensions$
+^vignettes/jss\.(bst|cls)$
+^vignettes/jsslogo\.jpg$

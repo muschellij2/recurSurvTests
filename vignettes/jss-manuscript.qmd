@@ -1,7 +1,39 @@
 ---
-title: "recurSurvTests: Nonparametric Inference for Recurrent Gap Times in R"
+title: "[recurSurvTests]{.pkg}: Nonparametric Inference for Recurrent Gap Times in [R]{.proglang}"
+title-plain: "recurSurvTests: Nonparametric Inference for Recurrent Gap Times in R"
+short-title: "\\pkg{recurSurvTests}: Recurrent Gap Times in \\proglang{R}"
 author:
   - name: John Muschelli
+    affiliations:
+      - department: Department of Biostatistics
+        name: Johns Hopkins Bloomberg School of Public Health
+        address: 615 N Wolfe St
+        city: Baltimore
+        region: MD
+        postal-code: "21205"
+        country: USA
+    email: jmusche1@jh.edu
+abstract: |
+  A subject can experience many event gaps during follow-up. Analyses of their
+  survival distribution must account for unequal numbers of observed gaps.
+  [recurSurvTests]{.pkg} implements Wang–Chang marginal recurrent gap-time
+  survival and the Luo–Huang weighted risk-set rank comparison. It also
+  provides Peña–Strawderman–Hollander pooled-gap survival, a separately
+  labelled Zhao extended-rank implementation, and recurrent cause-specific
+  cumulative incidence. We explain each target, show executable examples, and
+  evaluate small-sample behavior in simulations shaped by polysomnography
+  recordings. With few subjects, the published chi-square reference of the
+  Luo–Huang test over-rejected (5.4%–7.5% at the 5% level in our
+  exchangeable-arm designs). The package therefore defaults to a
+  delete-one-subject jackknife covariance with an effective-degrees-of-freedom
+  F reference, which rejected 4.8%–5.7% in the same designs, and also offers a
+  studentized permutation reference. With frailty, the $\rho = 0$ jackknife
+  can over-reject even with unbalanced arms, while permutation requires
+  exchangeable groups; the $\rho = 1$ jackknife held its level in the new null
+  designs. The package also provides Wang–Chang-weighted Cox and quantile regression
+  and renewal-model diagnostics.
+keywords: [recurrent events, gap time, Wang--Chang estimator, polysomnography, clustered inference, R]
+keywords-formatted: [recurrent events, gap time, Wang--Chang estimator, polysomnography, clustered inference, "[R]{.proglang}"]
 bibliography: references.bib
 link-citations: true
 format:
@@ -9,13 +41,9 @@ format:
     toc: true
     number-sections: true
     embed-resources: true
-  pdf:
+  jss-pdf:
     pdf-engine: xelatex
-    documentclass: article
-    number-sections: false
     keep-tex: true
-    cite-method: natbib
-    biblio-style: plainnat
 execute:
   echo: true
   warning: false
@@ -34,30 +62,6 @@ options(recurSurvTests.min_arm = 0, recurSurvTests.min_nu = 0)  # toy examples
 options(width = 100)
 ```
 
-## Abstract
-
-A subject can experience many event gaps during follow-up. Analyses of their
-survival distribution must account for unequal numbers of observed gaps.
-`recurSurvTests` implements Wang–Chang marginal recurrent gap-time
-survival and the Luo–Huang weighted risk-set rank comparison. It also provides
-Peña–Strawderman–Hollander pooled-gap survival, a separately labelled Zhao
-extended-rank implementation, and recurrent cause-specific cumulative
-incidence. We explain each target, show executable examples, and evaluate
-small-sample behavior in simulations shaped by polysomnography recordings.
-With few subjects, the published chi-square reference of the Luo–Huang
-test over-rejected (5.4%–7.5% at the 5% level in our exchangeable-arm
-designs). The package therefore defaults to a delete-one-subject jackknife
-covariance with an effective-degrees-of-freedom F reference, which rejected
-4.8%–5.7% in the same designs, and also offers a studentized permutation
-reference. With frailty, the `rho = 0` jackknife can over-reject even with
-unbalanced arms, while permutation requires exchangeable groups; the
-`rho = 1` jackknife held its level in the new null designs. The package
-also provides
-WC-weighted Cox and quantile regression and renewal-model diagnostics.
-
-**Keywords:** recurrent events, gap time, Wang–Chang estimator,
-polysomnography, clustered inference, R
-
 ## Introduction
 
 A polysomnography recording may contain many sleep-stage bouts for each
@@ -72,10 +76,10 @@ Wang–Chang (WC) estimates a marginal distribution of recurrent gap times
 time. Recurrent cause-specific cumulative incidence describes the cause of a
 gap-ending event. The tests for these targets answer different questions.
 
-We provide reference implementations of the WC and
+The [R]{.proglang} package [recurSurvTests]{.pkg} provides reference implementations of the WC and
 Peña–Strawderman–Hollander (PSH) estimators, Luo–Huang's weighted risk-set
 comparison [@luo2011], a separately labelled Zhao extension [@zhao2020],
-and a cause-specific RCIF estimator [@sivadasan2023]. We expose the
+and a cause-specific RCIF estimator [@sivadasan2023]. It exposes the
 subject-level input and resampling conventions. The worked example below
 uses a small runnable data frame, followed by an analysis of the openly
 shared Newcastle PSG hypnograms [@newcastle2018; @vanhees2015].
@@ -86,7 +90,7 @@ shared Newcastle PSG hypnograms [@newcastle2018; @vanhees2015].
 |---|---|---|---|
 | How long is the next recurrent gap for a randomly selected subject? | Marginal recurrent gap-time survival | `wc_surv()` | Luo–Huang `wc_logrank()`, `wc_logrank_k()` |
 | What does a pooled gap record describe? | Event-weighted gap-record survival under the PSH renewal interpretation | `psh_surv()` | Descriptive comparator here |
-| How many events accumulate by time `t`? | Calendar-time mean cumulative function | Outside package scope | See `reda` and `mets` |
+| How many events accumulate by time `t`? | Calendar-time mean cumulative function | Outside package scope | See [reda]{.pkg} and [mets]{.pkg} |
 | Which cause ends a recurrent gap? | Recurrent cause-specific cumulative incidence | `ss_rcif()` | Equal-cause RCIF contrast |
 
 For each subject, the package expects completed gaps followed by one
@@ -520,8 +524,8 @@ bl_k$p.value
 ```
 
 The jackknife-reference p-value is `r signif(bl_k$p.value, 3)`.
-Independent checks found that the WC curves agreed with `survrec` and
-`newTestSurvRec` to within
+Independent checks found that the WC curves agreed with [survrec]{.pkg} and
+[newTestSurvRec]{.pkg} to within
 `r format(max(as.numeric(subset(read.csv(file.path(repo_root, "data-raw/benchmark-datasets/results.csv")), dataset == "bladder1" & grepl("max\\|wc_surv", quantity))$recurSurvTests)), scientific = TRUE)`.
 
 
@@ -998,7 +1002,10 @@ for (m in m_grid) {
     vapply(n_grid, grid_cell, character(1), m = m)
 }
 names(grid_tab)[1] <- "Subjects"
-knitr::kable(grid_tab, booktabs = TRUE)
+# Raw LaTeX in the PDF: a markdown table becomes a longtable, which can
+# split across pages.
+knitr::kable(grid_tab, booktabs = TRUE,
+             format = if (knitr::is_latex_output()) "latex" else "pipe")
 ```
 
 Permutation rejected 4.2%–5.9% across these exchangeable-arm cells,
@@ -1061,11 +1068,11 @@ arms ($\alpha = 1$) left the size at 5.3%–6.0%.
 
 ## Related software
 
-`survrec` provides WC and PSH estimators [@survrec].
-`newTestSurvRec` provides recurrent-curve tests, but its
+[survrec]{.pkg} provides WC and PSH estimators [@survrec].
+[newTestSurvRec]{.pkg} provides recurrent-curve tests, but its
 `Dif.Surv.Rec()` pathway uses a PSH-style fit and event-time
 variance rather than Zhao's WC subject residuals [@newtestsurvrec].
-`reda` and `mets` address calendar-time mean cumulative
+[reda]{.pkg} and [mets]{.pkg} address calendar-time mean cumulative
 functions. Their tests complement the gap-time and RCIF functions here.
 
 ## Discussion and limitations
@@ -1114,8 +1121,8 @@ subject-by-event-time matrices, so memory grows with $nT$; rounding gap
 times to the recording resolution keeps $T$ small. The large simulation
 studies ran as Slurm job arrays on the Joint High Performance Computing
 Exchange (JHPCE) cluster at the Johns Hopkins Bloomberg School of Public
-Health (R 4.3.2); the remaining simulations, the timings and this
-manuscript used R 4.4.0 on a laptop. Every simulation script, with its
+Health ([R]{.proglang} 4.3.2); the remaining simulations, the timings and this
+manuscript used [R]{.proglang} 4.4.0 on a laptop. Every simulation script, with its
 seeds and settings, and every results file read by this manuscript are in
 the package source under `data-raw/`. Reproduction commands, complete
 benchmark tables, reference checks, and source manifests are in the

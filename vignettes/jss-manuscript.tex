@@ -5,7 +5,7 @@
 \PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
 %
 \documentclass[
-]{article}
+  article]{jss}
 \usepackage{xcolor}
 \usepackage{amsmath,amssymb}
 \setcounter{secnumdepth}{-\maxdimen} % remove section numbering
@@ -63,46 +63,6 @@
 \fi
 \makeatother
 
-\usepackage{color}
-\usepackage{fancyvrb}
-\newcommand{\VerbBar}{|}
-\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
-\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
-% Add ',fontsize=\small' for more characters per line
-\usepackage{framed}
-\definecolor{shadecolor}{RGB}{241,243,245}
-\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
-\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
-\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
-\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
-\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
-\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
-\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
-\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
-\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
-\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
-\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
-\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
-\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
-\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
-\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
-\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
-\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
-\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
-\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
-\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
-\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
-\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
-\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
-\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
-\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
-\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
-\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
-\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
-\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
-\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
-\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
-\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
 
 \usepackage{longtable,booktabs,array}
 \newcounter{none} % for unnumbered tables
@@ -142,11 +102,12 @@
 
 
 
- 
-\usepackage[]{natbib}
-\bibliographystyle{plainnat}
 
 
+\usepackage{orcidlink,thumbpdf,lmodern}
+
+\newcommand{\class}[1]{`\code{#1}'}
+\newcommand{\fct}[1]{\code{#1()}}
 \makeatletter
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \AtBeginDocument{%
@@ -196,8 +157,12 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
-  pdftitle={recurSurvTests: Nonparametric Inference for Recurrent Gap Times in R},
+  pdftitle={: Nonparametric Inference for Recurrent Gap Times in },
   pdfauthor={John Muschelli},
+  pdfkeywords={\xmpquote{recurrent events}, \xmpquote{gap
+time}, \xmpquote{Wang--Chang
+estimator}, \xmpquote{polysomnography}, \xmpquote{clustered
+inference}, \xmpquote{R}},
   colorlinks=true,
   linkcolor={blue},
   filecolor={Maroon},
@@ -206,40 +171,75 @@
   pdfcreator={LaTeX via pandoc}}
 
 
-\title{recurSurvTests: Nonparametric Inference for Recurrent Gap Times
-in R}
-\author{John Muschelli}
-\date{}
+%% -- Article metainformation (author, title, ...) -----------------------------
+
+%% Author information
+\author{John Muschelli\\Johns Hopkins Bloomberg School of Public Health}
+\Plainauthor{John Muschelli} %% comma-separated
+
+\title{\pkg{recurSurvTests}: Nonparametric Inference for Recurrent Gap
+Times in \proglang{R}}
+\Plaintitle{recurSurvTests: Nonparametric Inference for Recurrent Gap
+Times in R} %% without formatting
+\Shorttitle{\pkg{recurSurvTests}: Recurrent Gap Times in
+\proglang{R}} %% a short title (if necessary)
+
+%% an abstract and keywords
+\Abstract{A subject can experience many event gaps during follow-up.
+Analyses of their survival distribution must account for unequal numbers
+of observed gaps. \pkg{recurSurvTests} implements Wang--Chang marginal
+recurrent gap-time survival and the Luo--Huang weighted risk-set rank
+comparison. It also provides Peña--Strawderman--Hollander pooled-gap
+survival, a separately labelled Zhao extended-rank implementation, and
+recurrent cause-specific cumulative incidence. We explain each target,
+show executable examples, and evaluate small-sample behavior in
+simulations shaped by polysomnography recordings. With few subjects, the
+published chi-square reference of the Luo--Huang test over-rejected
+(5.4\%--7.5\% at the 5\% level in our exchangeable-arm designs). The
+package therefore defaults to a delete-one-subject jackknife covariance
+with an effective-degrees-of-freedom F reference, which rejected
+4.8\%--5.7\% in the same designs, and also offers a studentized
+permutation reference. With frailty, the \(\rho = 0\) jackknife can
+over-reject even with unbalanced arms, while permutation requires
+exchangeable groups; the \(\rho = 1\) jackknife held its level in the
+new null designs. The package also provides Wang--Chang-weighted Cox and
+quantile regression and renewal-model diagnostics.}
+
+%% at least one keyword must be supplied
+\Keywords{recurrent events, gap time, Wang--Chang
+estimator, polysomnography, clustered inference, \proglang{R}}
+\Plainkeywords{recurrent events, gap time, Wang--Chang
+estimator, polysomnography, clustered inference, R}
+
+%% publication information
+%% NOTE: Typically, this can be left commented and will be filled out by the technical editor
+%% \Volume{50}
+%% \Issue{9}
+%% \Month{June}
+%% \Year{2012}
+%% \Submitdate{2012-06-04}
+%% \Acceptdate{2012-06-04}
+%% \setcounter{page}{1}
+%% \Pages{1--xx}
+
+%% The address of (at least) one author should be given
+%% in the following format:
+\Address{
+John Muschelli\\
+Department of Biostatistics\\
+Johns Hopkins Bloomberg School of Public Health\\
+615 N Wolfe St\\
+21205 Baltimore, MD, USA\\
+E-mail: \email{jmusche1@jh.edu}\\
+\\~
+
+}
+
 \begin{document}
 \maketitle
 
 
-\subsection{Abstract}\label{abstract}
-
-A subject can experience many event gaps during follow-up. Analyses of
-their survival distribution must account for unequal numbers of observed
-gaps. \texttt{recurSurvTests} implements Wang--Chang marginal recurrent
-gap-time survival and the Luo--Huang weighted risk-set rank comparison.
-It also provides Peña--Strawderman--Hollander pooled-gap survival, a
-separately labelled Zhao extended-rank implementation, and recurrent
-cause-specific cumulative incidence. We explain each target, show
-executable examples, and evaluate small-sample behavior in simulations
-shaped by polysomnography recordings. With few subjects, the published
-chi-square reference of the Luo--Huang test over-rejected (5.4\%--7.5\%
-at the 5\% level in our exchangeable-arm designs). The package therefore
-defaults to a delete-one-subject jackknife covariance with an
-effective-degrees-of-freedom F reference, which rejected 4.8\%--5.7\% in
-the same designs, and also offers a studentized permutation reference.
-With frailty, the \texttt{rho\ =\ 0} jackknife can over-reject even with
-unbalanced arms, while permutation requires exchangeable groups; the
-\texttt{rho\ =\ 1} jackknife held its level in the new null designs. The
-package also provides WC-weighted Cox and quantile regression and
-renewal-model diagnostics.
-
-\textbf{Keywords:} recurrent events, gap time, Wang--Chang estimator,
-polysomnography, clustered inference, R
-
-\subsection{Introduction}\label{introduction}
+\section{Introduction}\label{introduction}
 
 A polysomnography recording may contain many sleep-stage bouts for each
 subject. For a selected stage, the duration of a completed bout can be
@@ -254,16 +254,16 @@ burden over calendar time. Recurrent cause-specific cumulative incidence
 describes the cause of a gap-ending event. The tests for these targets
 answer different questions.
 
-We provide reference implementations of the WC and
-Peña--Strawderman--Hollander (PSH) estimators, Luo--Huang's weighted
-risk-set comparison \citep{luo2011}, a separately labelled Zhao
-extension \citep{zhao2020}, and a cause-specific RCIF estimator
-\citep{sivadasan2023}. We expose the subject-level input and resampling
-conventions. The worked example below uses a small runnable data frame,
-followed by an analysis of the openly shared Newcastle PSG hypnograms
-\citep{newcastle2018, vanhees2015}.
+The \proglang{R} package \pkg{recurSurvTests} provides reference
+implementations of the WC and Peña--Strawderman--Hollander (PSH)
+estimators, Luo--Huang's weighted risk-set comparison \citep{luo2011}, a
+separately labelled Zhao extension \citep{zhao2020}, and a
+cause-specific RCIF estimator \citep{sivadasan2023}. It exposes the
+subject-level input and resampling conventions. The worked example below
+uses a small runnable data frame, followed by an analysis of the openly
+shared Newcastle PSG hypnograms \citep{newcastle2018, vanhees2015}.
 
-\subsection{Estimands and estimators}\label{estimands-and-estimators}
+\section{Estimands and estimators}\label{estimands-and-estimators}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -292,8 +292,8 @@ What does a pooled gap record describe? & Event-weighted gap-record
 survival under the PSH renewal interpretation & \texttt{psh\_surv()} &
 Descriptive comparator here \\
 How many events accumulate by time \texttt{t}? & Calendar-time mean
-cumulative function & Outside package scope & See \texttt{reda} and
-\texttt{mets} \\
+cumulative function & Outside package scope & See \pkg{reda} and
+\pkg{mets} \\
 Which cause ends a recurrent gap? & Recurrent cause-specific cumulative
 incidence & \texttt{ss\_rcif()} & Equal-cause RCIF contrast \\
 \end{longtable}
@@ -346,7 +346,7 @@ printed cause-specific denominator in Equation 15 of
 use; the \texttt{cause\_weighting\ =\ "literal\_eq15"} option preserves
 that sensitivity calculation.
 
-\subsection{Inference}\label{inference}
+\section{Inference}\label{inference}
 
 \texttt{wc\_logrank()} computes Luo--Huang's two-group weighted risk-set
 statistic \texttt{G\_rho*}. At \texttt{rho\ =\ 0} it is a recurrent
@@ -438,7 +438,7 @@ cause-specific incidence with one-\texttt{k}th of the pooled incidence.
 No author code is available; we reran the published simulation design
 instead (see Simulation evidence).
 
-\subsection{Software and executable
+\section{Software and executable
 example}\label{software-and-executable-example}
 
 The package provides subject-weighted gap-time estimators and tests,
@@ -479,36 +479,32 @@ optional \texttt{episode} column fixes within-subject order. Completed
 gaps have status one, and the final censored record has status zero.
 Group labels are constant within subjects.
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\FunctionTok{library}\NormalTok{(recurSurvTests)}
-\NormalTok{gaps }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}
-  \AttributeTok{id =} \FunctionTok{rep}\NormalTok{(}\DecValTok{1}\SpecialCharTok{:}\DecValTok{4}\NormalTok{, }\AttributeTok{each =} \DecValTok{3}\NormalTok{),}
-  \AttributeTok{episode =} \FunctionTok{rep}\NormalTok{(}\DecValTok{1}\SpecialCharTok{:}\DecValTok{3}\NormalTok{, }\DecValTok{4}\NormalTok{),}
-  \AttributeTok{gap =} \FunctionTok{c}\NormalTok{(}\DecValTok{2}\NormalTok{, }\DecValTok{3}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{3}\NormalTok{, }\DecValTok{2}\NormalTok{, }\DecValTok{2}\NormalTok{, }\DecValTok{5}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{3}\NormalTok{, }\DecValTok{4}\NormalTok{),}
-  \AttributeTok{status =} \FunctionTok{rep}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{0}\NormalTok{), }\DecValTok{4}\NormalTok{),}
-  \AttributeTok{arm =} \FunctionTok{rep}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"control"}\NormalTok{, }\StringTok{"treatment"}\NormalTok{), }\AttributeTok{each =} \DecValTok{6}\NormalTok{)}
-\NormalTok{)}
-\NormalTok{wc }\OtherTok{\textless{}{-}} \FunctionTok{wc\_surv}\NormalTok{(gaps, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{)}
-\NormalTok{psh }\OtherTok{\textless{}{-}} \FunctionTok{psh\_surv}\NormalTok{(gaps, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{)}
-\FunctionTok{wc\_logrank}\NormalTok{(gaps, }\StringTok{"arm"}\NormalTok{, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{, }\AttributeTok{rho =} \DecValTok{0}\NormalTok{,}
-           \AttributeTok{inference =} \StringTok{"asymptotic"}\NormalTok{)}\SpecialCharTok{$}\NormalTok{p.value}
-\end{Highlighting}
-\end{Shaded}
+\begin{verbatim}
+library(recurSurvTests)
+gaps <- data.frame(
+  id = rep(1:4, each = 3),
+  episode = rep(1:3, 4),
+  gap = c(2, 3, 4, 1, 4, 3, 2, 2, 5, 1, 3, 4),
+  status = rep(c(1, 1, 0), 4),
+  arm = rep(c("control", "treatment"), each = 6)
+)
+wc <- wc_surv(gaps, episode = "episode")
+psh <- psh_surv(gaps, episode = "episode")
+wc_logrank(gaps, "arm", episode = "episode", rho = 0,
+           inference = "asymptotic")$p.value
+\end{verbatim}
 
 \begin{verbatim}
 [1] 0.0498602
 \end{verbatim}
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\FunctionTok{plot}\NormalTok{(wc}\SpecialCharTok{$}\NormalTok{time, wc}\SpecialCharTok{$}\NormalTok{surv, }\AttributeTok{type =} \StringTok{"s"}\NormalTok{, }\AttributeTok{ylim =} \FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\DecValTok{1}\NormalTok{),}
-     \AttributeTok{xlab =} \StringTok{"Gap time"}\NormalTok{, }\AttributeTok{ylab =} \StringTok{"Survival"}\NormalTok{)}
-\FunctionTok{lines}\NormalTok{(psh}\SpecialCharTok{$}\NormalTok{time, psh}\SpecialCharTok{$}\NormalTok{surv, }\AttributeTok{type =} \StringTok{"s"}\NormalTok{, }\AttributeTok{col =} \StringTok{"firebrick"}\NormalTok{, }\AttributeTok{lty =} \DecValTok{2}\NormalTok{)}
-\FunctionTok{legend}\NormalTok{(}\StringTok{"topright"}\NormalTok{, }\FunctionTok{c}\NormalTok{(}\StringTok{"WC"}\NormalTok{, }\StringTok{"PSH"}\NormalTok{), }\AttributeTok{col =} \FunctionTok{c}\NormalTok{(}\StringTok{"black"}\NormalTok{, }\StringTok{"firebrick"}\NormalTok{),}
-       \AttributeTok{lty =} \DecValTok{1}\SpecialCharTok{:}\DecValTok{2}\NormalTok{, }\AttributeTok{bty =} \StringTok{"n"}\NormalTok{)}
-\end{Highlighting}
-\end{Shaded}
+\begin{verbatim}
+plot(wc$time, wc$surv, type = "s", ylim = c(0, 1),
+     xlab = "Gap time", ylab = "Survival")
+lines(psh$time, psh$surv, type = "s", col = "firebrick", lty = 2)
+legend("topright", c("WC", "PSH"), col = c("black", "firebrick"),
+       lty = 1:2, bty = "n")
+\end{verbatim}
 
 \begin{figure}[H]
 
@@ -544,7 +540,7 @@ subject count for this implementation, and the package warns above 2,000
 subjects. These are single-run, machine-specific timings
 (Figure~\ref{fig-timing}).
 
-\subsubsection{Accelerated failure time
+\subsection{Accelerated failure time
 regression}\label{accelerated-failure-time-regression}
 
 When a covariate is expected to stretch or shrink gaps rather than scale
@@ -572,27 +568,25 @@ over covariate values (functional form), over the linear predictor
 distribution compares each weighted refit with the original fit, which
 avoids estimating the error density.
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\FunctionTok{set.seed}\NormalTok{(}\DecValTok{1}\NormalTok{)}
-\NormalTok{n }\OtherTok{\textless{}{-}} \DecValTok{80}
-\NormalTok{x }\OtherTok{\textless{}{-}} \FunctionTok{rnorm}\NormalTok{(n)}
-\NormalTok{aft\_gaps }\OtherTok{\textless{}{-}} \FunctionTok{do.call}\NormalTok{(rbind, }\FunctionTok{lapply}\NormalTok{(}\FunctionTok{seq\_len}\NormalTok{(n), }\ControlFlowTok{function}\NormalTok{(i) \{}
-\NormalTok{  follow\_up }\OtherTok{\textless{}{-}} \FunctionTok{runif}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{10}\NormalTok{, }\DecValTok{30}\NormalTok{)}
-\NormalTok{  frailty }\OtherTok{\textless{}{-}} \FunctionTok{rnorm}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{0}\NormalTok{, }\FloatTok{0.5}\NormalTok{)}
-\NormalTok{  g }\OtherTok{\textless{}{-}} \FunctionTok{numeric}\NormalTok{()}
-  \ControlFlowTok{repeat}\NormalTok{ \{}
-\NormalTok{    y }\OtherTok{\textless{}{-}} \FunctionTok{exp}\NormalTok{(}\FloatTok{0.5} \SpecialCharTok{{-}} \FloatTok{0.5} \SpecialCharTok{*}\NormalTok{ x[i] }\SpecialCharTok{+}\NormalTok{ frailty }\SpecialCharTok{+} \FunctionTok{rnorm}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{0}\NormalTok{, }\FloatTok{0.7}\NormalTok{))}
-    \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{sum}\NormalTok{(g) }\SpecialCharTok{+}\NormalTok{ y }\SpecialCharTok{\textgreater{}}\NormalTok{ follow\_up) }\ControlFlowTok{break}
-\NormalTok{    g }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(g, y)}
-\NormalTok{  \}}
-  \FunctionTok{data.frame}\NormalTok{(}\AttributeTok{id =}\NormalTok{ i, }\AttributeTok{gap =} \FunctionTok{c}\NormalTok{(g, follow\_up }\SpecialCharTok{{-}} \FunctionTok{sum}\NormalTok{(g)),}
-             \AttributeTok{status =} \FunctionTok{c}\NormalTok{(}\FunctionTok{rep}\NormalTok{(}\DecValTok{1}\NormalTok{, }\FunctionTok{length}\NormalTok{(g)), }\DecValTok{0}\NormalTok{), }\AttributeTok{x =}\NormalTok{ x[i])}
-\NormalTok{\}))}
-\NormalTok{aft\_fit }\OtherTok{\textless{}{-}} \FunctionTok{wc\_aft}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ x, aft\_gaps, }\AttributeTok{B =} \DecValTok{200}\NormalTok{, }\AttributeTok{seed =} \DecValTok{1}\NormalTok{)}
-\NormalTok{aft\_fit}
-\end{Highlighting}
-\end{Shaded}
+\begin{verbatim}
+set.seed(1)
+n <- 80
+x <- rnorm(n)
+aft_gaps <- do.call(rbind, lapply(seq_len(n), function(i) {
+  follow_up <- runif(1, 10, 30)
+  frailty <- rnorm(1, 0, 0.5)
+  g <- numeric()
+  repeat {
+    y <- exp(0.5 - 0.5 * x[i] + frailty + rnorm(1, 0, 0.7))
+    if (sum(g) + y > follow_up) break
+    g <- c(g, y)
+  }
+  data.frame(id = i, gap = c(g, follow_up - sum(g)),
+             status = c(rep(1, length(g)), 0), x = x[i])
+}))
+aft_fit <- wc_aft(~ x, aft_gaps, B = 200, seed = 1)
+aft_fit
+\end{verbatim}
 
 \begin{verbatim}
 Wang-Chang-weighted (1/m*) Gehan AFT model for recurrent gap times
@@ -604,12 +598,10 @@ Positive coefficients mean longer gaps (time ratio = exp(coef)).
     x  -0.5764   0.07849    -7.343 2.085e-13     0.5619  -0.7302   -0.4225
 \end{verbatim}
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\FunctionTok{wc\_aft\_check}\NormalTok{(aft\_fit, }\AttributeTok{type =} \FunctionTok{c}\NormalTok{(}\StringTok{"functional\_form"}\NormalTok{, }\StringTok{"global"}\NormalTok{),}
-             \AttributeTok{B =} \DecValTok{200}\NormalTok{, }\AttributeTok{seed =} \DecValTok{1}\NormalTok{)}
-\end{Highlighting}
-\end{Shaded}
+\begin{verbatim}
+wc_aft_check(aft_fit, type = c("functional_form", "global"),
+             B = 200, seed = 1)
+\end{verbatim}
 
 \begin{verbatim}
 Averaged-residual check of the WC-weighted marginal gap-time AFT model
@@ -626,7 +618,7 @@ increase in \texttt{x} shortens a typical gap by about 44\%, against a
 true ratio of \(e^{-0.5} = 0.61\), and neither check rejects. The
 simulation section reports the size and power of these checks.
 
-\subsubsection{Example: overnight sleep
+\subsection{Example: overnight sleep
 bouts}\label{example-overnight-sleep-bouts}
 
 The Newcastle data contain one PSG night for each of 28 adults, scored
@@ -637,15 +629,13 @@ epochs; a single wake epoch stays within the bout. A final bout is
 censored at the window end if the night does not end in an awakening.
 The package ships the resulting \texttt{newcastle\_bouts} data.
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{nc }\OtherTok{\textless{}{-}}\NormalTok{ newcastle\_bouts}
-\NormalTok{nc\_wc }\OtherTok{\textless{}{-}} \FunctionTok{wc\_surv}\NormalTok{(nc, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{)}
-\NormalTok{nc\_pool }\OtherTok{\textless{}{-}} \FunctionTok{psh\_surv}\NormalTok{(nc, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{)}
-\NormalTok{nc\_median }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x) }\FunctionTok{min}\NormalTok{(x}\SpecialCharTok{$}\NormalTok{time[x}\SpecialCharTok{$}\NormalTok{surv }\SpecialCharTok{\textless{}=} \FloatTok{0.5}\NormalTok{])}
-\FunctionTok{c}\NormalTok{(}\AttributeTok{WC =} \FunctionTok{nc\_median}\NormalTok{(nc\_wc), }\AttributeTok{pooled =} \FunctionTok{nc\_median}\NormalTok{(nc\_pool))}
-\end{Highlighting}
-\end{Shaded}
+\begin{verbatim}
+nc <- newcastle_bouts
+nc_wc <- wc_surv(nc, episode = "episode")
+nc_pool <- psh_surv(nc, episode = "episode")
+nc_median <- function(x) min(x$time[x$surv <= 0.5])
+c(WC = nc_median(nc_wc), pooled = nc_median(nc_pool))
+\end{verbatim}
 
 \begin{verbatim}
     WC pooled 
@@ -656,12 +646,10 @@ The WC median is 13 minutes, compared with 9.5 minutes for the pooled
 Kaplan--Meier curve. The renewal-null diagnostic compares the
 subject-weighted and pooled curves:
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{nc\_frailty }\OtherTok{\textless{}{-}} \FunctionTok{gap\_frailty\_test}\NormalTok{(nc, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{, }\AttributeTok{B =} \DecValTok{999}\NormalTok{, }\AttributeTok{seed =} \DecValTok{1}\NormalTok{)}
-\NormalTok{nc\_frailty}
-\end{Highlighting}
-\end{Shaded}
+\begin{verbatim}
+nc_frailty <- gap_frailty_test(nc, episode = "episode", B = 999, seed = 1)
+nc_frailty
+\end{verbatim}
 
 \begin{verbatim}
 Renewal-null test for between-subject heterogeneity (frailty) 
@@ -678,12 +666,10 @@ Its overdispersion and area p-values are 0.001 and 0.003, respectively.
 The no-disorder group has 8 participants. The default Luo--Huang
 comparison has few effective degrees of freedom:
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{nc\_jk }\OtherTok{\textless{}{-}} \FunctionTok{wc\_logrank}\NormalTok{(nc, }\StringTok{"disorder"}\NormalTok{, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{, }\AttributeTok{rho =} \DecValTok{0}\NormalTok{)}
-\FunctionTok{c}\NormalTok{(}\AttributeTok{p.value =}\NormalTok{ nc\_jk}\SpecialCharTok{$}\NormalTok{p.value, }\AttributeTok{nu\_hat =}\NormalTok{ nc\_jk}\SpecialCharTok{$}\NormalTok{nu\_hat)}
-\end{Highlighting}
-\end{Shaded}
+\begin{verbatim}
+nc_jk <- wc_logrank(nc, "disorder", episode = "episode", rho = 0)
+c(p.value = nc_jk$p.value, nu_hat = nc_jk$nu_hat)
+\end{verbatim}
 
 \begin{verbatim}
   p.value    nu_hat 
@@ -693,12 +679,10 @@ comparison has few effective degrees of freedom:
 Its p-value is 0.184 with effective degrees of freedom 6.5. We
 pre-specify the permutation MaxCombo comparison for this illustration:
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{nc\_max }\OtherTok{\textless{}{-}} \FunctionTok{wc\_maxcombo\_test}\NormalTok{(nc, }\StringTok{"disorder"}\NormalTok{, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{, }\AttributeTok{B =} \DecValTok{999}\NormalTok{, }\AttributeTok{seed =} \DecValTok{1}\NormalTok{)}
-\NormalTok{nc\_max}\SpecialCharTok{$}\NormalTok{p.value}
-\end{Highlighting}
-\end{Shaded}
+\begin{verbatim}
+nc_max <- wc_maxcombo_test(nc, "disorder", episode = "episode", B = 999, seed = 1)
+nc_max$p.value
+\end{verbatim}
 
 \begin{verbatim}
 [1] 0.155
@@ -708,12 +692,10 @@ Its p-value is 0.155; permutation versions of \texttt{wc\_logrank()} and
 \texttt{wc\_curve\_test()} provide other comparisons. We also fit a
 WC-weighted AFT model:
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{nc\_aft }\OtherTok{\textless{}{-}} \FunctionTok{wc\_aft}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ disorder }\SpecialCharTok{+}\NormalTok{ age }\SpecialCharTok{+}\NormalTok{ sex, nc, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{, }\AttributeTok{B =} \DecValTok{200}\NormalTok{, }\AttributeTok{seed =} \DecValTok{1}\NormalTok{)}
-\NormalTok{nc\_aft}
-\end{Highlighting}
-\end{Shaded}
+\begin{verbatim}
+nc_aft <- wc_aft(~ disorder + age + sex, nc, episode = "episode", B = 200, seed = 1)
+nc_aft
+\end{verbatim}
 
 \begin{verbatim}
 Wang-Chang-weighted (1/m*) Gehan AFT model for recurrent gap times
@@ -740,7 +722,7 @@ the WC marginal gap-time target when gap lengths drift through the
 night, so we recommend comparing recording lengths and using a
 common-window sensitivity analysis for PSG data.
 
-\subsubsection{Example: bladder tumour
+\subsection{Example: bladder tumour
 recurrences}\label{example-bladder-tumour-recurrences}
 
 The \texttt{survival::bladder1} data contain 118 subjects in placebo,
@@ -750,49 +732,45 @@ gap. For subjects whose final record ends in a recurrence, we append a
 zero-length censored gap. This retains the final completed recurrence in
 the Wang--Chang and Huang--Chen convention \citep{huang2003}.
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{bl\_raw }\OtherTok{\textless{}{-}}\NormalTok{ survival}\SpecialCharTok{::}\NormalTok{bladder1}
-\NormalTok{bl\_raw }\OtherTok{\textless{}{-}}\NormalTok{ bl\_raw[}\FunctionTok{order}\NormalTok{(bl\_raw}\SpecialCharTok{$}\NormalTok{id, bl\_raw}\SpecialCharTok{$}\NormalTok{start), ]}
-\NormalTok{bl\_prev }\OtherTok{\textless{}{-}} \FunctionTok{ave}\NormalTok{(bl\_raw}\SpecialCharTok{$}\NormalTok{stop, bl\_raw}\SpecialCharTok{$}\NormalTok{id,}
-               \AttributeTok{FUN =} \ControlFlowTok{function}\NormalTok{(x) }\FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\FunctionTok{head}\NormalTok{(x, }\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{)))}
-\FunctionTok{stopifnot}\NormalTok{(}\FunctionTok{all}\NormalTok{(bl\_raw}\SpecialCharTok{$}\NormalTok{start }\SpecialCharTok{==}\NormalTok{ bl\_prev))}
-\NormalTok{bl }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}\AttributeTok{id =}\NormalTok{ bl\_raw}\SpecialCharTok{$}\NormalTok{id, }\AttributeTok{gap =}\NormalTok{ bl\_raw}\SpecialCharTok{$}\NormalTok{stop }\SpecialCharTok{{-}}\NormalTok{ bl\_raw}\SpecialCharTok{$}\NormalTok{start,}
-                 \AttributeTok{status =} \FunctionTok{as.integer}\NormalTok{(bl\_raw}\SpecialCharTok{$}\NormalTok{status }\SpecialCharTok{==} \DecValTok{1}\NormalTok{),}
-                 \AttributeTok{treatment =}\NormalTok{ bl\_raw}\SpecialCharTok{$}\NormalTok{treatment, }\AttributeTok{number =}\NormalTok{ bl\_raw}\SpecialCharTok{$}\NormalTok{number,}
-                 \AttributeTok{size =}\NormalTok{ bl\_raw}\SpecialCharTok{$}\NormalTok{size)}
-\NormalTok{bl\_last }\OtherTok{\textless{}{-}} \SpecialCharTok{!}\FunctionTok{duplicated}\NormalTok{(bl}\SpecialCharTok{$}\NormalTok{id, }\AttributeTok{fromLast =} \ConstantTok{TRUE}\NormalTok{)}
-\NormalTok{bl\_zero }\OtherTok{\textless{}{-}}\NormalTok{ bl[bl\_last }\SpecialCharTok{\&}\NormalTok{ bl}\SpecialCharTok{$}\NormalTok{status }\SpecialCharTok{==} \DecValTok{1}\NormalTok{, ]}
-\NormalTok{bl\_zero}\SpecialCharTok{$}\NormalTok{gap }\OtherTok{\textless{}{-}} \DecValTok{0}
-\NormalTok{bl\_zero}\SpecialCharTok{$}\NormalTok{status }\OtherTok{\textless{}{-}} \DecValTok{0}\NormalTok{L}
-\NormalTok{bl }\OtherTok{\textless{}{-}} \FunctionTok{rbind}\NormalTok{(bl, bl\_zero)}
-\NormalTok{bl}\SpecialCharTok{$}\NormalTok{.ord }\OtherTok{\textless{}{-}} \FunctionTok{seq\_len}\NormalTok{(}\FunctionTok{nrow}\NormalTok{(bl))}
-\NormalTok{bl }\OtherTok{\textless{}{-}}\NormalTok{ bl[}\FunctionTok{order}\NormalTok{(bl}\SpecialCharTok{$}\NormalTok{id, bl}\SpecialCharTok{$}\NormalTok{.ord), ]}
-\NormalTok{bl}\SpecialCharTok{$}\NormalTok{.ord }\OtherTok{\textless{}{-}} \ConstantTok{NULL}
-\NormalTok{bl}\SpecialCharTok{$}\NormalTok{episode }\OtherTok{\textless{}{-}} \FunctionTok{ave}\NormalTok{(bl}\SpecialCharTok{$}\NormalTok{gap, bl}\SpecialCharTok{$}\NormalTok{id, }\AttributeTok{FUN =}\NormalTok{ seq\_along)}
-\NormalTok{bl}\SpecialCharTok{$}\NormalTok{arm }\OtherTok{\textless{}{-}} \FunctionTok{factor}\NormalTok{(bl}\SpecialCharTok{$}\NormalTok{treatment,}
-                 \AttributeTok{levels =} \FunctionTok{c}\NormalTok{(}\StringTok{"placebo"}\NormalTok{, }\StringTok{"pyridoxine"}\NormalTok{, }\StringTok{"thiotepa"}\NormalTok{))}
-\NormalTok{bl}\SpecialCharTok{$}\NormalTok{pyridoxine }\OtherTok{\textless{}{-}} \FunctionTok{as.integer}\NormalTok{(bl}\SpecialCharTok{$}\NormalTok{arm }\SpecialCharTok{==} \StringTok{"pyridoxine"}\NormalTok{)}
-\NormalTok{bl}\SpecialCharTok{$}\NormalTok{thiotepa }\OtherTok{\textless{}{-}} \FunctionTok{as.integer}\NormalTok{(bl}\SpecialCharTok{$}\NormalTok{arm }\SpecialCharTok{==} \StringTok{"thiotepa"}\NormalTok{)}
-\end{Highlighting}
-\end{Shaded}
+\begin{verbatim}
+bl_raw <- survival::bladder1
+bl_raw <- bl_raw[order(bl_raw$id, bl_raw$start), ]
+bl_prev <- ave(bl_raw$stop, bl_raw$id,
+               FUN = function(x) c(0, head(x, -1)))
+stopifnot(all(bl_raw$start == bl_prev))
+bl <- data.frame(id = bl_raw$id, gap = bl_raw$stop - bl_raw$start,
+                 status = as.integer(bl_raw$status == 1),
+                 treatment = bl_raw$treatment, number = bl_raw$number,
+                 size = bl_raw$size)
+bl_last <- !duplicated(bl$id, fromLast = TRUE)
+bl_zero <- bl[bl_last & bl$status == 1, ]
+bl_zero$gap <- 0
+bl_zero$status <- 0L
+bl <- rbind(bl, bl_zero)
+bl$.ord <- seq_len(nrow(bl))
+bl <- bl[order(bl$id, bl$.ord), ]
+bl$.ord <- NULL
+bl$episode <- ave(bl$gap, bl$id, FUN = seq_along)
+bl$arm <- factor(bl$treatment,
+                 levels = c("placebo", "pyridoxine", "thiotepa"))
+bl$pyridoxine <- as.integer(bl$arm == "pyridoxine")
+bl$thiotepa <- as.integer(bl$arm == "thiotepa")
+\end{verbatim}
 
 Two subjects have zero follow-up; they remain in the curve and Cox
 analyses. The WC medians are longer than the pooled Kaplan--Meier
 medians in every arm:
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{bl\_median }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x) }\FunctionTok{min}\NormalTok{(x}\SpecialCharTok{$}\NormalTok{time[x}\SpecialCharTok{$}\NormalTok{surv }\SpecialCharTok{\textless{}=} \FloatTok{0.5}\NormalTok{])}
-\NormalTok{bl\_medians }\OtherTok{\textless{}{-}} \FunctionTok{do.call}\NormalTok{(rbind, }\FunctionTok{lapply}\NormalTok{(}\FunctionTok{levels}\NormalTok{(bl}\SpecialCharTok{$}\NormalTok{arm), }\ControlFlowTok{function}\NormalTok{(a) \{}
-\NormalTok{  d }\OtherTok{\textless{}{-}}\NormalTok{ bl[bl}\SpecialCharTok{$}\NormalTok{arm }\SpecialCharTok{==}\NormalTok{ a, ]}
-  \FunctionTok{data.frame}\NormalTok{(}\AttributeTok{arm =}\NormalTok{ a,}
-             \AttributeTok{WC =} \FunctionTok{bl\_median}\NormalTok{(}\FunctionTok{wc\_surv}\NormalTok{(d, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{)),}
-             \AttributeTok{pooled =} \FunctionTok{bl\_median}\NormalTok{(}\FunctionTok{psh\_surv}\NormalTok{(d, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{)))}
-\NormalTok{\}))}
-\NormalTok{bl\_medians}
-\end{Highlighting}
-\end{Shaded}
+\begin{verbatim}
+bl_median <- function(x) min(x$time[x$surv <= 0.5])
+bl_medians <- do.call(rbind, lapply(levels(bl$arm), function(a) {
+  d <- bl[bl$arm == a, ]
+  data.frame(arm = a,
+             WC = bl_median(wc_surv(d, episode = "episode")),
+             pooled = bl_median(psh_surv(d, episode = "episode")))
+}))
+bl_medians
+\end{verbatim}
 
 \begin{verbatim}
          arm WC pooled
@@ -805,36 +783,36 @@ We fit the WC-weighted Cox model with Breslow ties and compare its
 coefficients and robust standard errors with Table 2 of
 \citet{huang2003}.
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{bl\_cox }\OtherTok{\textless{}{-}} \FunctionTok{wc\_coxph}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ pyridoxine }\SpecialCharTok{+}\NormalTok{ thiotepa }\SpecialCharTok{+}\NormalTok{ number }\SpecialCharTok{+}\NormalTok{ size, bl,}
-                   \AttributeTok{episode =} \StringTok{"episode"}\NormalTok{, }\AttributeTok{ties =} \StringTok{"breslow"}\NormalTok{)}
-\NormalTok{bl\_published }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}\AttributeTok{term =} \FunctionTok{c}\NormalTok{(}\StringTok{"pyridoxine"}\NormalTok{, }\StringTok{"thiotepa"}\NormalTok{, }\StringTok{"number"}\NormalTok{, }\StringTok{"size"}\NormalTok{),}
-                           \AttributeTok{beta =} \FunctionTok{c}\NormalTok{(}\SpecialCharTok{{-}}\FloatTok{0.297}\NormalTok{, }\SpecialCharTok{{-}}\FloatTok{0.531}\NormalTok{, }\FloatTok{0.258}\NormalTok{, }\FloatTok{0.056}\NormalTok{),}
-                           \AttributeTok{se =} \FunctionTok{c}\NormalTok{(}\FloatTok{0.298}\NormalTok{, }\FloatTok{0.306}\NormalTok{, }\FloatTok{0.056}\NormalTok{, }\FloatTok{0.077}\NormalTok{))}
-\NormalTok{bl\_tab }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}\AttributeTok{Term =}\NormalTok{ bl\_published}\SpecialCharTok{$}\NormalTok{term,}
-                     \AttributeTok{Estimate =} \FunctionTok{round}\NormalTok{(}\FunctionTok{unname}\NormalTok{(}\FunctionTok{coef}\NormalTok{(bl\_cox)), }\DecValTok{3}\NormalTok{),}
-                     \StringTok{\textasciigrave{}}\AttributeTok{Robust SE}\StringTok{\textasciigrave{}} \OtherTok{=} \FunctionTok{round}\NormalTok{(}\FunctionTok{sqrt}\NormalTok{(}\FunctionTok{diag}\NormalTok{(}\FunctionTok{vcov}\NormalTok{(bl\_cox))), }\DecValTok{3}\NormalTok{),}
-                     \AttributeTok{Published =}\NormalTok{ bl\_published}\SpecialCharTok{$}\NormalTok{beta,}
-                     \StringTok{\textasciigrave{}}\AttributeTok{Published SE}\StringTok{\textasciigrave{}} \OtherTok{=}\NormalTok{ bl\_published}\SpecialCharTok{$}\NormalTok{se, }\AttributeTok{check.names =} \ConstantTok{FALSE}\NormalTok{)}
-\FunctionTok{rownames}\NormalTok{(bl\_tab) }\OtherTok{\textless{}{-}} \ConstantTok{NULL}
-\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(bl\_tab, }\AttributeTok{booktabs =} \ConstantTok{TRUE}\NormalTok{)}
-\end{Highlighting}
-\end{Shaded}
+\begin{verbatim}
+bl_cox <- wc_coxph(~ pyridoxine + thiotepa + number + size, bl,
+                   episode = "episode", ties = "breslow")
+bl_published <- data.frame(term = c("pyridoxine", "thiotepa", "number", "size"),
+                           beta = c(-0.297, -0.531, 0.258, 0.056),
+                           se = c(0.298, 0.306, 0.056, 0.077))
+bl_tab <- data.frame(Term = bl_published$term,
+                     Estimate = round(unname(coef(bl_cox)), 3),
+                     `Robust SE` = round(sqrt(diag(vcov(bl_cox))), 3),
+                     Published = bl_published$beta,
+                     `Published SE` = bl_published$se, check.names = FALSE)
+rownames(bl_tab) <- NULL
+knitr::kable(bl_tab, booktabs = TRUE)
+\end{verbatim}
 
 \begin{longtable}[]{@{}lrrrr@{}}
-
-\caption{\label{tbl-bladder-cox}Bladder tumour Cox estimates and robust
-standard errors. Published columns are from Huang and Chen (2003), Table
-2.}
-
-\tabularnewline
 
 \toprule\noalign{}
 Term & Estimate & Robust SE & Published & Published SE \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
+
+
+\tabularnewline
+\caption{\label{tbl-bladder-cox}Bladder tumour Cox estimates and robust
+standard errors. Published columns are from Huang and Chen (2003), Table
+2.}
+
+\tabularnewline
 \endlastfoot
 pyridoxine & -0.297 & 0.298 & -0.297 & 0.298 \\
 thiotepa & -0.531 & 0.306 & -0.531 & 0.306 \\
@@ -847,24 +825,22 @@ All four estimates and four robust standard errors agree with the
 published values to three decimals. The three-arm Luo--Huang comparison
 gives:
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{bl\_k }\OtherTok{\textless{}{-}} \FunctionTok{wc\_logrank\_k}\NormalTok{(bl, }\StringTok{"arm"}\NormalTok{, }\AttributeTok{episode =} \StringTok{"episode"}\NormalTok{)}
-\NormalTok{bl\_k}\SpecialCharTok{$}\NormalTok{p.value}
-\end{Highlighting}
-\end{Shaded}
+\begin{verbatim}
+bl_k <- wc_logrank_k(bl, "arm", episode = "episode")
+bl_k$p.value
+\end{verbatim}
 
 \begin{verbatim}
 [1] 0.4252337
 \end{verbatim}
 
 The jackknife-reference p-value is 0.425. Independent checks found that
-the WC curves agreed with \texttt{survrec} and \texttt{newTestSurvRec}
-to within 4.95444e-09.
+the WC curves agreed with \pkg{survrec} and \pkg{newTestSurvRec} to
+within 4.95444e-09.
 
-\subsection{Simulation evidence}\label{simulation-evidence}
+\section{Simulation evidence}\label{simulation-evidence}
 
-\subsubsection{Recurrent cause-specific
+\subsection{Recurrent cause-specific
 incidence}\label{recurrent-cause-specific-incidence}
 
 We studied cause patterns with log-normal\((2,1)\) pooled gaps and a
@@ -913,7 +889,7 @@ rejected only 28.0\% and 42.0\% for \((2,3,4)\) at 100 and 200 subjects,
 against 81.7\% and 90\% published. We could not reproduce the published
 power under any reading we tried.
 
-\subsubsection{Renewal diagnostics and regression
+\subsection{Renewal diagnostics and regression
 models}\label{renewal-diagnostics-and-regression-models}
 
 \texttt{gap\_frailty\_test()} simulates a renewal null by drawing gaps
@@ -962,6 +938,15 @@ cap leaves the WC target unchanged.
 
 \begin{longtable}[]{@{}lrrrrrrrr@{}}
 
+\toprule\noalign{}
+Design & n & Truth & WC (SD) & Cover & Unw. (SD) & Score G/R & Sch.
+KM/log & Naive \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+
+
+\tabularnewline
 \caption{\label{tbl-regression}WC-weighted Cox estimates and PH-check
 rejection percentages. Truth is the WC marginal log hazard ratio (none
 under the fading effect, where PH fails). Each design has 2,000
@@ -973,13 +958,6 @@ KM/log: Schoenfeld with KM or log time; Naive: \texttt{cox.zph} on the
 unweighted fit.}
 
 \tabularnewline
-
-\toprule\noalign{}
-Design & n & Truth & WC (SD) & Cover & Unw. (SD) & Score G/R & Sch.
-KM/log & Naive \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
 \endlastfoot
 PH-none & 60 & 0.5 & 0.50 (0.14) & 93.6 & 0.50 (0.11) & 6.6/7.2 &
 8.2/6.7 & 4.9 \\
@@ -1085,7 +1063,7 @@ correlation 0.5 and 200 subjects, rejection was 70.1\% versus 22.8\%
 jackknife power remained below 15\% in every alternative cell; a
 non-significant result does not establish gap exchangeability.
 
-\subsubsection{Calibration of the rank
+\subsection{Calibration of the rank
 tests}\label{calibration-of-the-rank-tests}
 
 The independent two-arm PSG-shaped simulation has 7 control and 21
@@ -1102,13 +1080,6 @@ datasets. Paired tests use 999 random swaps.
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1358}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1358}}@{}}
 
-\caption{\label{tbl-psg}PSG-shaped simulation rejection percentages at
-the 5\% level (Monte Carlo standard errors in percentage points), 10,000
-datasets per cell. Longer and shorter: treatment gap multipliers 1.25
-and 0.80. Analytic rows use the chi-square reference.}
-
-\tabularnewline
-
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Design
@@ -1124,6 +1095,15 @@ Shorter
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
+
+
+\tabularnewline
+\caption{\label{tbl-psg}PSG-shaped simulation rejection percentages at
+the 5\% level (Monte Carlo standard errors in percentage points), 10,000
+datasets per cell. Longer and shorter: treatment gap multipliers 1.25
+and 0.80. Analytic rows use the chi-square reference.}
+
+\tabularnewline
 \endlastfoot
 Paired visits & Paired permutation, rho = 0 & 5.2 (0.2) & 37.3 (0.5) &
 41.5 (0.5) \\
@@ -1179,12 +1159,6 @@ and 0.3 in the other.
   >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1461}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1348}}@{}}
 
-\caption{\label{tbl-calibration}Null rejection percentages at the 5\%
-level, 5,000 datasets per row, \texttt{rho\ =\ 0}. Monte Carlo standard
-errors are about 0.3 percentage points near 5\% and 0.45 near 12\%.}
-
-\tabularnewline
-
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Design
@@ -1198,6 +1172,14 @@ Permutation
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
+
+
+\tabularnewline
+\caption{\label{tbl-calibration}Null rejection percentages at the 5\%
+level, 5,000 datasets per row, \texttt{rho\ =\ 0}. Monte Carlo standard
+errors are about 0.3 percentage points near 5\% and 0.45 near 12\%.}
+
+\tabularnewline
 \endlastfoot
 K = 3, 30/45/60 & 6.7 & 5.1 & 4.5 \\
 K = 3, 45/45/45 & 6.9 & 5.2 & 4.7 \\
@@ -1317,12 +1299,6 @@ points).
   >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.2208}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0649}}@{}}
 
-\caption{\label{tbl-crossing}Rejection percentages at 5\% for crossing
-and delayed gap effects. Each cell has 1,000 datasets. MaxCombo,
-Cramér--von Mises, and RMST use 999 permutations; RMST has tau = 20.}
-
-\tabularnewline
-
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Shape
@@ -1344,6 +1320,14 @@ RMST
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
+
+
+\tabularnewline
+\caption{\label{tbl-crossing}Rejection percentages at 5\% for crossing
+and delayed gap effects. Each cell has 1,000 datasets. MaxCombo,
+Cramér--von Mises, and RMST use 999 permutations; RMST has tau = 20.}
+
+\tabularnewline
 \endlastfoot
 null & 1.0 & 50 & 5.4 & 4.9 & 5.0 & 4.6 & 4.7 \\
 null & 1.0 & 100 & 5.4 & 5.1 & 4.9 & 4.6 & 4.5 \\
@@ -1396,45 +1380,30 @@ used 2,000 datasets, about 20, 200, or 2,000 gaps per subject, a 1:3 arm
 allocation, and 999 permutations. Monte Carlo standard errors near 5\%
 are about 0.5 percentage points.
 
-\begin{longtable}[]{@{}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1200}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2933}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2933}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2933}}@{}}
+\begin{table}
+
+\centering{
+
+\begin{tabular}{rlll}
+\toprule
+Subjects & 20 gaps & 200 gaps & 2,000 gaps\\
+\midrule
+12 & 3.7 / 2.2 / 5.2 / 1.9 & 3.6 / 2.4 / 5.0 / 2.3 & 2.9 / 1.4 / 4.4 / 1.6\\
+28 & 9.1 / 7.2 / 5.2 / 5.8 & 6.4 / 5.2 / 4.4 / 4.4 & 7.5 / 5.9 / 5.4 / 5.2\\
+60 & 8.9 / 7.6 / 5.9 / 5.9 & 7.2 / 5.7 / 4.9 / 5.0 & 7.3 / 6.0 / 5.4 / 5.5\\
+136 & 7.3 / 6.0 / 5.4 / 5.4 & 6.0 / 5.1 / 4.7 / 4.7 & 6.2 / 4.9 / 4.9 / 4.9\\
+272 & 6.0 / 5.2 / 5.0 / 5.0 & 5.2 / 4.6 / 4.5 / 4.5 & 4.9 / 4.4 / 4.2 / 4.0\\
+\bottomrule
+\end{tabular}
+
+}
 
 \caption{\label{tbl-null-grid}Null rejection percentages at the 5\%
 level for \texttt{rho\ =\ 0}: chi-square / jackknife df / permutation /
 jackknife df with \texttt{tau} at the 90th percentile of pooled
 completed gaps. Each cell has 2,000 datasets and 999 permutations.}
 
-\tabularnewline
-
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedleft
-Subjects
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-20 gaps
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-200 gaps
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-2,000 gaps
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-12 & 3.7 / 2.2 / 5.2 / 1.9 & 3.6 / 2.4 / 5.0 / 2.3 & 2.9 / 1.4 / 4.4 /
-1.6 \\
-28 & 9.1 / 7.2 / 5.2 / 5.8 & 6.4 / 5.2 / 4.4 / 4.4 & 7.5 / 5.9 / 5.4 /
-5.2 \\
-60 & 8.9 / 7.6 / 5.9 / 5.9 & 7.2 / 5.7 / 4.9 / 5.0 & 7.3 / 6.0 / 5.4 /
-5.5 \\
-136 & 7.3 / 6.0 / 5.4 / 5.4 & 6.0 / 5.1 / 4.7 / 4.7 & 6.2 / 4.9 / 4.9 /
-4.9 \\
-272 & 6.0 / 5.2 / 5.0 / 5.0 & 5.2 / 4.6 / 4.5 / 4.5 & 4.9 / 4.4 / 4.2 /
-4.0 \\
-
-\end{longtable}
+\end{table}%
 
 Permutation rejected 4.2\%--5.9\% across these exchangeable-arm cells,
 including the 3-versus-9-subject designs. The jackknife was conservative
@@ -1498,17 +1467,16 @@ rejected 13.1\%--20.7\% with identical gap distributions, and a true
 against 17.2\%--31.9\% with independent dropout). The same dependence in
 both arms (\(\alpha = 1\)) left the size at 5.3\%--6.0\%.
 
-\subsection{Related software}\label{related-software}
+\section{Related software}\label{related-software}
 
-\texttt{survrec} provides WC and PSH estimators \citep{survrec}.
-\texttt{newTestSurvRec} provides recurrent-curve tests, but its
+\pkg{survrec} provides WC and PSH estimators \citep{survrec}.
+\pkg{newTestSurvRec} provides recurrent-curve tests, but its
 \texttt{Dif.Surv.Rec()} pathway uses a PSH-style fit and event-time
 variance rather than Zhao's WC subject residuals \citep{newtestsurvrec}.
-\texttt{reda} and \texttt{mets} address calendar-time mean cumulative
+\pkg{reda} and \pkg{mets} address calendar-time mean cumulative
 functions. Their tests complement the gap-time and RCIF functions here.
 
-\subsection{Discussion and
-limitations}\label{discussion-and-limitations}
+\section{Discussion and limitations}\label{discussion-and-limitations}
 
 The package makes the subject-weighted gap-time target and its
 comparison explicit. The original WC model assumes gaps are iid
@@ -1544,7 +1512,7 @@ uses data-defined windows and pooled diagnoses. A future analysis can
 extend the RCIF input to identify the origin state of each bout,
 enabling state-specific recurrent competing-risk questions.
 
-\subsection{Computational details}\label{computational-details}
+\section{Computational details}\label{computational-details}
 
 We initialized random seeds in the simulation drivers. The weighted
 risk-set engine locates gaps on the event-time grid by sorting and forms
@@ -1554,28 +1522,28 @@ subject-by-event-time matrices, so memory grows with \(nT\); rounding
 gap times to the recording resolution keeps \(T\) small. The large
 simulation studies ran as Slurm job arrays on the Joint High Performance
 Computing Exchange (JHPCE) cluster at the Johns Hopkins Bloomberg School
-of Public Health (R 4.3.2); the remaining simulations, the timings and
-this manuscript used R 4.4.0 on a laptop. Every simulation script, with
-its seeds and settings, and every results file read by this manuscript
-are in the package source under \texttt{data-raw/}. Reproduction
-commands, complete benchmark tables, reference checks, and source
-manifests are in the technical supplement.
+of Public Health (\proglang{R} 4.3.2); the remaining simulations, the
+timings and this manuscript used \proglang{R} 4.4.0 on a laptop. Every
+simulation script, with its seeds and settings, and every results file
+read by this manuscript are in the package source under
+\texttt{data-raw/}. Reproduction commands, complete benchmark tables,
+reference checks, and source manifests are in the technical supplement.
 
-\subsection{Acknowledgments}\label{acknowledgments}
+\section{Acknowledgments}\label{acknowledgments}
 
 The author acknowledges the Joint High Performance Computing Exchange
 (JHPCE) at the Johns Hopkins Bloomberg School of Public Health for
 providing computing resources used in this work.
 
-\subsection{Use of AI-assisted
+\section{Use of AI-assisted
 development}\label{use-of-ai-assisted-development}
 
 AI assistance helped locate literature, draft documentation, and
 translate formulas into candidate code. We reviewed candidate
 implementations against the cited formulas and numerical checks.
 
-\subsection*{References}\label{references}
-\addcontentsline{toc}{subsection}{References}
+\section*{References}\label{references}
+\addcontentsline{toc}{section}{References}
 
 \renewcommand{\bibsection}{}
 \bibliography{references.bib}

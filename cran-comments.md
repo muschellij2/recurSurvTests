@@ -18,8 +18,11 @@
   spelled correctly.
 * Examples and tests run in well under a minute each; vignettes rebuild in
   under two minutes. Simulation code used for the accompanying manuscript
-  is kept out of the package build (the source tarball is about 390 KB).
+  is kept out of the package build (the source tarball is about 300 KB).
 * The package includes two small data sets (`newcastle_bouts`,
   `newcastle_hypnograms`, about 34 KB compressed) derived from a CC BY 4.0
   Zenodo release (doi:10.5281/zenodo.1160410); the source is cited in their
   help pages.
+* `urlchecker::url_check()` reports 403 for
+  <https://doi.org/10.1002/sim.4074> in README.md. The DOI is valid and
+  resolves; the publisher (Wiley) refuses automated requests.

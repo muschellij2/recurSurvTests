@@ -28,3 +28,10 @@ data-raw/*/results/checkpoints/
 # Papers and other PDFs dropped in the repository root (not vignette outputs)
 /*.pdf
 pubs
+
+# Copied in by the quarto-journals/jss extension at render time
+vignettes/jss.bst
+vignettes/jss.cls
+vignettes/jsslogo.jpg
+docs/codex-next-steps.html
+docs/hpc-next-runs.html
