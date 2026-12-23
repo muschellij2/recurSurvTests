@@ -152,16 +152,16 @@ Paper values are from Table 1.
 | (1,5,1) | 85.8 / 75 | 100 / 100 | 100 / 99.8 | 100 / 100 | 95.0 / 88.4 | 100 / 99.8 |
 | (2,3,4) | 81.7 / 79.4 | 100 / 99.0 | 84.6 / 59.0 | 55.4 / 47.4 | 28.0 / 22.6 | 72.6 / 49.8 |
 
-n = 200, same layout (the `-s0.1` n = 200 cells are still running):
+n = 200, same layout:
 
-| lambda | Paper | Printed | `-pow` | `-lit` | `-pow-lit` |
-|---|---|---|---|---|---|
-| (1,1,1) | 5.87 / 5.0 | 7.0 / 7.0 | 7.0 / 7.0 | 6.0 / 5.2 | 6.0 / 5.2 |
-| (1,2,1) | 76 / 67.5 | 100 / 100 | 98.8 / 83.0 | 99.4 / 97.2 | 61.8 / 46.6 |
-| (1,3,1) | 81.7 / 75 | 100 / 100 | 100 / 99.6 | 100 / 100 | 95.0 / 88.0 |
-| (1,4,1) | 85 / 77.5 | 100 / 100 | 100 / 100 | 100 / 100 | 98.6 / 96.8 |
-| (1,5,1) | 87.5 / 85 | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 99.2 |
-| (2,3,4) | 90 / 85 | 100 / 100 | 98.0 / 78.6 | 83.6 / 72.4 | 42.0 / 32.2 |
+| lambda | Paper | Printed | `-pow` | `-lit` | `-pow-lit` | `-s0.1` |
+|---|---|---|---|---|---|---|
+| (1,1,1) | 5.87 / 5.0 | 7.0 / 7.0 | 7.0 / 7.0 | 6.0 / 5.2 | 6.0 / 5.2 | 6.4 / 3.2 |
+| (1,2,1) | 76 / 67.5 | 100 / 100 | 98.8 / 83.0 | 99.4 / 97.2 | 61.8 / 46.6 | 89.2 / 64.6 |
+| (1,3,1) | 81.7 / 75 | 100 / 100 | 100 / 99.6 | 100 / 100 | 95.0 / 88.0 | 100 / 99.2 |
+| (1,4,1) | 85 / 77.5 | 100 / 100 | 100 / 100 | 100 / 100 | 98.6 / 96.8 | 100 / 100 |
+| (1,5,1) | 87.5 / 85 | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 99.2 | 100 / 100 |
+| (2,3,4) | 90 / 85 | 100 / 100 | 98.0 / 78.6 | 83.6 / 72.4 | 42.0 / 32.2 | 97.4 / 81.6 |
 
 Mean completed gaps per subject: printed and `-lit` 19 (null) to 165;
 `-pow` and `-pow-lit` 19 to 55; `-s0.1` 0.5 to 2.4. The jackknife/F
@@ -171,15 +171,17 @@ rates are 4.4%-6.2% across the four JHPCE variants.
 ### Conclusions
 
 - **Type I error reproduces under every reading.** At both n, the null
-  rates are 4.4%-7.0%, except the bootstrap at 0.5 events per subject
-  (9.8% for w = 1, 2.4% for w = F).
+  rates are 4.4%-7.0%, except at 0.5 events per subject (`-s0.1`), where
+  w = 1 over-rejects at n = 100 (9.8% bootstrap, 7.8% jackknife) and
+  w = F is conservative (2.2%-3.6%).
 - **No reading reproduces the power column.** Table 1 is flat: it stays
   between 60% and 90%, rises little from n = 100 to n = 200, and gives
   (2,3,4) about the same power as (1,4,1) or (1,5,1). Every variant rises
   steeply with lambda_2 and with n. Each matches some cells and misses
   others: `-pow` matches (2,3,4) at n = 100 (84.6 vs 81.7) but overshoots
   (1,2,1) to (1,5,1); `-pow-lit` is near (1,3,1) to (1,5,1) at n = 100 but
-  gives 28% for (2,3,4); `-s0.1` matches (1,2,1) only.
+  gives 28% for (2,3,4); `-s0.1` matches (1,2,1) at n = 100 only, and its
+  power at n = 200 is 89%-100%, against 76%-90% published.
 - **The literal estimator removes power for (2,3,4).** Dividing each gap
   by the subject's count of that cause shrinks the more frequent causes
   most. This pulls the cause-specific estimates toward each other, more so
@@ -192,3 +194,9 @@ rates are 4.4%-6.2% across the four JHPCE variants.
   resampling, a diagonal Sigma, or a different design. Settling it needs the
   authors' code. Questions are drafted in
   `docs/metron-author-clarification-email.md`.
+
+`-s0.1` ran locally (5 cores, B = 199, about 8.5 h; `run-s0.1.log`). All 12
+cells finished, but the script was edited during the run and its final
+combine step failed with a parse error. The summary was produced afterwards
+with `SIM_SCALE=0.1 SIM_COMBINE_ONLY=1 Rscript
+data-raw/metron-table1/simulate.R 500 199`.
