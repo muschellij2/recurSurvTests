@@ -960,16 +960,7 @@ generator. Under its renewal construction, later gaps have the same
 conditional distribution and WC gives each subject equal weight, so the
 cap leaves the WC target unchanged.
 
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1169}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0519}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0779}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1558}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0779}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1558}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1299}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1558}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0779}}@{}}
+\begin{longtable}[]{@{}lrrrrrrrr@{}}
 
 \caption{\label{tbl-regression}WC-weighted Cox estimates and PH-check
 rejection percentages. Truth is the WC marginal log hazard ratio (none
@@ -984,25 +975,8 @@ unweighted fit.}
 \tabularnewline
 
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Design
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-n
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Truth
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-WC (SD)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Cover
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Unw. (SD)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Score G/R
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Sch. KM/log
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Naive
-\end{minipage} \\
+Design & n & Truth & WC (SD) & Cover & Unw. (SD) & Score G/R & Sch.
+KM/log & Naive \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}

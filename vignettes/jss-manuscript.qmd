@@ -643,7 +643,9 @@ reg_tab <- data.frame(
   Naive = pct(reg$zph_unweighted_naive),
   check.names = FALSE
 )
-knitr::kable(reg_tab, booktabs = TRUE, align = "lrrrrrrrr")
+# "simple" keeps each cell on one line; a long pipe-table row makes pandoc
+# wrap the columns.
+knitr::kable(reg_tab, format = "simple", align = "lrrrrrrrr")
 ```
 
 The WC PH checks were slightly liberal under the PH null: rejection ranged
