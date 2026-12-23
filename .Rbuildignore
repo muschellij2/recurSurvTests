@@ -41,3 +41,4 @@
 ^vignettes/jsslogo\.jpg$
 ^docs/[^/]+\.html$
 ^\.claude/worktrees$
+^CRAN-SUBMISSION$
