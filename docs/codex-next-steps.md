@@ -45,6 +45,16 @@ them, and do not reintroduce the wording they replaced.
   `README.md`. Computational details now names those scripts. A new
   results file used by the manuscript needs a row in the README's study
   table and an entry in `run-simulations.sh`.
+- 2026-12-23 (pre-submission review): Claude applied every finding in
+  `docs/jss-review-codex.md`. Tables 5 and 6 are raw-LaTeX floats
+  (`linesep = ""`) so neither splits; PDF chunks use `R> ` prompts with no
+  `##` prefix and width 76 (keep code lines ≤ 77 characters); `rcore`,
+  `reda` and `mets` added to `references.bib`; wording softened (B1–B3, E1,
+  E3); `wc_truncate_window(data, window = "common")`; the supplement's
+  render-inputs table is now "Replication inputs and further validation";
+  the trace checks the Newcastle description (now 476 claims) and no longer
+  claims to cover table cells; `simulations-quick.R` z uses the nested-subset
+  SE sqrt(p(1 − p)(1/n − 1/N)).
 
 **Manuscript (`vignettes/jss-manuscript.qmd`), on top of Codex's edits**
 

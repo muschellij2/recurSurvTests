@@ -5,9 +5,11 @@
 # replication/run-simulations.sh). This script reruns the designs behind
 # Tables 2, 4 and 6 with fewer replicates and resamples, using the same
 # simulation scripts and seeds, and compares each estimate with the stored
-# full-run value in units of its Monte Carlo standard error. These studies
-# seed each replicate, so the reduced run regenerates the full run's first
-# datasets. Table 5 (crossing effects, about 20 core-seconds per dataset)
+# full-run value in Monte Carlo standard errors. These studies seed each
+# replicate, so the reduced run regenerates the full run's first datasets:
+# the reduced estimate is a subset mean of the full one, and the standard
+# error of their difference is sqrt(p (1 - p) (1/n - 1/N)) for n reduced and
+# N full replicates. Table 5 (crossing effects, about 20 core-seconds per dataset)
 # is left to `bash replication/run-simulations.sh crossing`.
 #
 # Run time: about 26 minutes on 4 cores (Intel i9-9980HK laptop).
@@ -75,13 +77,20 @@ run <- function(script, args = character(), env = character()) {
   dt
 }
 
-# z = (reduced - stored) / Monte Carlo SE of the reduced estimate (percent scale).
-compare_pct <- function(label, key, reduced, stored, reps) {
-  se <- sqrt(pmax(stored, 0.5) * (100 - pmax(stored, 0.5)) / reps)
+# z = (reduced - stored) / SE of that difference (percent scale). The reduced
+# datasets are the first `reps` of the full run's `full_reps`, so
+# Var(reduced - stored) = p (1 - p) (1 / reps - 1 / full_reps). For the
+# resampling references (permutation, multiplier) the reduced run also uses
+# fewer resamples, which adds a little variation, so their |z| runs slightly
+# larger than a standard normal.
+compare_pct <- function(label, key, reduced, stored, reps, full_reps) {
+  p <- pmax(stored, 0.5)
+  se <- sqrt(p * (100 - p) * (1 / reps - 1 / full_reps))
   z <- (reduced - stored) / se
   out <- data.frame(key, stored = round(stored, 1), reduced = round(reduced, 1),
                     z = round(z, 1), check.names = FALSE)
-  cat("\n", label, " (reduced: ", reps, " datasets)\n", sep = "")
+  cat("\n", label, " (reduced: first ", reps, " of ", full_reps, " datasets)\n",
+      sep = "")
   print(out, row.names = FALSE)
   z
 }
@@ -107,7 +116,7 @@ g <- merge(g_new[g_new$rho == 0, ], g_old[g_old$rho == 0, ],
 for (m in c("asymptotic", "jackknife", "permutation")) {
   all_z <- c(all_z, compare_pct(
     paste("Table 6,", m), g[c("n_total", "m_target")],
-    g[[paste0(m, "_pct")]], g[[paste0(m, "_pct.full")]], R_GRID))
+    g[[paste0(m, "_pct")]], g[[paste0(m, "_pct.full")]], R_GRID, 2000))
 }
 
 ## ---------------------------------------------------------------------------
@@ -125,13 +134,14 @@ print(data.frame(design = rr$design,
                  stored = sprintf("%.2f (%.2f)", rr$mean_beta_wc.full, rr$sd_beta_wc.full),
                  reduced = sprintf("%.2f (%.2f)", rr$mean_beta_wc, rr$sd_beta_wc),
                  z_mean = round((rr$mean_beta_wc - rr$mean_beta_wc.full) /
-                                  (rr$sd_beta_wc.full / sqrt(R_REG)), 1),
+                                  (rr$sd_beta_wc.full * sqrt(1 / R_REG - 1 / 2000)), 1),
                  cover_stored = 100 * rr$wald_cover_wc.full,
                  cover_reduced = 100 * rr$wald_cover_wc), row.names = FALSE)
 pct_of <- function(x) as.numeric(sub(" \\(.*", "", x))
 for (m in c("score_proc_gauss", "schoen_km", "zph_unweighted_naive")) {
   all_z <- c(all_z, compare_pct(paste("Table 2,", m), rr["design"],
-                                pct_of(rr[[m]]), pct_of(rr[[paste0(m, ".full")]]), R_REG))
+                                pct_of(rr[[m]]), pct_of(rr[[paste0(m, ".full")]]),
+                                R_REG, 2000))
 }
 
 ## ---------------------------------------------------------------------------
@@ -151,7 +161,7 @@ for (cl in CMP_CELLS) {
   vv <- merge(v_new, v_old, by = c("cell", "method"), suffixes = c("", ".full"))
   vv <- vv[vv$method %in% c("lh_hc0", "lh_jk", "lh_perm"), ]
   all_z <- c(all_z, compare_pct(paste("Table 4,", cl), vv["method"],
-                                vv$reject_pct, vv$reject_pct.full, R_CMP))
+                                vv$reject_pct, vv$reject_pct.full, R_CMP, 5000))
 }
 
 ## ---------------------------------------------------------------------------

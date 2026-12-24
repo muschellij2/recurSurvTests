@@ -254,14 +254,15 @@ burden over calendar time. Recurrent cause-specific cumulative incidence
 describes the cause of a gap-ending event. The tests for these targets
 answer different questions.
 
-The \proglang{R} package \pkg{recurSurvTests} provides reference
-implementations of the WC and Peña--Strawderman--Hollander (PSH)
-estimators, Luo--Huang's weighted risk-set comparison \citep{luo2011}, a
-separately labelled Zhao extension \citep{zhao2020}, and a
-cause-specific RCIF estimator \citep{sivadasan2023}. It exposes the
-subject-level input and resampling conventions. The worked example below
-uses a small runnable data frame, followed by an analysis of the openly
-shared Newcastle PSG hypnograms \citep{newcastle2018, vanhees2015}.
+The \proglang{R} \citep{rcore} package \pkg{recurSurvTests} provides
+reference implementations of the WC and Peña--Strawderman--Hollander
+(PSH) estimators, Luo--Huang's weighted risk-set comparison
+\citep{luo2011}, a separately labelled Zhao extension \citep{zhao2020},
+and a cause-specific RCIF estimator \citep{sivadasan2023}. It exposes
+the subject-level input and resampling conventions. The worked example
+below uses a small runnable data frame, followed by an analysis of the
+openly shared Newcastle PSG hypnograms
+\citep{newcastle2018, vanhees2015}.
 
 \section{Estimands and estimators}\label{estimands-and-estimators}
 
@@ -292,8 +293,8 @@ What does a pooled gap record describe? & Event-weighted gap-record
 survival under the PSH renewal interpretation & \texttt{psh\_surv()} &
 Descriptive comparator here \\
 How many events accumulate by time \texttt{t}? & Calendar-time mean
-cumulative function & Outside package scope & See \pkg{reda} and
-\pkg{mets} \\
+cumulative function & Outside package scope & See \pkg{reda}
+\citep{reda} and \pkg{mets} \citep{mets} \\
 Which cause ends a recurrent gap? & Recurrent cause-specific cumulative
 incidence & \texttt{ss\_rcif()} & Equal-cause RCIF contrast \\
 \end{longtable}
@@ -359,13 +360,13 @@ functions refer the Wald statistic \(T^2 = G^\top V^{-} G\) to a
 chi-square distribution, where \(V\) is Luo--Huang's subject-level
 sandwich \(V = n^{-2}\sum_i \psi_i\psi_i^\top\).
 
-With few subjects this reference over-rejects. The cause is not bias in
-\(V\): its mean is close to the variance of \(G\) in our simulations.
-The cause is noise. Late in the gap-time axis the score depends on the
-few subjects with long gaps, the \(\psi_i\) are heavy-tailed (median
-kurtosis 6.5--9.1 at \texttt{rho\ =\ 0} in the PSG-shaped designs), and
-\(V\) behaves like a variance estimate with far fewer degrees of freedom
-than subjects.
+With few subjects this reference over-rejects. In our simulations the
+mean of \(V\) was close to the variance of \(G\), suggesting that bias
+in \(V\) was not the main source of the excess; noise in \(V\) was. Late
+in the gap-time axis the score depends on the few subjects with long
+gaps, the \(\psi_i\) are heavy-tailed (median kurtosis 6.5--9.1 at
+\texttt{rho\ =\ 0} in the PSG-shaped designs), and \(V\) behaves like a
+variance estimate with far fewer degrees of freedom than subjects.
 
 The package default, \texttt{inference\ =\ "jackknife\_df"}, treats
 \(V\) accordingly. It replaces \(V\) by the delete-one-subject jackknife
@@ -398,17 +399,18 @@ finite-sample calibration below.
 
 \texttt{inference\ =\ "permutation"} permutes group labels across
 subjects and recomputes the studentized statistic. It is exact when
-subjects are exchangeable between groups under the null, and
-studentization keeps it asymptotically valid when they are not
-\citep{janssen1997, pauly2015, brendel2014}. In our finite-sample
-simulations, permutation was reliably calibrated under exchangeability;
-unequal frailty spread or windows could make it over-reject. When
-frailty is likely, \texttt{rho\ =\ 1} with the jackknife reference is
-the better calibrated rank comparison, though its early-gap weighting
-can lose power for late differences. Because the pooled hazard and rank
-weights do not depend on the labels, each permutation costs one matrix
-product. The analytic references warn when the smallest group has fewer
-than 15 subjects.
+subjects are exchangeable between groups under the null. Studentization
+can make permutation tests asymptotically valid without exchangeability
+under additional conditions \citep{janssen1997, pauly2015, brendel2014},
+but those conditions have not been established for every recurrent-gap
+design. In our finite-sample simulations, permutation was reliably
+calibrated under exchangeability; unequal frailty spread or windows
+could make it over-reject. When frailty is likely, \texttt{rho\ =\ 1}
+with the jackknife reference is the better calibrated rank comparison,
+though its early-gap weighting can lose power for late differences.
+Because the pooled hazard and rank weights do not depend on the labels,
+each permutation costs one matrix product. The analytic references warn
+when the smallest group has fewer than 15 subjects.
 
 \texttt{zhao\_rank\_test()} implements Zhao et al.'s extended log-rank,
 Gehan--Breslow, and Peto--Prentice scores \citep{zhao2020}. Its
@@ -432,11 +434,11 @@ computation permits.
 
 \texttt{ss\_rcif\_equal\_causes\_test()} is a Wald reconstruction of the
 Sivadasan--Sankaran equal-cause RCIF contrast, with a delete-one-subject
-jackknife covariance and an F reference by default; the subject
-bootstrap remains an option \citep{sisuma2022}. It compares integrated
-cause-specific incidence with one-\texttt{k}th of the pooled incidence.
-No author code is available; we reran the published simulation design
-instead (see Simulation evidence).
+jackknife covariance and an F reference by default. The subject
+bootstrap remains an option \citep{sisuma2022}. The test compares
+integrated cause-specific incidence with one-\texttt{k}th of the pooled
+incidence. No author code is available; we reran the published
+simulation design instead (see Simulation evidence).
 
 \section{Software and executable
 example}\label{software-and-executable-example}
@@ -480,18 +482,18 @@ gaps have status one, and the final censored record has status zero.
 Group labels are constant within subjects.
 
 \begin{verbatim}
-library(recurSurvTests)
-gaps <- data.frame(
-  id = rep(1:4, each = 3),
-  episode = rep(1:3, 4),
-  gap = c(2, 3, 4, 1, 4, 3, 2, 2, 5, 1, 3, 4),
-  status = rep(c(1, 1, 0), 4),
-  arm = rep(c("control", "treatment"), each = 6)
-)
-wc <- wc_surv(gaps, episode = "episode")
-psh <- psh_surv(gaps, episode = "episode")
-wc_logrank(gaps, "arm", episode = "episode", rho = 0,
-           inference = "asymptotic")$p.value
+R> library(recurSurvTests)
+R> gaps <- data.frame(
++  id = rep(1:4, each = 3),
++  episode = rep(1:3, 4),
++  gap = c(2, 3, 4, 1, 4, 3, 2, 2, 5, 1, 3, 4),
++  status = rep(c(1, 1, 0), 4),
++  arm = rep(c("control", "treatment"), each = 6)
++)
+R> wc <- wc_surv(gaps, episode = "episode")
+R> psh <- psh_surv(gaps, episode = "episode")
+R> wc_logrank(gaps, "arm", episode = "episode", rho = 0,
++           inference = "asymptotic")$p.value
 \end{verbatim}
 
 \begin{verbatim}
@@ -499,11 +501,11 @@ wc_logrank(gaps, "arm", episode = "episode", rho = 0,
 \end{verbatim}
 
 \begin{verbatim}
-plot(wc$time, wc$surv, type = "s", ylim = c(0, 1),
-     xlab = "Gap time", ylab = "Survival")
-lines(psh$time, psh$surv, type = "s", col = "firebrick", lty = 2)
-legend("topright", c("WC", "PSH"), col = c("black", "firebrick"),
-       lty = 1:2, bty = "n")
+R> plot(wc$time, wc$surv, type = "s", ylim = c(0, 1),
++     xlab = "Gap time", ylab = "Survival")
+R> lines(psh$time, psh$surv, type = "s", col = "firebrick", lty = 2)
+R> legend("topright", c("WC", "PSH"), col = c("black", "firebrick"),
++       lty = 1:2, bty = "n")
 \end{verbatim}
 
 \begin{figure}[H]
@@ -569,23 +571,23 @@ distribution compares each weighted refit with the original fit, which
 avoids estimating the error density.
 
 \begin{verbatim}
-set.seed(1)
-n <- 80
-x <- rnorm(n)
-aft_gaps <- do.call(rbind, lapply(seq_len(n), function(i) {
-  follow_up <- runif(1, 10, 30)
-  frailty <- rnorm(1, 0, 0.5)
-  g <- numeric()
-  repeat {
-    y <- exp(0.5 - 0.5 * x[i] + frailty + rnorm(1, 0, 0.7))
-    if (sum(g) + y > follow_up) break
-    g <- c(g, y)
-  }
-  data.frame(id = i, gap = c(g, follow_up - sum(g)),
-             status = c(rep(1, length(g)), 0), x = x[i])
-}))
-aft_fit <- wc_aft(~ x, aft_gaps, B = 200, seed = 1)
-aft_fit
+R> set.seed(1)
+R> n <- 80
+R> x <- rnorm(n)
+R> aft_gaps <- do.call(rbind, lapply(seq_len(n), function(i) {
++  follow_up <- runif(1, 10, 30)
++  frailty <- rnorm(1, 0, 0.5)
++  g <- numeric()
++  repeat {
++    y <- exp(0.5 - 0.5 * x[i] + frailty + rnorm(1, 0, 0.7))
++    if (sum(g) + y > follow_up) break
++    g <- c(g, y)
++  }
++  data.frame(id = i, gap = c(g, follow_up - sum(g)),
++             status = c(rep(1, length(g)), 0), x = x[i])
++}))
+R> aft_fit <- wc_aft(~ x, aft_gaps, B = 200, seed = 1)
+R> aft_fit
 \end{verbatim}
 
 \begin{verbatim}
@@ -599,8 +601,8 @@ Positive coefficients mean longer gaps (time ratio = exp(coef)).
 \end{verbatim}
 
 \begin{verbatim}
-wc_aft_check(aft_fit, type = c("functional_form", "global"),
-             B = 200, seed = 1)
+R> wc_aft_check(aft_fit, type = c("functional_form", "global"),
++             B = 200, seed = 1)
 \end{verbatim}
 
 \begin{verbatim}
@@ -630,11 +632,11 @@ censored at the window end if the night does not end in an awakening.
 The package ships the resulting \texttt{newcastle\_bouts} data.
 
 \begin{verbatim}
-nc <- newcastle_bouts
-nc_wc <- wc_surv(nc, episode = "episode")
-nc_pool <- psh_surv(nc, episode = "episode")
-nc_median <- function(x) min(x$time[x$surv <= 0.5])
-c(WC = nc_median(nc_wc), pooled = nc_median(nc_pool))
+R> nc <- newcastle_bouts
+R> nc_wc <- wc_surv(nc, episode = "episode")
+R> nc_pool <- psh_surv(nc, episode = "episode")
+R> nc_median <- function(x) min(x$time[x$surv <= 0.5])
+R> c(WC = nc_median(nc_wc), pooled = nc_median(nc_pool))
 \end{verbatim}
 
 \begin{verbatim}
@@ -647,8 +649,8 @@ Kaplan--Meier curve. The renewal-null diagnostic compares the
 subject-weighted and pooled curves:
 
 \begin{verbatim}
-nc_frailty <- gap_frailty_test(nc, episode = "episode", B = 999, seed = 1)
-nc_frailty
+R> nc_frailty <- gap_frailty_test(nc, episode = "episode", B = 999, seed = 1)
+R> nc_frailty
 \end{verbatim}
 
 \begin{verbatim}
@@ -667,8 +669,8 @@ The no-disorder group has 8 participants. The default Luo--Huang
 comparison has few effective degrees of freedom:
 
 \begin{verbatim}
-nc_jk <- wc_logrank(nc, "disorder", episode = "episode", rho = 0)
-c(p.value = nc_jk$p.value, nu_hat = nc_jk$nu_hat)
+R> nc_jk <- wc_logrank(nc, "disorder", episode = "episode", rho = 0)
+R> c(p.value = nc_jk$p.value, nu_hat = nc_jk$nu_hat)
 \end{verbatim}
 
 \begin{verbatim}
@@ -680,8 +682,9 @@ Its p-value is 0.184 with effective degrees of freedom 6.5. We
 pre-specify the permutation MaxCombo comparison for this illustration:
 
 \begin{verbatim}
-nc_max <- wc_maxcombo_test(nc, "disorder", episode = "episode", B = 999, seed = 1)
-nc_max$p.value
+R> nc_max <- wc_maxcombo_test(nc, "disorder", episode = "episode",
++                           B = 999, seed = 1)
+R> nc_max$p.value
 \end{verbatim}
 
 \begin{verbatim}
@@ -693,8 +696,9 @@ Its p-value is 0.155; permutation versions of \texttt{wc\_logrank()} and
 WC-weighted AFT model:
 
 \begin{verbatim}
-nc_aft <- wc_aft(~ disorder + age + sex, nc, episode = "episode", B = 200, seed = 1)
-nc_aft
+R> nc_aft <- wc_aft(~ disorder + age + sex, nc, episode = "episode",
++                 B = 200, seed = 1)
+R> nc_aft
 \end{verbatim}
 
 \begin{verbatim}
@@ -703,10 +707,14 @@ Subjects: 28, used gaps: 571, events: 571
 Standard errors: subject-weighted bootstrap, B = 200
 Positive coefficients mean longer gaps (time ratio = exp(coef)).
 
-             term estimate std.error statistic p.value time.ratio conf.low conf.high
- disorderdisorder -0.32803  0.200178   -1.6387 0.10127     0.7203 -0.72037  0.064308
-              age -0.02187  0.009069   -2.4115 0.01589     0.9784 -0.03964 -0.004095
-          sexmale  0.16705  0.257310    0.6492 0.51621     1.1818 -0.33727  0.671366
+             term estimate std.error statistic p.value time.ratio conf.low
+ disorderdisorder -0.32803  0.200178   -1.6387 0.10127     0.7203 -0.72037
+              age -0.02187  0.009069   -2.4115 0.01589     0.9784 -0.03964
+          sexmale  0.16705  0.257310    0.6492 0.51621     1.1818 -0.33727
+ conf.high
+  0.064308
+ -0.004095
+  0.671366
 \end{verbatim}
 
 The age time ratio is 0.978 per year. These data-defined windows contain
@@ -716,11 +724,11 @@ descriptive, not clinical conclusions. In 1,000 simulated datasets per
 cell with the same time-of-night process in both arms, unequal recording
 windows plus drift led the comparisons to reject in 98.3\%--100\% of
 datasets without frailty. Truncating each subject to a common window
-with \texttt{wc\_truncate\_window("common")} reduced rejection to
-3.8\%--7.2\% across the simulated designs. Different windows can change
-the WC marginal gap-time target when gap lengths drift through the
-night, so we recommend comparing recording lengths and using a
-common-window sensitivity analysis for PSG data.
+with \texttt{wc\_truncate\_window(data,\ window\ =\ "common")} reduced
+rejection to 3.8\%--7.2\% across the simulated designs. Different
+windows can change the WC marginal gap-time target when gap lengths
+drift through the night, so we recommend comparing recording lengths and
+using a common-window sensitivity analysis for PSG data.
 
 \subsection{Example: bladder tumour
 recurrences}\label{example-bladder-tumour-recurrences}
@@ -733,28 +741,28 @@ zero-length censored gap. This retains the final completed recurrence in
 the Wang--Chang and Huang--Chen convention \citep{huang2003}.
 
 \begin{verbatim}
-bl_raw <- survival::bladder1
-bl_raw <- bl_raw[order(bl_raw$id, bl_raw$start), ]
-bl_prev <- ave(bl_raw$stop, bl_raw$id,
-               FUN = function(x) c(0, head(x, -1)))
-stopifnot(all(bl_raw$start == bl_prev))
-bl <- data.frame(id = bl_raw$id, gap = bl_raw$stop - bl_raw$start,
-                 status = as.integer(bl_raw$status == 1),
-                 treatment = bl_raw$treatment, number = bl_raw$number,
-                 size = bl_raw$size)
-bl_last <- !duplicated(bl$id, fromLast = TRUE)
-bl_zero <- bl[bl_last & bl$status == 1, ]
-bl_zero$gap <- 0
-bl_zero$status <- 0L
-bl <- rbind(bl, bl_zero)
-bl$.ord <- seq_len(nrow(bl))
-bl <- bl[order(bl$id, bl$.ord), ]
-bl$.ord <- NULL
-bl$episode <- ave(bl$gap, bl$id, FUN = seq_along)
-bl$arm <- factor(bl$treatment,
-                 levels = c("placebo", "pyridoxine", "thiotepa"))
-bl$pyridoxine <- as.integer(bl$arm == "pyridoxine")
-bl$thiotepa <- as.integer(bl$arm == "thiotepa")
+R> bl_raw <- survival::bladder1
+R> bl_raw <- bl_raw[order(bl_raw$id, bl_raw$start), ]
+R> bl_prev <- ave(bl_raw$stop, bl_raw$id,
++               FUN = function(x) c(0, head(x, -1)))
+R> stopifnot(all(bl_raw$start == bl_prev))
+R> bl <- data.frame(id = bl_raw$id, gap = bl_raw$stop - bl_raw$start,
++                 status = as.integer(bl_raw$status == 1),
++                 treatment = bl_raw$treatment, number = bl_raw$number,
++                 size = bl_raw$size)
+R> bl_last <- !duplicated(bl$id, fromLast = TRUE)
+R> bl_zero <- bl[bl_last & bl$status == 1, ]
+R> bl_zero$gap <- 0
+R> bl_zero$status <- 0L
+R> bl <- rbind(bl, bl_zero)
+R> bl$.ord <- seq_len(nrow(bl))
+R> bl <- bl[order(bl$id, bl$.ord), ]
+R> bl$.ord <- NULL
+R> bl$episode <- ave(bl$gap, bl$id, FUN = seq_along)
+R> bl$arm <- factor(bl$treatment,
++                 levels = c("placebo", "pyridoxine", "thiotepa"))
+R> bl$pyridoxine <- as.integer(bl$arm == "pyridoxine")
+R> bl$thiotepa <- as.integer(bl$arm == "thiotepa")
 \end{verbatim}
 
 Two subjects have zero follow-up; they remain in the curve and Cox
@@ -762,14 +770,14 @@ analyses. The WC medians are longer than the pooled Kaplan--Meier
 medians in every arm:
 
 \begin{verbatim}
-bl_median <- function(x) min(x$time[x$surv <= 0.5])
-bl_medians <- do.call(rbind, lapply(levels(bl$arm), function(a) {
-  d <- bl[bl$arm == a, ]
-  data.frame(arm = a,
-             WC = bl_median(wc_surv(d, episode = "episode")),
-             pooled = bl_median(psh_surv(d, episode = "episode")))
-}))
-bl_medians
+R> bl_median <- function(x) min(x$time[x$surv <= 0.5])
+R> bl_medians <- do.call(rbind, lapply(levels(bl$arm), function(a) {
++  d <- bl[bl$arm == a, ]
++  data.frame(arm = a,
++             WC = bl_median(wc_surv(d, episode = "episode")),
++             pooled = bl_median(psh_surv(d, episode = "episode")))
++}))
+R> bl_medians
 \end{verbatim}
 
 \begin{verbatim}
@@ -784,18 +792,19 @@ coefficients and robust standard errors with Table 2 of
 \citet{huang2003}.
 
 \begin{verbatim}
-bl_cox <- wc_coxph(~ pyridoxine + thiotepa + number + size, bl,
-                   episode = "episode", ties = "breslow")
-bl_published <- data.frame(term = c("pyridoxine", "thiotepa", "number", "size"),
-                           beta = c(-0.297, -0.531, 0.258, 0.056),
-                           se = c(0.298, 0.306, 0.056, 0.077))
-bl_tab <- data.frame(Term = bl_published$term,
-                     Estimate = round(unname(coef(bl_cox)), 3),
-                     `Robust SE` = round(sqrt(diag(vcov(bl_cox))), 3),
-                     Published = bl_published$beta,
-                     `Published SE` = bl_published$se, check.names = FALSE)
-rownames(bl_tab) <- NULL
-knitr::kable(bl_tab, booktabs = TRUE)
+R> bl_cox <- wc_coxph(~ pyridoxine + thiotepa + number + size, bl,
++                   episode = "episode", ties = "breslow")
+R> bl_published <- data.frame(
++  term = c("pyridoxine", "thiotepa", "number", "size"),
++  beta = c(-0.297, -0.531, 0.258, 0.056),
++  se = c(0.298, 0.306, 0.056, 0.077))
+R> bl_tab <- data.frame(Term = bl_published$term,
++                     Estimate = round(unname(coef(bl_cox)), 3),
++                     `Robust SE` = round(sqrt(diag(vcov(bl_cox))), 3),
++                     Published = bl_published$beta,
++                     `Published SE` = bl_published$se, check.names = FALSE)
+R> rownames(bl_tab) <- NULL
+R> knitr::kable(bl_tab, booktabs = TRUE)
 \end{verbatim}
 
 \begin{longtable}[]{@{}lrrrr@{}}
@@ -826,8 +835,8 @@ published values to three decimals. The three-arm Luo--Huang comparison
 gives:
 
 \begin{verbatim}
-bl_k <- wc_logrank_k(bl, "arm", episode = "episode")
-bl_k$p.value
+R> bl_k <- wc_logrank_k(bl, "arm", episode = "episode")
+R> bl_k$p.value
 \end{verbatim}
 
 \begin{verbatim}
@@ -1201,10 +1210,11 @@ reference, and permutation rejected 4.5\%--5.4\%. At \texttt{rho\ =\ 1}
 all three references rejected 4.6\%--5.4\% in the same K-group designs.
 Across the 16 null cells of an 80-cell two-group power study with
 25--200 subjects per arm, the jackknife reference rejected 4.7\%--6.5\%
-and the chi-square reference 5.2\%--8.2\%. Under the alternatives the
-jackknife's mean power was 4\% lower (relative to the chi-square mean),
-mostly with 25 subjects per arm, where part of the chi-square test's
-power reflects its excess size.
+and the chi-square reference 5.2\%--8.2\%. Averaged over the
+alternatives, the jackknife's power was 4\% lower than the chi-square
+test's in relative terms (not percentage points), mostly with 25
+subjects per arm, where part of the chi-square test's power reflects its
+excess size.
 
 In a further two-arm study with 10, 20, or 50 subjects per arm, 2,000
 null datasets and 1,000 alternatives per cell, the asymptotic
@@ -1289,66 +1299,42 @@ stretch until after the median. Each cell used 1,000 datasets with 50 or
 4.5\%--5.4\% under the null (Monte Carlo standard error about 0.7
 points).
 
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1818}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1039}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1039}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1039}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1039}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1169}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.2208}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0649}}@{}}
+\begin{table}
 
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Shape
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Stretch
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Per arm
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-rho = 0
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-rho = 1
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-MaxCombo
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Cramér--von Mises
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-RMST
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
+\centering{
 
+\begin{tabular}{lrrrrrrr}
+\toprule
+Shape & Stretch & Per arm & rho = 0 & rho = 1 & MaxCombo & Cramér–von Mises & RMST\\
+\midrule
+null & 1.0 & 50 & 5.4 & 4.9 & 5.0 & 4.6 & 4.7\\
+null & 1.0 & 100 & 5.4 & 5.1 & 4.9 & 4.6 & 4.5\\
+Cross at 0.25 & 1.3 & 50 & 32.1 & 15.5 & 38.4 & 20.8 & 18.9\\
+Cross at 0.25 & 1.3 & 100 & 56.5 & 26.9 & 65.1 & 41.7 & 31.3\\
+Cross at 0.5 & 1.3 & 50 & 11.1 & 5.4 & 18.3 & 8.7 & 5.9\\
+Cross at 0.5 & 1.3 & 100 & 13.8 & 4.5 & 29.9 & 13.6 & 6.1\\
+Cross at 0.75 & 1.3 & 50 & 4.8 & 18.0 & 13.8 & 23.4 & 9.4\\
+Cross at 0.75 & 1.3 & 100 & 7.3 & 29.8 & 29.9 & 45.1 & 14.8\\
+Cross at 0.25 & 1.6 & 50 & 69.2 & 36.9 & 81.4 & 56.8 & 43.5\\
+Cross at 0.25 & 1.6 & 100 & 93.6 & 61.5 & 98.4 & 90.2 & 69.5\\
+Cross at 0.5 & 1.6 & 50 & 18.3 & 6.8 & 42.7 & 25.8 & 7.1\\
+Cross at 0.5 & 1.6 & 100 & 33.3 & 3.9 & 79.9 & 70.3 & 7.0\\
+Cross at 0.75 & 1.6 & 50 & 5.9 & 43.3 & 37.3 & 69.6 & 19.6\\
+Cross at 0.75 & 1.6 & 100 & 8.5 & 69.2 & 78.3 & 98.2 & 33.6\\
+delayed & 1.3 & 50 & 12.5 & 6.4 & 14.1 & 6.4 & 6.6\\
+delayed & 1.3 & 100 & 19.7 & 6.8 & 22.9 & 7.7 & 8.0\\
+delayed & 1.6 & 50 & 25.4 & 8.9 & 33.7 & 10.4 & 9.6\\
+delayed & 1.6 & 100 & 50.2 & 17.3 & 64.4 & 24.9 & 19.5\\
+\bottomrule
+\end{tabular}
 
-\tabularnewline
+}
+
 \caption{\label{tbl-crossing}Rejection percentages at 5\% for crossing
 and delayed gap effects. Each cell has 1,000 datasets. MaxCombo,
 Cramér--von Mises, and RMST use 999 permutations; RMST has tau = 20.}
 
-\tabularnewline
-\endlastfoot
-null & 1.0 & 50 & 5.4 & 4.9 & 5.0 & 4.6 & 4.7 \\
-null & 1.0 & 100 & 5.4 & 5.1 & 4.9 & 4.6 & 4.5 \\
-Cross at 0.25 & 1.3 & 50 & 32.1 & 15.5 & 38.4 & 20.8 & 18.9 \\
-Cross at 0.25 & 1.3 & 100 & 56.5 & 26.9 & 65.1 & 41.7 & 31.3 \\
-Cross at 0.5 & 1.3 & 50 & 11.1 & 5.4 & 18.3 & 8.7 & 5.9 \\
-Cross at 0.5 & 1.3 & 100 & 13.8 & 4.5 & 29.9 & 13.6 & 6.1 \\
-Cross at 0.75 & 1.3 & 50 & 4.8 & 18.0 & 13.8 & 23.4 & 9.4 \\
-Cross at 0.75 & 1.3 & 100 & 7.3 & 29.8 & 29.9 & 45.1 & 14.8 \\
-Cross at 0.25 & 1.6 & 50 & 69.2 & 36.9 & 81.4 & 56.8 & 43.5 \\
-Cross at 0.25 & 1.6 & 100 & 93.6 & 61.5 & 98.4 & 90.2 & 69.5 \\
-Cross at 0.5 & 1.6 & 50 & 18.3 & 6.8 & 42.7 & 25.8 & 7.1 \\
-Cross at 0.5 & 1.6 & 100 & 33.3 & 3.9 & 79.9 & 70.3 & 7.0 \\
-Cross at 0.75 & 1.6 & 50 & 5.9 & 43.3 & 37.3 & 69.6 & 19.6 \\
-Cross at 0.75 & 1.6 & 100 & 8.5 & 69.2 & 78.3 & 98.2 & 33.6 \\
-delayed & 1.3 & 50 & 12.5 & 6.4 & 14.1 & 6.4 & 6.6 \\
-delayed & 1.3 & 100 & 19.7 & 6.8 & 22.9 & 7.7 & 8.0 \\
-delayed & 1.6 & 50 & 25.4 & 8.9 & 33.7 & 10.4 & 9.6 \\
-delayed & 1.6 & 100 & 50.2 & 17.3 & 64.4 & 24.9 & 19.5 \\
-
-\end{longtable}
+\end{table}%
 
 MaxCombo had the highest rejection in 12 of 16 alternative cells,
 covering early and median crossing and delayed effects. Cramér--von
@@ -1473,8 +1459,9 @@ both arms (\(\alpha = 1\)) left the size at 5.3\%--6.0\%.
 \pkg{newTestSurvRec} provides recurrent-curve tests, but its
 \texttt{Dif.Surv.Rec()} pathway uses a PSH-style fit and event-time
 variance rather than Zhao's WC subject residuals \citep{newtestsurvrec}.
-\pkg{reda} and \pkg{mets} address calendar-time mean cumulative
-functions. Their tests complement the gap-time and RCIF functions here.
+\pkg{reda} \citep{reda} and \pkg{mets} \citep{mets} address
+calendar-time mean cumulative functions. Their tests complement the
+gap-time and RCIF functions here.
 
 \section{Discussion and limitations}\label{discussion-and-limitations}
 
@@ -1483,11 +1470,13 @@ comparison explicit. The original WC model assumes gaps are iid
 conditional on a baseline variable and censoring is independent of both
 that variable and the gap sequence \citep{wang1999}. Persistent state
 dependence and time-of-night drift can violate those conditions. So can
-dropout or a terminal event that shares the subject's frailty: in our
-simulations it biased the WC curve and, when it differed between arms,
-inflated the size of the comparison. Joint models of recurrent and
-terminal events \citep{liu2004} address this, at the cost of a frailty
-model.
+dropout or a terminal event that shares the subject's frailty. In our
+simulations frailty-dependent dropout biased the WC curve and, when it
+differed between arms, inflated the size of the comparison; the
+frailty-dependent terminal-event designs did not show this excess, but a
+death hazard depending on the current gap was not simulated. Joint
+models of recurrent and terminal events \citep{liu2004} address this, at
+the cost of a frailty model.
 
 In a pilot with the same conditional gap generator in both arms,
 different recording-window lengths plus time-of-night drift changed the
@@ -1530,13 +1519,14 @@ read by this manuscript are in the package source under
 reference checks, and source manifests are in the technical supplement.
 
 The results in this paper were obtained using \proglang{R} 4.4.0 with
-\pkg{recurSurvTests} 0.1.0 and \pkg{survival} 3.8-3. \proglang{R} itself
-and all packages used are available from the Comprehensive \proglang{R}
-Archive Network (CRAN) at \url{https://CRAN.R-project.org/}. The
-replication materials contain three scripts. \texttt{replication.R} runs
-every example, writes every table and figure from the stored simulation
-summaries, and checks each number in the text against them, in about a
-minute. \texttt{simulations-quick.R} reruns the designs behind
+\pkg{recurSurvTests} 0.1.0 and \pkg{survival} 3.8-3 \citep{survival}.
+\proglang{R} itself and all packages used are available from the
+Comprehensive \proglang{R} Archive Network (CRAN) at
+\url{https://CRAN.R-project.org/}. The replication materials contain
+three scripts. \texttt{replication.R} runs every example, writes every
+table and figure from the stored simulation summaries, and checks the
+numbers stated in the text against them, in about a minute.
+\texttt{simulations-quick.R} reruns the designs behind
 Table~\ref{tbl-regression}, Table~\ref{tbl-calibration} and
 Table~\ref{tbl-null-grid} with fewer replicates in about 26 minutes on
 four cores. \texttt{run-simulations.sh} reruns every simulation with its

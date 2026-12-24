@@ -12,7 +12,7 @@
 # paper, and the numbers computed in its text. Tables of simulation results
 # are built from the stored summaries under data-raw/; the simulations
 # themselves are rerun separately (replication/run-simulations.sh, see
-# replication/README.md). The final step checks every number typed in the
+# replication/README.md). The final step checks the numbers stated in the
 # text against those summaries. Run time: a few minutes on a laptop.
 
 library("recurSurvTests")
@@ -139,13 +139,15 @@ c(p.value = nc_jk$p.value, nu_hat = nc_jk$nu_hat)
 ##############################################################################
 ## Code: newcastle-maxcombo
 ##############################################################################
-nc_max <- wc_maxcombo_test(nc, "disorder", episode = "episode", B = 999, seed = 1)
+nc_max <- wc_maxcombo_test(nc, "disorder", episode = "episode",
+                           B = 999, seed = 1)
 nc_max$p.value
 
 ##############################################################################
 ## Code: newcastle-aft
 ##############################################################################
-nc_aft <- wc_aft(~ disorder + age + sex, nc, episode = "episode", B = 200, seed = 1)
+nc_aft <- wc_aft(~ disorder + age + sex, nc, episode = "episode",
+                 B = 200, seed = 1)
 nc_aft
 
 ##############################################################################
@@ -194,9 +196,10 @@ bl_medians
 cat("\nTable 1\n")
 bl_cox <- wc_coxph(~ pyridoxine + thiotepa + number + size, bl,
                    episode = "episode", ties = "breslow")
-bl_published <- data.frame(term = c("pyridoxine", "thiotepa", "number", "size"),
-                           beta = c(-0.297, -0.531, 0.258, 0.056),
-                           se = c(0.298, 0.306, 0.056, 0.077))
+bl_published <- data.frame(
+  term = c("pyridoxine", "thiotepa", "number", "size"),
+  beta = c(-0.297, -0.531, 0.258, 0.056),
+  se = c(0.298, 0.306, 0.056, 0.077))
 bl_tab <- data.frame(Term = bl_published$term,
                      Estimate = round(unname(coef(bl_cox)), 3),
                      `Robust SE` = round(sqrt(diag(vcov(bl_cox))), 3),
@@ -346,7 +349,9 @@ cross_tab <- data.frame(
   `rho = 0` = cross$rej_lr0, `rho = 1` = cross$rej_lr1,
   MaxCombo = cross$rej_maxcombo, `Cramér–von Mises` = cross$rej_cvm,
   RMST = cross$rej_rmst, check.names = FALSE)
-print_table(cross_tab, booktabs = TRUE)
+# Raw LaTeX in the PDF so the table floats as one piece (see tbl-null-grid).
+print_table(cross_tab, booktabs = TRUE, linesep = "",
+             format = if (knitr::is_latex_output()) "latex" else "pipe")
 
 ##############################################################################
 ## Table 6 (tbl-null-grid)
@@ -380,7 +385,7 @@ for (m in m_grid) {
 names(grid_tab)[1] <- "Subjects"
 # Raw LaTeX in the PDF: a markdown table becomes a longtable, which can
 # split across pages.
-print_table(grid_tab, booktabs = TRUE,
+print_table(grid_tab, booktabs = TRUE, linesep = "",
              format = if (knitr::is_latex_output()) "latex" else "pipe")
 
 ##############################################################################
@@ -388,22 +393,22 @@ print_table(grid_tab, booktabs = TRUE,
 ## (line numbers refer to vignettes/jss-manuscript.qmd)
 ##############################################################################
 inline_numbers <- list(
-  `line 393` = nc_median(nc_wc),
-  `line 394` = nc_median(nc_pool),
-  `line 404` = signif(nc_frailty$results$p.value[[1]], 3),
-  `line 405` = signif(nc_frailty$results$p.value[[2]], 3),
-  `line 406` = sum(unique(nc[, c("id", "disorder")])$disorder == "none"),
-  `line 415` = signif(nc_jk$p.value, 3),
-  `line 416` = round(nc_jk$nu_hat, 1),
-  `line 425` = signif(nc_max$p.value, 3),
-  `line 435` = round(exp(coef(nc_aft)[["age"]]), 3),
-  `line 526` = signif(bl_k$p.value, 3),
-  `line 529` = format(max(as.numeric(subset(read.csv(file.path(repo_root, "data-raw/benchmark-datasets/results.csv")), dataset == "bladder1" & grepl("max\\|wc_surv", quantity))$recurSurvTests)), scientific = TRUE)
+  `line 398` = nc_median(nc_wc),
+  `line 399` = nc_median(nc_pool),
+  `line 409` = signif(nc_frailty$results$p.value[[1]], 3),
+  `line 410` = signif(nc_frailty$results$p.value[[2]], 3),
+  `line 411` = sum(unique(nc[, c("id", "disorder")])$disorder == "none"),
+  `line 420` = signif(nc_jk$p.value, 3),
+  `line 421` = round(nc_jk$nu_hat, 1),
+  `line 431` = signif(nc_max$p.value, 3),
+  `line 442` = round(exp(coef(nc_aft)[["age"]]), 3),
+  `line 534` = signif(bl_k$p.value, 3),
+  `line 537` = format(max(as.numeric(subset(read.csv(file.path(repo_root, "data-raw/benchmark-datasets/results.csv")), dataset == "bladder1" & grepl("max\\|wc_surv", quantity))$recurSurvTests)), scientific = TRUE)
 )
 str(inline_numbers, give.head = FALSE)
 
 ##############################################################################
-## Check every number typed in the manuscript text against data-raw/
+## Check the numbers stated in the manuscript text against data-raw/
 ##############################################################################
 Sys.setenv(TRACE_QMD = "vignettes/jss-manuscript.qmd")
 source(file.path(repo_root, "data-raw", "trace-manuscript-numbers.R"),

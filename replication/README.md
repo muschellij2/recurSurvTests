@@ -11,7 +11,7 @@ archive built from it by `replication/build-archive.sh`.
 
 | File | Purpose | Run time |
 |---|---|---|
-| `replication.R` | The single replication script. Runs every code example in the paper, writes Figures 1–2 to `replication/output/`, prints Tables 1–6 and the numbers computed in the text, then checks every number typed in the text against the stored simulation results, and ends with `sessionInfo()`. | about 1 minute |
+| `replication.R` | The single replication script. Runs every code example in the paper, writes Figures 1–2 to `replication/output/`, prints Tables 1–6 and the numbers computed in the text, then checks the numbers stated in the text against the stored simulation results, and ends with `sessionInfo()`. | about 1 minute |
 | `replication.html` | Output of `replication.R` (made with `knitr::spin` via `rmarkdown::render`), for comparison with the paper. | |
 | `simulations-quick.R` | Reduced rerun of the simulations behind Tables 2, 4 and 6 with fewer replicates, compared with the stored full runs in Monte Carlo standard errors. | about 26 minutes on 4 cores |
 | `run-simulations.sh` | The full simulations, one named study at a time, with the exact settings that produced the stored results. | many core-hours; see below |
@@ -59,9 +59,12 @@ Because these studies seed each replicate, the reduced run regenerates the
 full run's first datasets. Table 5 is not included: its permutation tests
 take about 20 core-seconds per dataset, so a useful reduced run would need
 several hours; rerun it with `run-simulations.sh crossing`. For each rejection percentage it prints the stored
-full-run value, the reduced value, and their difference in Monte Carlo
-standard errors of the reduced run (z). About 5% of comparisons should
-have |z| > 2 by chance. It works in a temporary copy, so stored results are
+full-run value, the reduced value, and their difference divided by its
+Monte Carlo standard error, z. Because the reduced datasets are the first n
+of the full run's N, that standard error is sqrt(p(1 − p)(1/n − 1/N)), and
+for the chi-square and jackknife references about 5% of comparisons should
+have |z| > 2 by chance. The permutation and multiplier references also use
+fewer resamples in the reduced run, so their |z| runs slightly larger. It works in a temporary copy, so stored results are
 not changed.
 
 ## 3. Full simulations

@@ -1,5 +1,7 @@
-# Trace every quantitative claim in vignettes/jss-manuscript.qmd to a
-# committed results file and recompute it.
+# Trace the numbers stated in the text of vignettes/jss-manuscript.qmd to a
+# committed results file and recompute it. Table cells, figure points and
+# inline R results are not asserted here: R chunks compute them from the same
+# files when the manuscript or replication/replication.R runs.
 #
 # Run from the package root:
 #   Rscript data-raw/trace-manuscript-numbers.R
@@ -21,9 +23,10 @@ qmd <- readLines(qmd_file, warn = FALSE)
 # archive (no .git), every source must exist.
 in_git <- nzchar(Sys.which("git")) && dir.exists(".git")
 tracked <- if (in_git) {
-  system2("git", c("ls-files", "data-raw", "docs", "R", "vignettes"), stdout = TRUE)
+  system2("git", c("ls-files", "data", "data-raw", "docs", "R", "vignettes"),
+          stdout = TRUE)
 } else {
-  list.files(c("data-raw", "docs", "R", "vignettes"), recursive = TRUE,
+  list.files(c("data", "data-raw", "docs", "R", "vignettes"), recursive = TRUE,
              full.names = TRUE, all.files = TRUE)
 }
 
@@ -149,7 +152,7 @@ add_range("reference rejected 4.7%–6.5% and the chi-square reference 5.2%–8.
           "5.2", "8.2", pct(pw0$power_rho0), f_pw, "rho = 0")
 pwa <- pw[pw$log_time_shift != 0, ]
 loss <- 100 * (1 - mean(pwa$power_rho0_jackknife) / mean(pwa$power_rho0))
-add("Under the alternatives the jackknife's mean power was 4% lower", "4",
+add("Averaged over the alternatives, the jackknife's power was 4% lower", "4",
     loss, f_pw,
     note = "1 - ratio of mean powers, rho = 0, 64 alternative cells")
 
@@ -686,7 +689,7 @@ add("and 120/180/240 subjects. The two-group designs use 360–480 minute", "360
                    fixed = TRUE)))
 loss_n <- tapply(pwa$power_rho0_jackknife, pwa$n_per_group, mean) /
   tapply(pwa$power_rho0, pwa$n_per_group, mean)
-add("(relative to the chi-square mean), mostly with 25 subjects per arm", "25",
+add("mostly with 25 subjects per arm, where part of the chi-square", "25",
     names(which.min(loss_n)), f_pw, ok = names(which.min(loss_n)) == "25",
     note = sprintf("relative loss by n: %s",
                    paste(sprintf("%.1f%%", 100 * (1 - loss_n)), collapse = ", ")))
@@ -730,6 +733,21 @@ if (length(chunk_start) == 1L) {
       "neither", paste(signif(ex$aft_chk$table$p.value, 3), collapse = "/"), qmd_file,
       ok = all(ex$aft_chk$table$p.value > 0.05))
 }
+
+## ---------------------------------------------------------------------------
+## Newcastle data description
+## ---------------------------------------------------------------------------
+f_nc <- "data/newcastle_bouts.rda"
+nc_env <- new.env()
+load(f_nc, envir = nc_env)
+ncb <- nc_env$newcastle_bouts
+add("The Newcastle data contain one PSG night for each of 28 adults, scored in",
+    "28", length(unique(ncb$id)), f_nc)
+add("The Newcastle data contain one PSG night for each of 28 adults, scored in",
+    "adults", paste("min age", min(ncb$age)), f_nc, ok = min(ncb$age) >= 18)
+add("30-second epochs [@newcastle2018; @vanhees2015]. We define a sleep bout as a",
+    "30-second", "every gap a multiple of 0.5 min", f_nc,
+    ok = all(abs(2 * ncb$gap - round(2 * ncb$gap)) < 1e-8))
 
 ## ---------------------------------------------------------------------------
 ## Results files read by R chunks: path present in the qmd, file tracked

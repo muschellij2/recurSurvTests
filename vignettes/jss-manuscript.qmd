@@ -59,7 +59,11 @@ here::i_am("vignettes/jss-manuscript.qmd")
 repo_root <- here::here()
 pkgload::load_all(repo_root, quiet = TRUE)
 options(recurSurvTests.min_arm = 0, recurSurvTests.min_nu = 0)  # toy examples
-options(width = 100)
+options(width = 76)
+if (knitr::is_latex_output()) {  # JSS code style: R> prompts, no output prefix
+  options(prompt = "R> ", continue = "+  ")
+  knitr::opts_chunk$set(prompt = TRUE, comment = NA)
+}
 ```
 
 ## Introduction
@@ -76,7 +80,7 @@ Wang–Chang (WC) estimates a marginal distribution of recurrent gap times
 time. Recurrent cause-specific cumulative incidence describes the cause of a
 gap-ending event. The tests for these targets answer different questions.
 
-The [R]{.proglang} package [recurSurvTests]{.pkg} provides reference implementations of the WC and
+The [R]{.proglang} [@rcore] package [recurSurvTests]{.pkg} provides reference implementations of the WC and
 Peña–Strawderman–Hollander (PSH) estimators, Luo–Huang's weighted risk-set
 comparison [@luo2011], a separately labelled Zhao extension [@zhao2020],
 and a cause-specific RCIF estimator [@sivadasan2023]. It exposes the
@@ -90,7 +94,7 @@ shared Newcastle PSG hypnograms [@newcastle2018; @vanhees2015].
 |---|---|---|---|
 | How long is the next recurrent gap for a randomly selected subject? | Marginal recurrent gap-time survival | `wc_surv()` | Luo–Huang `wc_logrank()`, `wc_logrank_k()` |
 | What does a pooled gap record describe? | Event-weighted gap-record survival under the PSH renewal interpretation | `psh_surv()` | Descriptive comparator here |
-| How many events accumulate by time `t`? | Calendar-time mean cumulative function | Outside package scope | See [reda]{.pkg} and [mets]{.pkg} |
+| How many events accumulate by time `t`? | Calendar-time mean cumulative function | Outside package scope | See [reda]{.pkg} [@reda] and [mets]{.pkg} [@mets] |
 | Which cause ends a recurrent gap? | Recurrent cause-specific cumulative incidence | `ss_rcif()` | Equal-cause RCIF contrast |
 
 For each subject, the package expects completed gaps followed by one
@@ -150,9 +154,9 @@ With `inference = "asymptotic"` both functions refer the Wald statistic
 $T^2 = G^\top V^{-} G$ to a chi-square distribution, where $V$ is
 Luo–Huang's subject-level sandwich $V = n^{-2}\sum_i \psi_i\psi_i^\top$.
 
-With few subjects this reference over-rejects. The cause is not bias in
-$V$: its mean is close to the variance of $G$ in our simulations. The
-cause is noise. Late in the gap-time axis the score depends on the few
+With few subjects this reference over-rejects. In our simulations the
+mean of $V$ was close to the variance of $G$, suggesting that bias in $V$
+was not the main source of the excess; noise in $V$ was. Late in the gap-time axis the score depends on the few
 subjects with long gaps, the $\psi_i$ are heavy-tailed (median kurtosis 6.5–9.1 at
 `rho = 0` in the PSG-shaped designs), and $V$ behaves like a variance
 estimate with far fewer degrees of freedom than subjects.
@@ -189,9 +193,11 @@ finite-sample calibration below.
 
 `inference = "permutation"` permutes group labels across subjects and
 recomputes the studentized statistic. It is exact when subjects are
-exchangeable between groups under the null, and studentization keeps it
-asymptotically valid when they are not [@janssen1997; @pauly2015;
-@brendel2014]. In our finite-sample simulations, permutation was reliably
+exchangeable between groups under the null. Studentization can make
+permutation tests asymptotically valid without exchangeability under
+additional conditions [@janssen1997; @pauly2015; @brendel2014], but those
+conditions have not been established for every recurrent-gap design. In our
+finite-sample simulations, permutation was reliably
 calibrated under exchangeability; unequal frailty spread or windows could
 make it over-reject. When frailty is likely, `rho = 1` with the
 jackknife reference is the better calibrated rank comparison, though its
@@ -221,9 +227,8 @@ least 2,000 for final tail limits when computation permits.
 
 `ss_rcif_equal_causes_test()` is a Wald reconstruction of the
 Sivadasan–Sankaran equal-cause RCIF contrast, with a delete-one-subject
-jackknife covariance and an F reference by default; the subject bootstrap
-remains an option
-[@sisuma2022]. It compares integrated cause-specific incidence with
+jackknife covariance and an F reference by default. The subject bootstrap
+remains an option [@sisuma2022]. The test compares integrated cause-specific incidence with
 one-`k`th of the pooled incidence. No author code is available; we
 reran the published simulation design instead (see Simulation evidence).
 
@@ -418,7 +423,8 @@ MaxCombo comparison for this illustration:
 
 ```{r}
 #| label: newcastle-maxcombo
-nc_max <- wc_maxcombo_test(nc, "disorder", episode = "episode", B = 999, seed = 1)
+nc_max <- wc_maxcombo_test(nc, "disorder", episode = "episode",
+                           B = 999, seed = 1)
 nc_max$p.value
 ```
 
@@ -428,7 +434,8 @@ We also fit a WC-weighted AFT model:
 
 ```{r}
 #| label: newcastle-aft
-nc_aft <- wc_aft(~ disorder + age + sex, nc, episode = "episode", B = 200, seed = 1)
+nc_aft <- wc_aft(~ disorder + age + sex, nc, episode = "episode",
+                 B = 200, seed = 1)
 nc_aft
 ```
 
@@ -439,7 +446,7 @@ these estimates are descriptive, not clinical conclusions.
 In 1,000 simulated datasets per cell with the same time-of-night process
 in both arms, unequal recording windows plus drift led the comparisons to
 reject in 98.3%–100% of datasets without frailty. Truncating each subject
-to a common window with `wc_truncate_window("common")` reduced rejection
+to a common window with `wc_truncate_window(data, window = "common")` reduced rejection
 to 3.8%–7.2% across the simulated designs. Different windows can change
 the WC marginal gap-time target when gap lengths drift through the night,
 so we recommend comparing recording lengths and using a common-window
@@ -502,9 +509,10 @@ coefficients and robust standard errors with Table 2 of @huang2003.
 #| tbl-cap: "Bladder tumour Cox estimates and robust standard errors. Published columns are from Huang and Chen (2003), Table 2."
 bl_cox <- wc_coxph(~ pyridoxine + thiotepa + number + size, bl,
                    episode = "episode", ties = "breslow")
-bl_published <- data.frame(term = c("pyridoxine", "thiotepa", "number", "size"),
-                           beta = c(-0.297, -0.531, 0.258, 0.056),
-                           se = c(0.298, 0.306, 0.056, 0.077))
+bl_published <- data.frame(
+  term = c("pyridoxine", "thiotepa", "number", "size"),
+  beta = c(-0.297, -0.531, 0.258, 0.056),
+  se = c(0.298, 0.306, 0.056, 0.077))
 bl_tab <- data.frame(Term = bl_published$term,
                      Estimate = round(unname(coef(bl_cox)), 3),
                      `Robust SE` = round(sqrt(diag(vcov(bl_cox))), 3),
@@ -853,8 +861,9 @@ rejected 4.5%–5.4%. At `rho = 1` all three references rejected
 4.6%–5.4% in the same K-group designs. Across the 16 null cells of an
 80-cell two-group power study with 25–200 subjects per arm, the jackknife
 reference rejected 4.7%–6.5% and the chi-square reference 5.2%–8.2%.
-Under the alternatives the jackknife's mean power was 4% lower
-(relative to the chi-square mean), mostly with 25 subjects per arm, where part of the chi-square
+Averaged over the alternatives, the jackknife's power was 4% lower
+than the chi-square test's in relative terms (not percentage points),
+mostly with 25 subjects per arm, where part of the chi-square
 test's power reflects its excess size.
 
 In a further two-arm study with 10, 20, or 50 subjects per arm, 2,000 null
@@ -945,7 +954,9 @@ cross_tab <- data.frame(
   `rho = 0` = cross$rej_lr0, `rho = 1` = cross$rej_lr1,
   MaxCombo = cross$rej_maxcombo, `Cramér–von Mises` = cross$rej_cvm,
   RMST = cross$rej_rmst, check.names = FALSE)
-knitr::kable(cross_tab, booktabs = TRUE)
+# Raw LaTeX in the PDF so the table floats as one piece (see tbl-null-grid).
+knitr::kable(cross_tab, booktabs = TRUE, linesep = "",
+             format = if (knitr::is_latex_output()) "latex" else "pipe")
 ```
 
 MaxCombo had the highest rejection in 12 of 16 alternative cells, covering
@@ -1004,7 +1015,7 @@ for (m in m_grid) {
 names(grid_tab)[1] <- "Subjects"
 # Raw LaTeX in the PDF: a markdown table becomes a longtable, which can
 # split across pages.
-knitr::kable(grid_tab, booktabs = TRUE,
+knitr::kable(grid_tab, booktabs = TRUE, linesep = "",
              format = if (knitr::is_latex_output()) "latex" else "pipe")
 ```
 
@@ -1072,7 +1083,7 @@ arms ($\alpha = 1$) left the size at 5.3%–6.0%.
 [newTestSurvRec]{.pkg} provides recurrent-curve tests, but its
 `Dif.Surv.Rec()` pathway uses a PSH-style fit and event-time
 variance rather than Zhao's WC subject residuals [@newtestsurvrec].
-[reda]{.pkg} and [mets]{.pkg} address calendar-time mean cumulative
+[reda]{.pkg} [@reda] and [mets]{.pkg} [@mets] address calendar-time mean cumulative
 functions. Their tests complement the gap-time and RCIF functions here.
 
 ## Discussion and limitations
@@ -1082,9 +1093,11 @@ comparison explicit. The original WC model assumes gaps are iid
 conditional on a baseline variable and censoring is independent of
 both that variable and the gap sequence [@wang1999]. Persistent
 state dependence and time-of-night drift can violate those conditions. So
-can dropout or a terminal event that shares the subject's frailty: in our
-simulations it biased the WC curve and, when it differed between arms,
-inflated the size of the comparison. Joint models of recurrent and terminal
+can dropout or a terminal event that shares the subject's frailty. In our
+simulations frailty-dependent dropout biased the WC curve and, when it
+differed between arms, inflated the size of the comparison; the
+frailty-dependent terminal-event designs did not show this excess, but a
+death hazard depending on the current gap was not simulated. Joint models of recurrent and terminal
 events [@liu2004] address this, at the cost of a frailty model.
 
 In a pilot with the same conditional gap generator in both arms,
@@ -1129,12 +1142,12 @@ benchmark tables, reference checks, and source manifests are in the
 technical supplement.
 
 The results in this paper were obtained using [R]{.proglang} 4.4.0 with
-[recurSurvTests]{.pkg} 0.1.0 and [survival]{.pkg} 3.8-3. [R]{.proglang}
+[recurSurvTests]{.pkg} 0.1.0 and [survival]{.pkg} 3.8-3 [@survival]. [R]{.proglang}
 itself and all packages used are available from the Comprehensive
 [R]{.proglang} Archive Network (CRAN) at <https://CRAN.R-project.org/>.
 The replication materials contain three scripts. `replication.R` runs every
 example, writes every table and figure from the stored simulation summaries,
-and checks each number in the text against them, in about a minute.
+and checks the numbers stated in the text against them, in about a minute.
 `simulations-quick.R` reruns the designs behind @tbl-regression,
 @tbl-calibration and @tbl-null-grid with fewer replicates in about 26
 minutes on four cores. `run-simulations.sh` reruns every simulation with

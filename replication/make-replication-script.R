@@ -102,7 +102,7 @@ header <- c(
   "# paper, and the numbers computed in its text. Tables of simulation results",
   "# are built from the stored summaries under data-raw/; the simulations",
   "# themselves are rerun separately (replication/run-simulations.sh, see",
-  "# replication/README.md). The final step checks every number typed in the",
+  "# replication/README.md). The final step checks the numbers stated in the",
   "# text against those summaries. Run time: a few minutes on a laptop.",
   "",
   "library(\"recurSurvTests\")",
@@ -130,7 +130,7 @@ header <- c(
 
 footer <- c(
   "", strrep("#", 78),
-  "## Check every number typed in the manuscript text against data-raw/",
+  "## Check the numbers stated in the manuscript text against data-raw/",
   strrep("#", 78),
   "Sys.setenv(TRACE_QMD = \"vignettes/jss-manuscript.qmd\")",
   "source(file.path(repo_root, \"data-raw\", \"trace-manuscript-numbers.R\"),",

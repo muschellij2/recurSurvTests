@@ -48,7 +48,7 @@ They are not reproductions of the simulation tables in those papers. In
 particular, `newTestSurvRec`'s `LRrec` pathway is associated with PSH-style
 estimation and is not a numerical reference for the Luo-Huang rank test.
 
-**Scope of the reference checks.**
+**Scope of numerical checks.**
 The curve in the main article example figure, the independent pooled-KM check, and
 @tbl-reference-checks provide reproducible estimator checks. Direct numerical
 reproduction of the original Wang-Chang and Luo-Huang simulation tables
@@ -236,31 +236,27 @@ values and the local recurrence/censoring generator is not identical to the
 paper's incompletely specified design.
 
 
-### What must be run before a complete manuscript render
+### Replication inputs and further validation
 
 `replication/README.md` lists every simulation behind the manuscript, with
-its command, run time and seeding, and `replication/run-simulations.sh`
-reruns them. The table below covers the supplement's own outputs.
+its command, stored summary, run time and seeding, and
+`replication/run-simulations.sh` reruns them. Rendering the manuscript or this
+supplement reads only stored summaries and launches no simulation. The
+studies this supplement draws on, and the validation still open, are:
 
-The ordinary examples, estimator/reference checks, table formatting, and
-manuscript rendering are local and do not launch simulations. The remaining
-optional outputs have different costs:
-
-| Output | Driver | Recommended execution | Input needed by render |
+| Output | Driver | Status | Stored input |
 |---|---|---|---|
-| Zhao Tables 1--3, pooled risk | `data-raw/zhao-2020-table-simulations.R` via `zhao-2020-table-simulations.sbatch` | Complete: 120 tasks; report aggregates locally. | `data-raw/zhao-2020-table-simulations/`; `docs/zhao-validation/report.md`. |
-| Zhao Tables 1--3, printed Equation 6 | Same driver with `ZHAO_VARIANCE_METHOD=zhao_eq6` | The 120 task files exist; generate their separate report and variance comparison. | `data-raw/zhao-2020-table-simulations-zhao_eq6/`. |
-| PSG-bout study | `data-raw/psg-validation-simulations.R` via its Slurm array | Complete: 10,000 replicates per cell and 999 paired permutations. | `data-raw/psg-validation-results.rds`. |
-| K-group size/power study | `data-raw/wc-logrank-k-validation-simulation.R` via its Slurm array | Complete: 20,000 replicates per scenario; null size was 6.775%, so calibration follow-up is required. | `data-raw/wc-logrank-k-validation-results/`. |
-| Two-group power grid | `data-raw/wc-logrank-power/simulate.R` via its Slurm array | Designed: 5,000 replicates per cell across N and effect size. | `data-raw/wc-logrank-power/`. |
-| Curve-interval coverage | `data-raw/curve-ci-coverage-simulation.R` | HPC recommended: 25,000-subject truth plus 1,000 data sets and 999 bootstraps. Verify task partitioning/aggregation before submitting the current array wrapper. | `data-raw/curve-ci-coverage-results.rds` (not currently available). |
-| Zhao report aggregation | `data-raw/zhao-2020-validation-report.R` | Local; it reads completed task outputs and does not simulate. | Existing task RDS files. |
-| Final manuscript artifacts | `replication/replication.R` | Local, about a minute; reproduces every example, table and figure and checks every number in the text. | The stored summaries under `data-raw/`. |
+| Zhao Tables 1--3, pooled risk | `data-raw/zhao-2020-table-simulations.R` | Complete: 120 tasks, aggregated by `data-raw/zhao-2020-validation-report.R`. | `docs/zhao-validation/comparison.csv`; `docs/zhao-validation/report.md`. |
+| PSG-bout study | `data-raw/psg-validation-simulations.R` | Complete: 10,000 replicates per cell and 999 paired permutations. | `data-raw/psg-validation-results.csv`. |
+| K-group size/power study | `data-raw/wc-logrank-k-validation-simulation.R` | Complete: 20,000 replicates per scenario. The chi-square Wald size of 6.775% led to the calibration study reported in the main article. | `data-raw/wc-logrank-k-validation-results/`. |
+| Two-group power grid | `data-raw/wc-logrank-power/simulate.R` | Complete: 80 cells, reported in the main article. | `data-raw/wc-logrank-power/results.csv`. |
+| Zhao Tables 1--3, printed Equation 6 | Same driver with `ZHAO_VARIANCE_METHOD=zhao_eq6` | Open: the 120 task files exist; a separate report awaits clarification of Equation 6 from the authors. | `data-raw/zhao-2020-table-simulations-zhao_eq6/`. |
+| Final manuscript artifacts | `replication/replication.R` | Local, about a minute; reproduces every example, table and figure and checks the numbers stated in the text. | The stored summaries under `data-raw/`. |
 
 The pooled-risk Zhao task directory is complete. The report retains all 120
 cells and source checksums; the task RDS summaries do not retain individual
-simulated statistics. The Equation 6 array is a separate run requiring aggregation and
-must not be mixed with the pooled-risk files.
+simulated statistics. The Equation 6 task files must not be mixed with the
+pooled-risk files.
 
 ```{r}
 #| label: export-reproducibility
