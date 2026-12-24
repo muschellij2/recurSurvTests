@@ -175,6 +175,6 @@ fit
 #> Standard errors: subject-weighted bootstrap, B = 100
 #> Positive coefficients mean longer gaps (time ratio = exp(coef)).
 #> 
-#>  term estimate std.error statistic   p.value time.ratio conf.low conf.high
-#>     z   0.6391    0.1299      4.92 8.674e-07      1.895   0.3845    0.8937
+#>  term estimate std.error statistic p.value time.ratio conf.low conf.high
+#>     z   0.6391    0.1299      4.92  <0.001      1.895   0.3845    0.8937
 ```

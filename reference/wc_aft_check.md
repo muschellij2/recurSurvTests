@@ -180,7 +180,7 @@ chk
 #> 
 #>             type   term statistic p.value
 #>  functional_form      z     3.837 0.06931
-#>           global GLOBAL     3.837 0.10891
+#>           global GLOBAL     3.837  0.1089
 plot(chk)
 
 ```

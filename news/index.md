@@ -1,5 +1,11 @@
 # Changelog
 
+## recurSurvTests (development version)
+
+- Print methods show p-values below 0.001 as `<0.001` and others in
+  fixed notation, instead of long decimals or scientific notation.
+  Returned objects are unchanged.
+
 ## recurSurvTests 0.1.0 (2026-12-18)
 
 ### Changed defaults (since 0.0.1; defaults follow the best-calibrated option)

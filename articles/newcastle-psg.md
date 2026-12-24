@@ -164,9 +164,9 @@ aft
 #> Positive coefficients mean longer gaps (time ratio = exp(coef)).
 #> 
 #>              term estimate std.error statistic p.value time.ratio conf.low
-#>  disorderdisorder -0.32803  0.200178   -1.6387 0.10127     0.7203 -0.72037
+#>  disorderdisorder -0.32803  0.200178   -1.6387  0.1013     0.7203 -0.72037
 #>               age -0.02187  0.009069   -2.4115 0.01589     0.9784 -0.03964
-#>           sexmale  0.16705  0.257310    0.6492 0.51621     1.1818 -0.33727
+#>           sexmale  0.16705  0.257310    0.6492  0.5162     1.1818 -0.33727
 #>  conf.high
 #>   0.064308
 #>  -0.004095
