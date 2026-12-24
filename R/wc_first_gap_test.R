@@ -258,6 +258,6 @@ print.wc_first_gap_test <- function(x, digits = max(3L, getOption("digits") - 3L
   }
   cat(sprintf("\nWald = %s, reference %s, p-value = %s\n",
               format(signif(x$statistic, digits)), ref,
-              format.pval(x$p.value, digits = digits)))
+              .fmt_p(x$p.value, digits)))
   invisible(x)
 }

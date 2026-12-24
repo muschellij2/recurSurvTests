@@ -19,6 +19,12 @@
 qmd_file <- Sys.getenv("TRACE_QMD", "vignettes/jss-manuscript.qmd")
 stopifnot(file.exists(qmd_file), file.exists("data-raw/trace-manuscript-numbers.R"))
 qmd <- readLines(qmd_file, warn = FALSE)
+# Results moved to the technical supplement are traced there; their line
+# numbers are reported as "S<line>".
+supp_file <- Sys.getenv("TRACE_SUPP", "vignettes/jss-supplement.qmd")
+supp <- if (file.exists(supp_file)) readLines(supp_file, warn = FALSE) else character()
+qmd_all <- c(qmd, supp)
+line_label <- function(ln) ifelse(ln > length(qmd), paste0("S", ln - length(qmd)), ln)
 # In a git checkout, every source must be tracked; in the JSS replication
 # archive (no .git), every source must exist.
 in_git <- nzchar(Sys.which("git")) && dir.exists(".git")
@@ -32,7 +38,7 @@ tracked <- if (in_git) {
 
 claims <- list()
 add <- function(quote, stated, value, source, ok = NULL, note = "") {
-  ln <- grep(quote, qmd, fixed = TRUE)
+  ln <- line_label(grep(quote, qmd_all, fixed = TRUE))
   stopifnot(is.character(stated), length(stated) == 1L)
   if (is.null(ok)) {
     dec <- if (grepl(".", stated, fixed = TRUE))
@@ -317,13 +323,13 @@ add("A separate K-group design used 30, 45, and 60 subjects, 360–480", "30", 3
       any(grepl("runif(1, 360, 480)", kv_src, fixed = TRUE)))
 add("minute windows, and 20,000 datasets per scenario. The chi-square", "20,000",
     unique(kv$n_sim), f_kv, ok = all(kv$n_sim == 20000))
-add("Wald test rejected 6.775% under the null (95% binomial interval", "6.775",
+add("Wald test rejected 6.8% under the null (95% binomial interval", "6.8",
     100 * kv$rejection_rate[kv$scenario == "null"], f_kv)
-add("6.43%–7.13%); the ordered alternative gave 88.2% power (Monte Carlo", "6.43",
+add("6.4%–7.1%); the ordered alternative gave 88.2% power (Monte Carlo", "6.4",
     100 * kv$ci_low[kv$scenario == "null"], f_kv)
-add("6.43%–7.13%); the ordered alternative gave 88.2% power (Monte Carlo", "7.13",
+add("6.4%–7.1%); the ordered alternative gave 88.2% power (Monte Carlo", "7.1",
     100 * kv$ci_high[kv$scenario == "null"], f_kv)
-add("6.43%–7.13%); the ordered alternative gave 88.2% power (Monte Carlo", "88.2",
+add("6.4%–7.1%); the ordered alternative gave 88.2% power (Monte Carlo", "88.2",
     100 * kv$rejection_rate[kv$scenario == "ordered"], f_kv)
 add("SE 0.23 percentage points). That excess belongs to the chi-square reference; the",
     "0.23", 100 * kv$mc_se[kv$scenario == "ordered"], f_kv)
@@ -638,11 +644,11 @@ add("$\\hat\\nu < 20$ (`recurSurvTests.min_nu`).", "20", 20, "R/utils.R",
 f_tod <- "data-raw/exploratory/dense-pilots/tod-check-results.csv"
 tod <- csv(f_tod)
 tg <- function(d, col) 100 * tod[[col]][tod$design == d]
-add("the observed marginal gap distribution. A 1,000-dataset check with the",
+add("separate 1,000-dataset decomposition with the same conditional gap",
     "1,000", unique(tod$reps), f_tod, ok = all(tod$reps == 1000))
-add("chi-square reference rejected 42.5% (Monte Carlo SE 1.56 percentage", "42.5",
+add("chi-square reference to reject 42.5% (Monte Carlo SE 1.56 percentage", "42.5",
     tg("unequal_drift", "rejection"), f_tod)
-add("chi-square reference rejected 42.5% (Monte Carlo SE 1.56 percentage", "1.56",
+add("chi-square reference to reject 42.5% (Monte Carlo SE 1.56 percentage", "1.56",
     tg("unequal_drift", "mc_se"), f_tod)
 add("points); removing drift while retaining unequal windows gave 4.9% (0.68),",
     "4.9", tg("unequal_stationary", "rejection"), f_tod)
@@ -1023,15 +1029,15 @@ add("Monte Carlo SE at most 0.8", "0.8",
 f_open <- "data-raw/calibration-open-issues/results-summary.csv"
 op <- csv(f_open)
 op0 <- op[op$null, ]
-add("With frailty, the $\\rho = 0$ jackknife",
-    "rho = 0", max(pct(op0$rej_lr0_jk[op0$frail_A == 1 &
-                                         op0$frail_B == 1 & op0$n_A != op0$n_B])),
-    f_open, ok = any(op0$rej_lr0_jk[op0$frail_A == 1 &
-                                     op0$frail_B == 1 & op0$n_A != op0$n_B] > 0.07))
+f1_rows <- grepl("^exch_f1_", op0$cell)
+op_f1_ab <- op0$n_A[f1_rows] == op0$n_B[f1_rows]
+add("the $\\rho = 0$ jackknife rejected 7.0%–8.1% with balanced or unbalanced",
+    "unbalanced", "SD-1 frailty cells include equal and unequal arm sizes", f_open,
+    ok = all(c(TRUE, FALSE) %in% op_f1_ab))
 add("exchangeable groups; the $\\rho = 1$ jackknife",
     "exchangeable", max(pct(op0$rej_lr0_perm)), f_open,
     ok = max(op0$rej_lr0_perm) > 0.1)
-add("the $\\rho = 1$ jackknife held its level in the new null", "rho = 1",
+add("held its level across our frailty, window, allocation and epoch null designs.", "held",
     max(pct(op0$rej_lr1_jk)), f_open,
     ok = all(op0$rej_lr1_jk >= 0.023 & op0$rej_lr1_jk <= 0.058))
 add("discrete epoch length (2,000 datasets per cell)", "2,000",
@@ -1046,6 +1052,8 @@ add("of SD 1 in both arms gave", "1", unique(op_f1$frail_A), f_open,
     ok = all(op_f1$frail_A == 1 & op_f1$frail_B == 1))
 add_range("gave 7.0%–8.1% jackknife rejection", "7.0", "8.1",
           pct(op_f1$rej_lr0_jk), f_open)
+add_range("the $\\rho = 0$ jackknife rejected 7.0%–8.1% with balanced or unbalanced",
+          "7.0", "8.1", pct(op_f1$rej_lr0_jk), f_open, "abstract")
 add_range("while permutation gave 5.0%–5.1%", "5.0", "5.1",
           pct(op_f1$rej_lr0_perm), f_open)
 op_nonex <- op0[!grepl("^exch_|^epoch_", op0$cell), ]
@@ -1203,7 +1211,7 @@ add("Monte Carlo SE at most 0.7 percentage", "0.7",
     ok = max(c(ci_point$coverage_se, ci_band$coverage_se,
                ci_rmst$coverage_se, ci_quant$coverage_se)) <= 0.007)
 ci_psh <- ci[ci$estimator == "psh" & ci$target == "wc_marginal" & ci$rho == 0.5, ]
-add("With informative gap counts (`rho = 0.5`)", "0.5",
+add("With informative gap counts (within-subject correlation 0.5)", "0.5",
     unique(ci_psh$rho), f_ci, ok = nrow(ci_psh) > 0L && all(ci_psh$rho == 0.5))
 add_range("restricted mean in only 0.7%–60.1%", "0.7", "60.1",
           pct(ci_psh$coverage[ci_psh$fun == "rmst"]), f_ci)
@@ -1218,6 +1226,8 @@ add("In 1,000 simulated datasets per cell with the same time-of-night process",
     "1,000", unique(dr$reps), f_drift, ok = all(dr$reps == 1000))
 add_range("reject in 98.3%–100% of datasets without frailty", "98.3", "100",
           pct(unlist(dr_unequal[dr_rej])), f_drift)
+add_range("and the 98.3%–100% reported with the Newcastle example come from",
+          "98.3", "100", pct(unlist(dr_unequal[dr_rej])), f_drift, "Discussion")
 add_range("to 3.8%–7.2% across the simulated designs", "3.8", "7.2",
           pct(dr$rej_trunc_lh_jk), f_drift)
 

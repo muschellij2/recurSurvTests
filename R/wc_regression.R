@@ -322,13 +322,14 @@ print.wc_coxph <- function(x, digits = max(3L, getOption("digits") - 3L),
     x$n_subjects, x$n_gaps_used, x$n_events, x$ties
   ))
   tab <- .wc_coef_table(x)
-  print(tab[, c("estimate", "hazard_ratio", "robust_se", "z", "p.value")],
+  print(.fmt_p_cols(tab[, c("estimate", "hazard_ratio", "robust_se", "z", "p.value")],
+                    digits),
     digits = digits
   )
   cat(sprintf(
-    "\nRobust score test = %.4g on %d df, p = %.4g\n",
+    "\nRobust score test = %.4g on %d df, p = %s\n",
     x$robust_score_test[["statistic"]], as.integer(x$robust_score_test[["df"]]),
-    x$robust_score_test[["p.value"]]
+    .fmt_p(x$robust_score_test[["p.value"]], 4)
   ))
   invisible(x)
 }
@@ -378,19 +379,19 @@ print.summary.wc_coxph <- function(x, digits = max(3L, getOption("digits") - 3L)
     "Estimand: hazard ratio of the WC-type marginal gap hazard; not a",
     "conditional (frailty)\nor calendar-time (Andersen-Gill) effect.\n\n"
   )
-  print(x$coefficients, digits = digits)
+  print(.fmt_p_cols(x$coefficients, digits), digits = digits)
   cat(sprintf(
     "(hazard-ratio interval: %g%%)\n\n", 100 * x$conf.level
   ))
   cat(sprintf(
-    "Robust score test = %.4g on %d df, p = %.4g\n",
+    "Robust score test = %.4g on %d df, p = %s\n",
     o$robust_score_test[["statistic"]], as.integer(o$robust_score_test[["df"]]),
-    o$robust_score_test[["p.value"]]
+    .fmt_p(o$robust_score_test[["p.value"]], 4)
   ))
   cat(sprintf(
-    "Robust Wald test  = %.4g on %d df, p = %.4g\n",
+    "Robust Wald test  = %.4g on %d df, p = %s\n",
     o$robust_wald_test[["statistic"]], as.integer(o$robust_wald_test[["df"]]),
-    o$robust_wald_test[["p.value"]]
+    .fmt_p(o$robust_wald_test[["p.value"]], 4)
   ))
   if (length(o$gap_level_covariates)) {
     cat(
@@ -851,7 +852,7 @@ print.wc_ph_test <- function(x, digits = max(3L, getOption("digits") - 3L),
       x$transform, x$n_subjects
     ))
   }
-  print(x$table, digits = digits, row.names = FALSE)
+  print(.fmt_p_cols(x$table, digits), digits = digits, row.names = FALSE)
   invisible(x)
 }
 

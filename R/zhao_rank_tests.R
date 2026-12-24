@@ -162,7 +162,7 @@ print.zhao_rank_test <- function(x, digits = max(3L, getOption("digits") - 3L), 
   cat("data:  recurrent gap times in", x$group1, "and", x$group0, "\n")
   cat(x$test, "score =", format(x$W, digits = digits),
       ", z =", format(x$z, digits = digits),
-      ", p-value =", format.pval(x$p.value, digits = digits), "\n")
+      ", p-value =", .fmt_p(x$p.value, digits), "\n")
   cat("alternative hypothesis:", x$alternative, "\n")
   cat("sample estimates:\n")
   cat("score (W) ", format(x$W, digits = digits),

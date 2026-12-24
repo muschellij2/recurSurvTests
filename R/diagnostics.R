@@ -1163,7 +1163,7 @@ wc_diagnostics <- function(data, group = NULL, id = "id", gap = "gap",
 #' @export
 print.wc_diagnostic <- function(x, ...) {
   cat(x$method, "\n\n")
-  print(x$results, row.names = FALSE)
+  print(.fmt_p_cols(x$results, 4), row.names = FALSE)
   invisible(x)
 }
 

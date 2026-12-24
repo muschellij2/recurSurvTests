@@ -309,7 +309,7 @@ print.wc_cox_check <- function(x, digits = max(3L, getOption("digits") - 3L),
     if (isTRUE(x$standardize)) "Standardized" else "Unstandardized",
     x$multiplier, x$B, x$n_subjects
   ))
-  print(x$table, digits = digits, row.names = FALSE)
+  print(.fmt_p_cols(x$table, digits), digits = digits, row.names = FALSE)
   invisible(x)
 }
 

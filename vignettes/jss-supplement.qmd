@@ -34,12 +34,14 @@ survival values with the indicated installed package [@survrec;
 
 ```{r}
 #| label: tbl-reference-checks
-#| tbl-cap: "Numerical comparisons for Wang–Chang and PSH estimators. Missing differences indicate an unavailable reference package."
+#| tbl-cap: "Numerical comparisons for Wang–Chang and PSH estimators: the number of decimal places to which the survival curves agree (the floor of minus log10 of the maximum absolute difference). Not run: the reference package was unavailable."
 reference_checks <- manuscript_reference_checks()
 reference_display <- reference_checks
+d <- reference_checks$Max_absolute_difference
 reference_display$Max_absolute_difference <- ifelse(
-  is.na(reference_checks$Max_absolute_difference), "Not run",
-  formatC(reference_checks$Max_absolute_difference, format = "e", digits = 3))
+  is.na(d), "Not run",
+  ifelse(d == 0, "Identical", paste(floor(-log10(pmax(d, 1e-16))), "decimal places")))
+names(reference_display)[names(reference_display) == "Max_absolute_difference"] <- "Agreement"
 knitr::kable(reference_display)
 ```
 
@@ -248,7 +250,7 @@ studies this supplement draws on, and the validation still open, are:
 |---|---|---|---|
 | Zhao Tables 1--3, pooled risk | `data-raw/zhao-2020-table-simulations.R` | Complete: 120 tasks, aggregated by `data-raw/zhao-2020-validation-report.R`. | `docs/zhao-validation/comparison.csv`; `docs/zhao-validation/report.md`. |
 | PSG-bout study | `data-raw/psg-validation-simulations.R` | Complete: 10,000 replicates per cell and 999 paired permutations. | `data-raw/psg-validation-results.csv`. |
-| K-group size/power study | `data-raw/wc-logrank-k-validation-simulation.R` | Complete: 20,000 replicates per scenario. The chi-square Wald size of 6.775% led to the calibration study reported in the main article. | `data-raw/wc-logrank-k-validation-results/`. |
+| K-group size/power study | `data-raw/wc-logrank-k-validation-simulation.R` | Complete: 20,000 replicates per scenario. The chi-square Wald size of 6.8% led to the calibration study reported in the main article. | `data-raw/wc-logrank-k-validation-results/`. |
 | Two-group power grid | `data-raw/wc-logrank-power/simulate.R` | Complete: 80 cells, reported in the main article. | `data-raw/wc-logrank-power/results.csv`. |
 | Zhao Tables 1--3, printed Equation 6 | Same driver with `ZHAO_VARIANCE_METHOD=zhao_eq6` | Open: the 120 task files exist; a separate report awaits clarification of Equation 6 from the authors. | `data-raw/zhao-2020-table-simulations-zhao_eq6/`. |
 | Final manuscript artifacts | `replication/replication.R` | Local, about a minute; reproduces every example, table and figure and checks the numbers stated in the text. | The stored summaries under `data-raw/`. |
@@ -300,6 +302,135 @@ dev.off()
 capture.output(sessionInfo(), file = file.path(artifact_dir, "session-info.txt"))
 ```
 
+
+## Extended simulation results {#sec-extended-simulations}
+
+These studies support statements in the main article's Simulation evidence
+section. They use the same conventions: rejection percentages at the 5%
+level, Monte Carlo standard errors as stated, and whole-subject resampling.
+`replication/README.md` lists each study's driver, stored summary and seeds.
+
+### Sisuma–Sankaran equal-cause design
+
+We also reran the Table 1 design of @sisuma2022: an Exp(1) subject
+frailty, Weibull shape-1/2 cause-specific hazards for three causes,
+censoring at time 2, 100 or 200 subjects, and 500 datasets with 500
+bootstrap draws per cell. Under equal causes, the paper's bootstrap
+chi-square test rejected 5.8%–7.0% with unit weights (published 5.9%–6.7%)
+and 6.2%–7.0% with pooled-incidence weights (published 5.0%); the default
+jackknife F test rejected 4.6%–6.2%. Power did not reproduce. The printed
+design yields about 19 completed gaps per subject under the null and
+33–165 under the alternatives, and all methods rejected 99%–100% of
+alternatives, against 60%–90% published. The paper leaves two details open:
+its Equation 3.1 implies cumulative hazards $z(\lambda_l t)^\alpha$ rather
+than the printed $z\lambda_l t^\alpha$, and its report of estimated
+incidences summing above one implies the cause-specific denominator of
+`cause_weighting = "literal_eq15"`. Under either reading or both, null
+rejection stayed within 4.4%–7.0%, but power still rose much more steeply
+with $\lambda_2$ and with sample size than in the published table. With
+both readings, the unit-weight bootstrap test rejected only 28.0% and
+42.0% for $(2,3,4)$ at 100 and 200 subjects, against 81.7% and 90%
+published. We could not reproduce the published power under any reading
+we tried.
+
+### Checks of the regression models
+
+We also reran the published simulations of @huang2011check: 1,000 datasets
+per cell, 50 or 100 subjects, within-subject correlation from 0 to 0.75 and
+about 25% of subjects without a completed gap. The comparison is the
+@lin1993 check on first gaps only. Under the null, the functional-form check
+in `wc_cox_check()` rejected 4.3%–5.9% (published: 3.1%–6.3%), and the
+`wc_ph_test()` score process rejected 4.6%–7.2% (published: 4.1%–5.6%).
+Against the published non-proportional alternatives, our power was within
+0.7 percentage points of theirs on average. Against the functional-form
+alternatives, our power and the first-gap test's power were both higher than
+published, by 6.1 and 5.3 points with 50 subjects and by 2.0 and 2.4 points
+with 100. The gain over the first-gap test was close to the published gain:
+6.4 against 5.6 points with 50 subjects, and 8.2 against 8.6 with 100. The
+weighted Schoenfeld test was slightly liberal (5.7%–7.3%) but more powerful
+against a log-time effect (69.8%–96.0%, against 53.8%–92.0% for the score
+process). Naive `cox.zph` on all gaps lost size as within-subject correlation
+grew, from 6.3% to 33.6% with 50 subjects and from 5.5% to 37.8% with 100. The
+standardized functional-form check of @choi2024 gained power but rejected
+7.1%–8.9% under the null, so it is not the default. The global check was
+conservative (2.6%–4.7%).
+
+For the AFT check we moved Simulation Scenario 1 of @choi2024 to recurrent
+gaps: $\log T_{ij} = 4 - Z_i - \gamma Z_i^2 + \epsilon_{ij}$ with
+$Z_i \sim N(2, 1)$, standard normal errors split into subject and gap parts
+as above, follow-up scaled to each subject's median gap, 20% or 40% of
+subjects without an event, and 100 or 200 subjects (1,000 datasets per null
+cell, 400 per alternative, 200 refits per test). Under the AFT model the
+functional-form check rejected 5.2%–8.4%, and its standardized version
+2.3%–5.2%. The standardized version was the more powerful: 33.2%–72.8% at
+$\gamma = 0.2$ and 77.0%–98.5% at $\gamma = 0.4$, against 29.0%–59.5% and
+68.2%–96.8% for the same check on first gaps only, which is the check of
+@choi2024. The checks also separated the two models. When gaps followed a
+Cox model with a log-normal baseline, the AFT functional-form check rejected
+80.2%–97.2%, while `wc_cox_check()` rejected 5.5%–8.2% and `wc_ph_test()`
+5.0%–5.8%. Under the log-normal AFT null, `wc_ph_test()` rejected
+33.5%–84.8%. Two further alternatives gave weak signals. Gaps that lengthened
+with episode number were not detected (4.5%–9.8%); in this design the number
+of gaps does not depend on $Z$, so the averaged model still holds. When we
+let the number of gaps grow with $Z$ (follow-up scaled by
+$e^{0.5(Z_i - 2)}$, 400 datasets per cell), the same trend moved the all-gap
+estimate from $-1.00$ to between $-0.93$ and $-0.89$, while the first-gap
+estimate (`gaps = "first"`) stayed between $-1.01$ and $-1.00$. The residual
+checks still rejected only 1.0%–9.2%, close to their null rates of
+1.8%–8.6%. Comparing the all-gap and first-gap estimates, as
+@huang2011check suggest, was therefore the informative diagnostic, not the
+checks themselves. With a
+cure fraction that depended on $Z$ [@louzada2017], the AFT check rejected
+30.2%–47.8% and `wc_ph_test()` 97.8%–100%. The standardized global AFT check
+almost never rejected (0%–0.2% under the null), as @choi2024 also found for
+their standardized omnibus test.
+
+Finally, we moved the two-covariate design of @lee2019 to recurrent gaps,
+with only one covariate violating proportional hazards (100 or 200
+subjects, correlation 0 or 0.5, 30% of subjects without an event, 1,000
+datasets per cell). The `wc_ph_test()` score process rejected 5.4%–7.2% under
+the null and placed the violation on the right covariate. When the effect of
+$Z_1$ changed with $\log t$, it rejected for $Z_1$ in 88.7%–99.6% of datasets
+and for $Z_2$ in 5.7%–7.8%. When the effect of $Z_2$ vanished after
+$t = 0.7$, it rejected for $Z_2$ in 17.6%–34.0% and for $Z_1$ in 5.4%–7.2%.
+The first-gap check was less powerful (75.7%–97.9% and 10.6%–21.7%).
+Naive `cox.zph` rejected 14.6%–24.7% under the null with correlated gaps and
+attributed the second violation to $Z_1$ in 37.4%–41.3% of datasets.
+
+We also compared all-gap and first-gap coefficients with
+`wc_first_gap_test()` in an informative-gap-count design in which the
+$j$th log gap of a subject is shifted by $\eta(j-1)$. Under exchangeable
+gaps ($\eta=0$), 2,000 datasets per cell with 50–200 subjects and frailty
+correlation 0 or 0.5 gave jackknife rejection of 3.7%–5.5% for AFT and
+2.4%–4.4% for Cox; the optional multiplier chi-square reference rejected
+6.2%–8.2% for Cox. Under episode trends ($\eta=0.2$ or $0.4$), 1,000
+datasets per cell gave greater AFT than Cox power, especially with frailty:
+at $\eta=0.4$, correlation 0.5 and 200 subjects, rejection was 70.1%
+versus 22.8% (Monte Carlo SEs 1.4 and 1.3 percentage points). At 50
+subjects, jackknife power remained below 15% in every alternative cell;
+a non-significant result does not establish gap exchangeability.
+
+### Other comparison tests
+
+We evaluated four other comparisons with 2,000 null and 1,000 alternative
+datasets per cell and 199 permutations where applicable (Monte Carlo SE at
+most 1.2 points under the null and 1.6 under alternatives). With three
+strata and treatment confounded by stratum, `wc_stratified_test()` rejected
+3.9%–4.8% under the null with its jackknife reference and 4.6%–5.4% with
+permutation; an unstratified `wc_logrank()` rejected 29.6%–99.8%.
+
+For four ordered groups, `wc_trend_test()` rejected 4.0%–5.7% under the null
+with its jackknife reference and 3.0%–4.8% against a U-shaped alternative,
+as expected for a monotone contrast. The `wc_logrank_k()` omnibus jackknife
+rejected 2.9%–5.3% without frailty and 6.6%–8.0% with frailty; its
+permutation reference rejected 4.8%–5.7% under these exchangeable nulls.
+
+For `wc_tost()`, the false equivalence rate at the tested margin was at
+most 5.8%; with 100 subjects per group, its jackknife declared equivalence
+in 49.5% of equal-distribution datasets without frailty and 16.0% with
+frailty. For `wc_interval_test()`, global null rejection was 4.2%–6.5%.
+Under a delayed effect, the familywise rate of falsely flagging times
+before the effect began was 3.2%–5.4%.
 
 ## References {.unnumbered}
 

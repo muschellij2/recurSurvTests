@@ -304,7 +304,7 @@ print.wc_aft <- function(x, digits = max(3L, getOption("digits") - 3L), ...) {
     cat(sprintf("Standard errors: subject-weighted bootstrap, B = %d\n", x$B))
   }
   cat("Positive coefficients mean longer gaps (time ratio = exp(coef)).\n\n")
-  print(.wc_aft_table(x), digits = digits, row.names = FALSE)
+  print(.fmt_p_cols(.wc_aft_table(x), digits), digits = digits, row.names = FALSE)
   invisible(x)
 }
 

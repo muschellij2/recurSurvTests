@@ -1,6 +1,6 @@
 ---
-title: "[recurSurvTests]{.pkg}: Nonparametric Inference for Recurrent Gap Times in [R]{.proglang}"
-title-plain: "recurSurvTests: Nonparametric Inference for Recurrent Gap Times in R"
+title: "[recurSurvTests]{.pkg}: Estimation and Inference for Recurrent Gap Times in [R]{.proglang}"
+title-plain: "recurSurvTests: Estimation and Inference for Recurrent Gap Times in R"
 short-title: "\\pkg{recurSurvTests}: Recurrent Gap Times in \\proglang{R}"
 author:
   - name: John Muschelli
@@ -27,11 +27,12 @@ abstract: |
   exchangeable-arm designs). The package therefore defaults to a
   delete-one-subject jackknife covariance with an effective-degrees-of-freedom
   F reference, which rejected 4.8%–5.7% in the same designs, and also offers a
-  studentized permutation reference. With frailty, the $\rho = 0$ jackknife
-  can over-reject even with unbalanced arms, while permutation requires
-  exchangeable groups; the $\rho = 1$ jackknife held its level in the new null
-  designs. The package also provides Wang–Chang-weighted Cox and quantile regression
-  and renewal-model diagnostics.
+  studentized permutation reference. With strong frailty in both arms,
+  the $\rho = 0$ jackknife rejected 7.0%–8.1% with balanced or unbalanced
+  arms, and permutation requires exchangeable groups; the $\rho = 1$ jackknife
+  held its level across our frailty, window, allocation and epoch null designs.
+  The package also provides Wang–Chang-weighted Cox, accelerated failure time
+  and quantile regression and renewal-model diagnostics.
 keywords: [recurrent events, gap time, Wang--Chang estimator, polysomnography, clustered inference, R]
 keywords-formatted: [recurrent events, gap time, Wang--Chang estimator, polysomnography, clustered inference, "[R]{.proglang}"]
 bibliography: references.bib
@@ -59,7 +60,12 @@ here::i_am("vignettes/jss-manuscript.qmd")
 repo_root <- here::here()
 pkgload::load_all(repo_root, quiet = TRUE)
 options(recurSurvTests.min_arm = 0, recurSurvTests.min_nu = 0)  # toy examples
-options(width = 76)
+options(width = 76, digits = 4)
+# Every table is one LaTeX float in the PDF (a pandoc longtable can split
+# across pages and interleave with a floating table).
+options(knitr.table.format = function() {
+  if (knitr::is_latex_output()) "latex" else "pipe"
+})
 if (knitr::is_latex_output()) {  # JSS code style: R> prompts, no output prefix
   options(prompt = "R> ", continue = "+  ")
   knitr::opts_chunk$set(prompt = TRUE, comment = NA)
@@ -234,32 +240,71 @@ reran the published simulation design instead (see Simulation evidence).
 
 ## Software and executable example
 
-The package provides subject-weighted gap-time estimators and tests,
-regression models, and assumption diagnostics. `wc_logrank()` and
+@tbl-functions lists the main functions. Each takes one row per gap and
+treats the subject as the independent unit: every resampling method
+resamples or relabels whole subjects. `wc_logrank()` and
 `wc_logrank_k()` default to `inference = "jackknife_df"`; the published
 Luo–Huang chi-square reference remains available as `"asymptotic"`,
 alongside `"hc0_df"` and subject-label `"permutation"`. Analytic
 references warn when the smaller arm has fewer than 15 subjects
 (`recurSurvTests.min_arm`), and effective-df references warn when
-$\hat\nu < 20$ (`recurSurvTests.min_nu`). Permutation warns above 2,000 subjects
-(`recurSurvTests.perm_warn_n`). The curve comparison defaults to the
-integrated Cramér–von Mises statistic (`wc_curve_test(statistic = "cvm")`).
-
-`gap_frailty_test()` and `wc_diagnostics()` assess the renewal model and
-its assumptions. `wc_coxph()` fits the WC-weighted marginal Cox model of
-@huang2003, the same $1/m_i^*$ weighting that @darlington2013 call event-weighted
+$\hat\nu < 20$ (`recurSurvTests.min_nu`).
+Permutation warns above 2,000 subjects
+(`recurSurvTests.perm_warn_n`). The rank tests default to `rho = 0`, the
+log-rank weight of the published Luo–Huang test, which keeps power for
+differences late in the gap-time axis; we recommend `rho = 1` when
+between-subject frailty is likely (see Simulation evidence).
+`wc_coxph()` fits the WC-weighted marginal Cox model of @huang2003, the
+same $1/m_i^*$ weighting that @darlington2013 call event-weighted
 analysis. `wc_ph_test()` checks proportional hazards with the pseudo-score
-process of @huang2011check, an extension of @lin1993 to this model, or with
-a weighted Grambsch–Therneau test. `wc_cox_check()` implements the same
-paper's averaged-residual checks of covariate functional form, together with
-link-function and global checks and, optionally, the standardized supremum
-statistics of @choi2024. `wc_aft()` and `wc_aft_check()` fit and check a
-WC-weighted accelerated failure time model, described below.
-`wc_quantreg()` fits a WC-weighted censored quantile model. These functions preserve the subject
-as the independent unit. A common-window truncation is available through
-`wc_truncate_window()`; truncation by `tau` is not applied by default.
-`wc_first_gap_test()` compares all-gap and first-gap Cox or AFT covariate
-effects using subject-level resampling.
+process of @huang2011check, an extension of @lin1993 to this model, or
+with a weighted Grambsch–Therneau test; `wc_cox_check()` implements the
+same paper's averaged-residual checks, optionally with the standardized
+supremum statistics of @choi2024. Truncation by `tau` is not applied by
+default.
+
+```{r}
+#| label: tbl-functions
+#| tbl-cap: "Main functions. Default reference first; all resampling is over subjects."
+#| echo: false
+fun_tab <- data.frame(
+  Function = c("wc_surv(), psh_surv()",
+               "recurrent_surv_ci() and related",
+               "wc_logrank(), wc_logrank_k()",
+               "wc_maxcombo_test(), wc_curve_test(), wc_rmst_test()",
+               "wc_stratified_test(), wc_trend_test()",
+               "wc_tost(), wc_interval_test()",
+               "wc_paired_permutation()",
+               "zhao_rank_test()",
+               "wc_coxph(), wc_ph_test(), wc_cox_check()",
+               "wc_aft(), wc_aft_check(), wc_quantreg()",
+               "wc_first_gap_test()",
+               "gap_frailty_test(), wc_diagnostics()",
+               "wc_truncate_window()",
+               "ss_rcif(), ss_rcif_equal_causes_test()"),
+  Purpose = c("WC and pooled-gap survival curves",
+              "Curve, quantile, restricted-mean and contrast intervals",
+              "Luo–Huang rank test, two or more groups",
+              "Combination, Cramér–von Mises and RMST comparisons",
+              "Stratified and ordered-group comparisons",
+              "Equivalence and time-interval comparisons",
+              "Paired visits within subjects",
+              "Zhao et al. extended rank tests",
+              "WC-weighted Cox model and its checks",
+              "WC-weighted AFT and quantile regression, checks",
+              "All-gap versus first-gap covariate effects",
+              "Renewal and frailty diagnostics",
+              "Common observation window",
+              "Recurrent cause-specific incidence, equal-cause test"),
+  Inference = c("--", "Bootstrap", "Jackknife df; chi-square, permutation",
+                "Permutation; jackknife df", "Permutation; jackknife df",
+                "Jackknife df; permutation", "Within-pair permutation",
+                "Asymptotic", "Sandwich; multiplier, resampling",
+                "Bootstrap; refits", "Jackknife; multiplier",
+                "Renewal simulation", "--", "Jackknife F; bootstrap"))
+knitr::kable(fun_tab, booktabs = TRUE, linesep = "",
+             align = if (knitr::is_latex_output()) paste0(">{\\raggedright\\arraybackslash}p{", c("5.6", "6", "3.2"), "cm}"))
+```
 
 Each row contains `id`, `gap`, and `status`; an optional
 `episode` column fixes within-subject order. Completed gaps have
@@ -304,16 +349,25 @@ timing_methods <- c(asym = "Asymptotic", jk = "Jackknife df",
 cols <- c("black", "royalblue3", "firebrick", "darkgreen", "purple",
           "darkorange3", "brown")
 timing_range <- range(as.matrix(timing[names(timing_methods)]), na.rm = TRUE)
-plot(range(timing$gaps), c(timing_range[1], 40 * timing_range[2]),
-     type = "n", log = "xy", xlab = "Number of gap records",
-     ylab = "Elapsed time (seconds)")
+op <- par(mar = c(7.2, 4.1, 0.6, 0.6), mgp = c(2.4, 0.7, 0))
+plot(range(timing$gaps), timing_range, type = "n", log = "xy", axes = FALSE,
+     xlab = "Number of gap records", ylab = "Elapsed time (seconds)")
+x_at <- c(1e4, 2e4, 5e4, 1e5, 2e5)
+axis(1, at = x_at, labels = formatC(x_at, format = "d", big.mark = ","),
+     cex.axis = 0.8)
+y_at <- c(0.01, 0.1, 1, 10, 100)
+axis(2, at = y_at, labels = format(y_at, scientific = FALSE, drop0trailing = TRUE,
+                                   trim = TRUE), las = 1, cex.axis = 0.8)
+box()
 for (i in seq_along(timing_methods)) {
   y <- timing[[names(timing_methods)[i]]]
   ok <- is.finite(y) & y > 0
   lines(timing$gaps[ok], y[ok], type = "b", col = cols[i], pch = i)
 }
-legend("topleft", legend = unname(timing_methods), col = cols,
-       pch = seq_along(cols), lty = 1, cex = 0.72, bty = "n", ncol = 2)
+legend("bottom", inset = c(0, -0.68), xpd = NA, legend = unname(timing_methods),
+       col = cols, pch = seq_along(cols), lty = 1, cex = 0.7, bty = "n",
+       ncol = 3)
+par(op)
 ```
 
 At 1,600 subjects and 227,243 gap records, the asymptotic and jackknife
@@ -392,7 +446,6 @@ nc <- newcastle_bouts
 nc_wc <- wc_surv(nc, episode = "episode")
 nc_pool <- psh_surv(nc, episode = "episode")
 nc_median <- function(x) min(x$time[x$surv <= 0.5])
-c(WC = nc_median(nc_wc), pooled = nc_median(nc_pool))
 ```
 
 The WC median is `r nc_median(nc_wc)` minutes, compared with
@@ -402,30 +455,36 @@ The renewal-null diagnostic compares the subject-weighted and pooled curves:
 ```{r}
 #| label: newcastle-frailty
 nc_frailty <- gap_frailty_test(nc, episode = "episode", B = 999, seed = 1)
-nc_frailty
 ```
 
 Its overdispersion and area p-values are
 `r signif(nc_frailty$results$p.value[[1]], 3)` and
 `r signif(nc_frailty$results$p.value[[2]], 3)`, respectively. The no-disorder group
 has `r sum(unique(nc[, c("id", "disorder")])$disorder == "none")` participants.
-The default Luo–Huang comparison has few effective degrees of freedom:
+Because both diagnostics point to between-subject heterogeneity, we use the
+`rho = 1` weight, which held its level under frailty in our simulations:
 
 ```{r}
 #| label: newcastle-jackknife
-nc_jk <- wc_logrank(nc, "disorder", episode = "episode", rho = 0)
-c(p.value = nc_jk$p.value, nu_hat = nc_jk$nu_hat)
+nc_jk <- wc_logrank(nc, "disorder", episode = "episode", rho = 1)
 ```
 
-Its p-value is `r signif(nc_jk$p.value, 3)` with
-effective degrees of freedom `r round(nc_jk$nu_hat, 1)`. We pre-specify the permutation
-MaxCombo comparison for this illustration:
+```{r}
+#| label: newcastle-jackknife-rho0
+#| include: false
+nc_jk0 <- wc_logrank(nc, "disorder", episode = "episode", rho = 0)
+```
+
+Its jackknife p-value is `r signif(nc_jk$p.value, 3)` with effective
+degrees of freedom `r round(nc_jk$nu_hat, 1)`, well below the 28 subjects;
+the `rho = 0` version gives `r signif(nc_jk0$p.value, 3)`. Because the
+alternative is not known to be proportional, we also pre-specify the
+permutation MaxCombo comparison:
 
 ```{r}
 #| label: newcastle-maxcombo
 nc_max <- wc_maxcombo_test(nc, "disorder", episode = "episode",
                            B = 999, seed = 1)
-nc_max$p.value
 ```
 
 Its p-value is `r signif(nc_max$p.value, 3)`; permutation versions of
@@ -505,10 +564,15 @@ We fit the WC-weighted Cox model with Breslow ties and compare its
 coefficients and robust standard errors with Table 2 of @huang2003.
 
 ```{r}
-#| label: tbl-bladder-cox
-#| tbl-cap: "Bladder tumour Cox estimates and robust standard errors. Published columns are from Huang and Chen (2003), Table 2."
+#| label: bladder-cox
 bl_cox <- wc_coxph(~ pyridoxine + thiotepa + number + size, bl,
                    episode = "episode", ties = "breslow")
+```
+
+```{r}
+#| label: tbl-bladder-cox
+#| tbl-cap: "Bladder tumour Cox estimates and robust standard errors. Published columns are from Huang and Chen (2003), Table 2."
+#| echo: false
 bl_published <- data.frame(
   term = c("pyridoxine", "thiotepa", "number", "size"),
   beta = c(-0.297, -0.531, 0.258, 0.056),
@@ -519,7 +583,7 @@ bl_tab <- data.frame(Term = bl_published$term,
                      Published = bl_published$beta,
                      `Published SE` = bl_published$se, check.names = FALSE)
 rownames(bl_tab) <- NULL
-knitr::kable(bl_tab, booktabs = TRUE)
+knitr::kable(bl_tab, booktabs = TRUE, linesep = "")
 ```
 
 All four estimates and four robust standard errors agree with the published
@@ -528,13 +592,11 @@ values to three decimals. The three-arm Luo–Huang comparison gives:
 ```{r}
 #| label: bladder-three-arm
 bl_k <- wc_logrank_k(bl, "arm", episode = "episode")
-bl_k$p.value
 ```
 
-The jackknife-reference p-value is `r signif(bl_k$p.value, 3)`.
+Its jackknife-reference p-value is `r signif(bl_k$p.value, 3)`.
 Independent checks found that the WC curves agreed with [survrec]{.pkg} and
-[newTestSurvRec]{.pkg} to within
-`r format(max(as.numeric(subset(read.csv(file.path(repo_root, "data-raw/benchmark-datasets/results.csv")), dataset == "bladder1" & grepl("max\\|wc_surv", quantity))$recurSurvTests)), scientific = TRUE)`.
+[newTestSurvRec]{.pkg} to `r floor(-log10(max(as.numeric(subset(read.csv(file.path(repo_root, "data-raw/benchmark-datasets/results.csv")), dataset == "bladder1" & grepl("max\\|wc_surv", quantity))$recurSurvTests))))` decimal places.
 
 
 ## Simulation evidence
@@ -562,26 +624,9 @@ The default contrast compares curves at the last event time and had only
 and 99.9% at 50, 100, and 200 subjects, respectively. Rejection
 percentages have Monte Carlo standard errors of at most 1.6 points.
 
-We also reran the Table 1 design of @sisuma2022: an Exp(1) subject
-frailty, Weibull shape-1/2 cause-specific hazards for three causes,
-censoring at time 2, 100 or 200 subjects, and 500 datasets with 500
-bootstrap draws per cell. Under equal causes, the paper's bootstrap
-chi-square test rejected 5.8%–7.0% with unit weights (published 5.9%–6.7%)
-and 6.2%–7.0% with pooled-incidence weights (published 5.0%); the default
-jackknife F test rejected 4.6%–6.2%. Power did not reproduce. The printed
-design yields about 19 completed gaps per subject under the null and
-33–165 under the alternatives, and all methods rejected 99%–100% of
-alternatives, against 60%–90% published. The paper leaves two details open:
-its Equation 3.1 implies cumulative hazards $z(\lambda_l t)^\alpha$ rather
-than the printed $z\lambda_l t^\alpha$, and its report of estimated
-incidences summing above one implies the cause-specific denominator of
-`cause_weighting = "literal_eq15"`. Under either reading or both, null
-rejection stayed within 4.4%–7.0%, but power still rose much more steeply
-with $\lambda_2$ and with sample size than in the published table. With
-both readings, the unit-weight bootstrap test rejected only 28.0% and
-42.0% for $(2,3,4)$ at 100 and 200 subjects, against 81.7% and 90%
-published. We could not reproduce the published power under any reading
-we tried.
+A rerun of the Table 1 design of @sisuma2022 reproduced the published
+null rejection of their bootstrap test but not its power, under every
+reading of the design we tried; the technical supplement gives the details.
 
 ### Renewal diagnostics and regression models
 
@@ -655,9 +700,10 @@ reg_tab <- data.frame(
   Naive = pct(reg$zph_unweighted_naive),
   check.names = FALSE
 )
-# "simple" keeps each cell on one line; a long pipe-table row makes pandoc
-# wrap the columns.
-knitr::kable(reg_tab, format = "simple", align = "lrrrrrrrr")
+# PDF: one LaTeX float. HTML: "simple" keeps each cell on one line; a long
+# pipe-table row makes pandoc wrap the columns.
+knitr::kable(reg_tab, format = if (knitr::is_latex_output()) "latex" else "simple",
+             booktabs = TRUE, linesep = "", align = "lrrrrrrrr")
 ```
 
 The WC PH checks were slightly liberal under the PH null: rejection ranged
@@ -667,79 +713,16 @@ increase these rates, while naive `cox.zph` on the unweighted fit rejected
 83.0%–88.9%. Against a fading effect, the score process had greater power
 than the Schoenfeld checks.
 
-We also reran the published simulations of @huang2011check: 1,000 datasets
-per cell, 50 or 100 subjects, within-subject correlation from 0 to 0.75 and
-about 25% of subjects without a completed gap. The comparison is the
-@lin1993 check on first gaps only. Under the null, the functional-form check
-in `wc_cox_check()` rejected 4.3%–5.9% (published: 3.1%–6.3%), and the
-`wc_ph_test()` score process rejected 4.6%–7.2% (published: 4.1%–5.6%).
-Against the published non-proportional alternatives, our power was within
-0.7 percentage points of theirs on average. Against the functional-form
-alternatives, our power and the first-gap test's power were both higher than
-published, by 6.1 and 5.3 points with 50 subjects and by 2.0 and 2.4 points
-with 100. The gain over the first-gap test was close to the published gain:
-6.4 against 5.6 points with 50 subjects, and 8.2 against 8.6 with 100. The
-weighted Schoenfeld test was slightly liberal (5.7%–7.3%) but more powerful
-against a log-time effect (69.8%–96.0%, against 53.8%–92.0% for the score
-process). Naive `cox.zph` on all gaps lost size as within-subject correlation
-grew, from 6.3% to 33.6% with 50 subjects and from 5.5% to 37.8% with 100. The
-standardized functional-form check of @choi2024 gained power but rejected
-7.1%–8.9% under the null, so it is not the default. The global check was
-conservative (2.6%–4.7%).
-
-For the AFT check we moved Simulation Scenario 1 of @choi2024 to recurrent
-gaps: $\log T_{ij} = 4 - Z_i - \gamma Z_i^2 + \epsilon_{ij}$ with
-$Z_i \sim N(2, 1)$, standard normal errors split into subject and gap parts
-as above, follow-up scaled to each subject's median gap, 20% or 40% of
-subjects without an event, and 100 or 200 subjects (1,000 datasets per null
-cell, 400 per alternative, 200 refits per test). Under the AFT model the
-functional-form check rejected 5.2%–8.4%, and its standardized version
-2.3%–5.2%. The standardized version was the more powerful: 33.2%–72.8% at
-$\gamma = 0.2$ and 77.0%–98.5% at $\gamma = 0.4$, against 29.0%–59.5% and
-68.2%–96.8% for the same check on first gaps only, which is the check of
-@choi2024. The checks also separated the two models. When gaps followed a
-Cox model with a log-normal baseline, the AFT functional-form check rejected
-80.2%–97.2%, while `wc_cox_check()` rejected 5.5%–8.2% and `wc_ph_test()`
-5.0%–5.8%. Under the log-normal AFT null, `wc_ph_test()` rejected
-33.5%–84.8%. Two further alternatives gave weak signals. Gaps that lengthened
-with episode number were not detected (4.5%–9.8%); in this design the number
-of gaps does not depend on $Z$, so the averaged model still holds. When we
-let the number of gaps grow with $Z$ (follow-up scaled by
-$e^{0.5(Z_i - 2)}$, 400 datasets per cell), the same trend moved the all-gap
-estimate from $-1.00$ to between $-0.93$ and $-0.89$, while the first-gap
-estimate (`gaps = "first"`) stayed between $-1.01$ and $-1.00$. The residual
-checks still rejected only 1.0%–9.2%, close to their null rates of
-1.8%–8.6%. Comparing the all-gap and first-gap estimates, as
-@huang2011check suggest, was therefore the informative diagnostic, not the
-checks themselves. With a
-cure fraction that depended on $Z$ [@louzada2017], the AFT check rejected
-30.2%–47.8% and `wc_ph_test()` 97.8%–100%. The standardized global AFT check
-almost never rejected (0%–0.2% under the null), as @choi2024 also found for
-their standardized omnibus test.
-
-Finally, we moved the two-covariate design of @lee2019 to recurrent gaps,
-with only one covariate violating proportional hazards (100 or 200
-subjects, correlation 0 or 0.5, 30% of subjects without an event, 1,000
-datasets per cell). The `wc_ph_test()` score process rejected 5.4%–7.2% under
-the null and placed the violation on the right covariate. When the effect of
-$Z_1$ changed with $\log t$, it rejected for $Z_1$ in 88.7%–99.6% of datasets
-and for $Z_2$ in 5.7%–7.8%. When the effect of $Z_2$ vanished after
-$t = 0.7$, it rejected for $Z_2$ in 17.6%–34.0% and for $Z_1$ in 5.4%–7.2%.
-The first-gap check was less powerful (75.7%–97.9% and 10.6%–21.7%).
-Naive `cox.zph` rejected 14.6%–24.7% under the null with correlated gaps and
-attributed the second violation to $Z_1$ in 37.4%–41.3% of datasets.
-
-We also compared all-gap and first-gap coefficients with
-`wc_first_gap_test()` in an informative-gap-count design. Under exchangeable
-gaps ($\kappa=0$), 2,000 datasets per cell with 50–200 subjects and frailty
-correlation 0 or 0.5 gave jackknife rejection of 3.7%–5.5% for AFT and
-2.4%–4.4% for Cox; the optional multiplier chi-square reference rejected
-6.2%–8.2% for Cox. Under episode trends ($\kappa=0.2$ or $0.4$), 1,000
-datasets per cell gave greater AFT than Cox power, especially with frailty:
-at $\kappa=0.4$, correlation 0.5 and 200 subjects, rejection was 70.1%
-versus 22.8% (Monte Carlo SEs 1.4 and 1.3 percentage points). At 50
-subjects, jackknife power remained below 15% in every alternative cell;
-a non-significant result does not establish gap exchangeability.
+The technical supplement reports four further regression studies: a
+rerun of the @huang2011check simulations, in which the size and power of
+our Cox checks were close to or above the published values; the AFT checks in a
+recurrent-gap version of Scenario 1 of @choi2024; a two-covariate design
+after @lee2019, in which `wc_ph_test()` placed a proportional-hazards
+violation on the correct covariate; and `wc_first_gap_test()` under
+episode trends. One lesson matters in practice. When later gaps lengthen
+and the number of gaps depends on a covariate, the residual checks rarely
+reject, and comparing the all-gap and first-gap estimates
+[@huang2011check] is the informative diagnostic.
 
 ### Calibration of the rank tests
 
@@ -782,7 +765,7 @@ psg_tab <- data.frame(
   Shorter = mapply(psg_get, psg_rows$design, psg_rows$method, "shorter_bouts"),
   check.names = FALSE, row.names = NULL
 )
-knitr::kable(psg_tab, booktabs = TRUE, align = "llrrr")
+knitr::kable(psg_tab, booktabs = TRUE, linesep = "", align = "llrrr")
 ```
 
 Under the null, paired permutation rejected 5.16% for `rho = 0` and 5.03%
@@ -804,8 +787,8 @@ alternatives, illustrating the effect of ignoring pairing.
 
 A separate K-group design used 30, 45, and 60 subjects, 360–480
 minute windows, and 20,000 datasets per scenario. The chi-square
-Wald test rejected 6.775% under the null (95% binomial interval
-6.43%–7.13%); the ordered alternative gave 88.2% power (Monte Carlo
+Wald test rejected 6.8% under the null (95% binomial interval
+6.4%–7.1%); the ordered alternative gave 88.2% power (Monte Carlo
 SE 0.23 percentage points). That excess belongs to the chi-square reference; the
 calibrated references are compared below.
 
@@ -852,7 +835,7 @@ names(tab) <- c("Design", "Chi-square", "Jackknife df", "Permutation")
 tab <- tab[, c("Design", "Chi-square", "Jackknife df", "Permutation")]
 tab[, -1] <- round(tab[, -1], 1)
 rownames(tab) <- NULL
-knitr::kable(tab, booktabs = TRUE)
+knitr::kable(tab, booktabs = TRUE, linesep = "")
 ```
 
 In these designs with exchangeable arms, the jackknife reference rejected 4.8%–5.7%,
@@ -898,32 +881,17 @@ or windows differed between arms, `rho = 0` permutation reached 11.2%.
 Rounding gaps to discrete epochs did not worsen jackknife calibration:
 rejection was 4.7%–6.1% across the epoch null cells.
 
-We evaluated four other comparisons with 2,000 null and 1,000 alternative
-datasets per cell and 199 permutations where applicable (Monte Carlo SE at
-most 1.2 points under the null and 1.6 under alternatives). With three
-strata and treatment confounded by stratum, `wc_stratified_test()` rejected
-3.9%–4.8% under the null with its jackknife reference and 4.6%–5.4% with
-permutation; an unstratified `wc_logrank()` rejected 29.6%–99.8%.
-
-For four ordered groups, `wc_trend_test()` rejected 4.0%–5.7% under the null
-with its jackknife reference and 3.0%–4.8% against a U-shaped alternative,
-as expected for a monotone contrast. The `wc_logrank_k()` omnibus jackknife
-rejected 2.9%–5.3% without frailty and 6.6%–8.0% with frailty; its
-permutation reference rejected 4.8%–5.7% under these exchangeable nulls.
-
-For `wc_tost()`, the false equivalence rate at the tested margin was at
-most 5.8%; with 100 subjects per group, its jackknife declared equivalence
-in 49.5% of equal-distribution datasets without frailty and 16.0% with
-frailty. For `wc_interval_test()`, global null rejection was 4.2%–6.5%.
-Under a delayed effect, the familywise rate of falsely flagging times
-before the effect began was 3.2%–5.4%.
+The stratified, ordered-trend, equivalence and time-interval comparisons
+stayed close to their nominal level under exchangeable nulls with their
+default references, while the four-group omnibus `wc_logrank_k()` test
+with its jackknife reference again over-rejected under frailty. The technical supplement gives these results.
 
 In 2,000 datasets per cell with 499 subject-bootstrap draws, pointwise WC
 survival contrasts covered their targets in 92.3%–95.2% of datasets; the
 simultaneous contrast band covered all three times jointly in 92.2%–96.2%.
 WC restricted mean gap-time and quantile intervals covered in 91.8%–95.3%
 and 91.6%–95.2%, respectively (Monte Carlo SE at most 0.7 percentage
-points). With informative gap counts (`rho = 0.5`), pooled-gap PSH
+points). With informative gap counts (within-subject correlation 0.5), pooled-gap PSH
 intervals covered the WC marginal restricted mean in only 0.7%–60.1%
 and the WC marginal quantile in 1.5%–71.0% of datasets.
 
@@ -1100,15 +1068,15 @@ frailty-dependent terminal-event designs did not show this excess, but a
 death hazard depending on the current gap was not simulated. Joint models of recurrent and terminal
 events [@liu2004] address this, at the cost of a frailty model.
 
-In a pilot with the same conditional gap generator in both arms,
-different recording-window lengths plus time-of-night drift changed
-the observed marginal gap distribution. A 1,000-dataset check with the
-chi-square reference rejected 42.5% (Monte Carlo SE 1.56 percentage
+Unequal recording windows matter only together with drift. In a
+separate 1,000-dataset decomposition with the same conditional gap
+generator in both arms, unequal windows plus time-of-night drift led the
+chi-square reference to reject 42.5% (Monte Carlo SE 1.56 percentage
 points); removing drift while retaining unequal windows gave 4.9% (0.68),
 and equalizing windows while retaining drift gave 5.1% (0.70). The 42.5%
-result is a warning about the
-observation regime, not a type-I error estimate under equal marginal
-curves.
+and the 98.3%–100% reported with the Newcastle example come from
+different generators; both describe the observation regime, not type-I
+error under equal marginal curves.
 
 The jackknife reference reduces the small-sample excess of the
 Luo–Huang test in the designs above, but `rho = 0` can still over-reject
@@ -1117,12 +1085,58 @@ exchangeable groups for finite-sample calibration; a small arm with much
 larger frailty spread can defeat both `rho = 0` references. The `rho = 1`
 jackknife held its level across the null designs we examined. We mapped
 size over subject and gap counts (@tbl-null-grid), frailty spread, and
-observation windows.
-The Zhao printed Equation 6 and
-pooled-risk variance conventions require separate validation.
-The Newcastle example uses data-defined windows and pooled diagnoses. A
-future analysis can extend the RCIF input to identify the origin state of
-each bout, enabling state-specific recurrent competing-risk questions.
+observation windows. @tbl-recommendations collects the resulting advice.
+
+```{r}
+#| label: tbl-recommendations
+#| tbl-cap: "Suggested analyses, based on the simulations reported here."
+#| echo: false
+rec_tab <- data.frame(
+  Situation = c("Two or more groups, few subjects",
+                "Between-subject frailty likely",
+                "Groups exchangeable under the null",
+                "Effect shape unknown or curves may cross",
+                "Groups may differ in frailty spread",
+                "Unequal recording windows",
+                "Several nights per subject",
+                "Covariate effects",
+                "Cause of the gap-ending event"),
+  Suggestion = c("Luo–Huang test, jackknife df reference; report the effective df",
+                 "rho = 1 with the jackknife reference",
+                 "Studentized permutation reference",
+                 "Pre-specified MaxCombo; report the WC curves",
+                 "Integrated rather than supremum contrasts",
+                 "Compare window lengths; common-window sensitivity analysis",
+                 "Keep all nights in one subject history",
+                 "WC-weighted Cox or AFT with checks; compare first-gap fits",
+                 "ss_rcif() with shared weighting; pre-specify tau"))
+knitr::kable(rec_tab, booktabs = TRUE, linesep = "",
+             align = if (knitr::is_latex_output()) paste0(">{\\raggedright\\arraybackslash}p{", c("5.6", "9"), "cm}"))
+```
+
+Taken together, the simulations cover more designs than the method papers
+the package builds on, including PSG-shaped generators, frailty and
+observation-window departures, dropout and terminal events, and reruns of
+published designs, and every study can be rerun from the replication
+materials. Two published simulation results did not reproduce: the power
+in Table 3 of @zhao2020 and in Table 1 of @sisuma2022 (technical
+supplement). Both may reflect design details the papers leave open. The
+Newcastle example uses data-defined windows and pooled diagnoses.
+
+Several extensions would build on this work. First, terminal events and
+dropout that depend on the current gap call for weighting or joint
+modelling combined with subject-level WC weights. Second, the WC
+estimators assume baseline covariates; time-varying covariates such as
+time of night or the preceding sleep stage would need a conditional or
+weighted formulation. Third, the `rho = 0` references remain liberal under
+frailty with few subjects, so other small-sample corrections, such as a
+studentized wild bootstrap over subjects, deserve study. Fourth, extending
+the RCIF input to record the origin state of each bout would allow
+state-specific recurrent competing-risk analyses of sleep architecture.
+Fifth, simulation-based sample-size calculations could reuse the package's
+generators. Finally, large sleep cohorts with thousands of nights would test
+the computational scaling of the permutation references, whose cost grows
+roughly quadratically in subject count.
 
 ## Computational details
 

@@ -38,14 +38,14 @@ r() { echo "+ $*"; "$@"; }
 study() {
   case "$1" in
 
-  ## ---------------------------------------------------------------- Table 2
+  ## ---------------------------------------------------------------- Table 3
   regression)  # WC-weighted Cox and PH checks. Local, 14 cores: 18 + 85 min.
     # The core count is part of the stored file name, so pass 14.
     r Rscript data-raw/wc-regression-validation/simulate.R 2000 60 999 14
     r Rscript data-raw/wc-regression-validation/simulate.R 2000 120 999 14
     ;;
 
-  ## ---------------------------------------------------------------- Table 3
+  ## ---------------------------------------------------------------- Table 4
   psg)  # PSG-shaped two-arm and paired designs. Cluster, 6,000 one-core tasks.
     need_sbatch "$1"
     hpc --array=1-6000%100 data-raw/psg-validation-simulations.sbatch
@@ -58,7 +58,7 @@ study() {
     r Rscript data-raw/wc-logrank-k-validation-aggregate.R
     ;;
 
-  ## ---------------------------------------------------------------- Table 4
+  ## ---------------------------------------------------------------- Table 5
   k-diagnostics)  # K = 3 rows. Cluster, 6 one-core tasks, est. 1-4 h each.
     need_sbatch "$1"
     hpc --array=1-6%6 data-raw/wc-logrank-k-diagnostics/simulation.sbatch
@@ -76,7 +76,7 @@ study() {
     r Rscript data-raw/wc-logrank-power/aggregate.R
     ;;
 
-  ## ---------------------------------------------------------------- Table 5
+  ## ---------------------------------------------------------------- Table 6
   crossing)  # Crossing and delayed effects. Cluster, 18 cells x 8 cores.
     # Cells 17-18 (n = 100, delayed) need more cores/time.
     need_sbatch "$1"
@@ -86,7 +86,7 @@ study() {
     r Rscript data-raw/wc-logrank-crossing/simulate.R 1000 999 1   # combine cells/
     ;;
 
-  ## ---------------------------------------------------------------- Table 6
+  ## ---------------------------------------------------------------- Table 7
   null-grid)  # Subjects x gaps null grid. Cluster, 15 cells x 8 cores, est. <= 2 h.
     need_sbatch "$1"
     hpc data-raw/wc-logrank-null-grid/simulation.sbatch

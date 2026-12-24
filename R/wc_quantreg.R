@@ -270,7 +270,7 @@ print.wc_quantreg <- function(x, digits = max(3L, getOption("digits") - 3L),
       "weights)\n", sep = "")
   cat("Response:", if (x$log_gap) "log(gap)" else "gap", "  Subjects:",
       x$n_subjects, "  Used gaps:", x$n_gaps, "\n")
-  tab <- tidy.wc_quantreg(x)
+  tab <- .fmt_p_cols(tidy.wc_quantreg(x), digits)
   print(tab, digits = digits, row.names = FALSE)
   if (!is.null(x$std.error)) {
     cat("Subject bootstrap: B =", x$B, if (x$B_failed) {

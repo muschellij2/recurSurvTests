@@ -465,7 +465,7 @@ print.wc_compare_test <- function(x, ...) {
   if (!is.null(x$nu) && is.finite(x$nu)) {
     cat("Effective df (nu_hat): ", format(signif(x$nu, 4)), "\n", sep = "")
   }
-  cat("p-value: ", format.pval(x$p.value, digits = 4), "\n", sep = "")
+  cat("p-value: ", .fmt_p(x$p.value, 4), "\n", sep = "")
   invisible(x)
 }
 

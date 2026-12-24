@@ -409,3 +409,22 @@
     invokeRestart("muffleWarning")
   })
 }
+
+#' Format p-values for printing: below 0.001 as "<0.001", otherwise
+#' `digits` significant digits in fixed notation.
+#' @noRd
+.fmt_p <- function(p, digits = 3L) {
+  p <- as.numeric(p)
+  out <- trimws(formatC(p, digits = max(1L, as.integer(digits)), format = "fg"))
+  out[!is.na(p) & p < 0.001] <- "<0.001"
+  out[is.na(p)] <- "NA"
+  out
+}
+
+#' Replace p-value columns of a table by formatted text (see `.fmt_p()`).
+#' @noRd
+.fmt_p_cols <- function(tab, digits = 3L) {
+  tab <- as.data.frame(tab, check.names = FALSE, stringsAsFactors = FALSE)
+  for (j in grep("^p[._]value$", names(tab))) tab[[j]] <- .fmt_p(tab[[j]], digits)
+  tab
+}

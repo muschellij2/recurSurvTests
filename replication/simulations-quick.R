@@ -1,15 +1,15 @@
 # Reduced replication of the main simulation tables, for a regular PC.
 #
-# The full simulations behind Tables 2-6 and the in-text simulation results
+# The full simulations behind Tables 3-7 and the in-text simulation results
 # took many core-hours on a Slurm cluster (see replication/README.md and
 # replication/run-simulations.sh). This script reruns the designs behind
-# Tables 2, 4 and 6 with fewer replicates and resamples, using the same
+# Tables 3, 5 and 7 with fewer replicates and resamples, using the same
 # simulation scripts and seeds, and compares each estimate with the stored
 # full-run value in Monte Carlo standard errors. These studies seed each
 # replicate, so the reduced run regenerates the full run's first datasets:
 # the reduced estimate is a subset mean of the full one, and the standard
 # error of their difference is sqrt(p (1 - p) (1/n - 1/N)) for n reduced and
-# N full replicates. Table 5 (crossing effects, about 20 core-seconds per dataset)
+# N full replicates. Table 6 (crossing effects, about 20 core-seconds per dataset)
 # is left to `bash replication/run-simulations.sh crossing`.
 #
 # Run time: about 26 minutes on 4 cores (Intel i9-9980HK laptop).
@@ -35,12 +35,12 @@ n_of <- function(x) max(20L, as.integer(round(x * scale)))
 ## ---------------------------------------------------------------------------
 ## Reduced settings (full-run values in comments)
 ## ---------------------------------------------------------------------------
-R_GRID <- n_of(400)  # Table 6: 2,000 datasets, 999 permutations
+R_GRID <- n_of(400)  # Table 7: 2,000 datasets, 999 permutations
 B_GRID <- 199L
 GRID_CELLS <- 1:10   # the 20- and 200-gap columns; the 2,000-gap column is slow
-R_REG <- n_of(500)   # Table 2: 2,000 datasets, 999 multiplier draws, n = 60 and 120
+R_REG <- n_of(500)   # Table 3: 2,000 datasets, 999 multiplier draws, n = 60 and 120
 B_REG <- 199L
-R_CMP <- n_of(1000)  # Table 4 two-group rows: 5,000 datasets, 999 permutations
+R_CMP <- n_of(1000)  # Table 5 two-group rows: 5,000 datasets, 999 permutations
 B_CMP <- 199L
 CMP_CELLS <- c("null_7v21", "bf_7v21_reversed")
 
@@ -99,9 +99,9 @@ timing <- c()
 all_z <- c()
 
 ## ---------------------------------------------------------------------------
-## Table 6: null grid, rho = 0 (chi-square / jackknife df / permutation)
+## Table 7: null grid, rho = 0 (chi-square / jackknife df / permutation)
 ## ---------------------------------------------------------------------------
-cat("\nTable 6 designs\n")
+cat("\nTable 7 designs\n")
 for (k in GRID_CELLS) {
   timing[paste0("grid", k)] <- run(
     "data-raw/wc-logrank-null-grid/simulate.R",
@@ -115,21 +115,21 @@ g <- merge(g_new[g_new$rho == 0, ], g_old[g_old$rho == 0, ],
            by = c("n_total", "m_target"), suffixes = c("", ".full"))
 for (m in c("asymptotic", "jackknife", "permutation")) {
   all_z <- c(all_z, compare_pct(
-    paste("Table 6,", m), g[c("n_total", "m_target")],
+    paste("Table 7,", m), g[c("n_total", "m_target")],
     g[[paste0(m, "_pct")]], g[[paste0(m, "_pct.full")]], R_GRID, 2000))
 }
 
 ## ---------------------------------------------------------------------------
-## Table 2: WC-weighted Cox estimates and PH checks, n = 60
+## Table 3: WC-weighted Cox estimates and PH checks, n = 60
 ## ---------------------------------------------------------------------------
-cat("\nTable 2 designs (n = 60)\n")
+cat("\nTable 3 designs (n = 60)\n")
 timing["regression"] <- run("data-raw/wc-regression-validation/simulate.R",
                             c(R_REG, 60, B_REG, cores))
 r_new <- read.csv(file.path(work, sprintf(
   "data-raw/wc-regression-validation/results-%d-60-%d-%d-summary.csv", R_REG, B_REG, cores)))
 r_old <- read.csv(file.path(repo, "data-raw/wc-regression-validation/results-2000-60-999-14-summary.csv"))
 rr <- merge(r_new, r_old, by = "design", suffixes = c("", ".full"))
-cat("\nTable 2, mean WC estimate (SD) and Wald coverage\n")
+cat("\nTable 3, mean WC estimate (SD) and Wald coverage\n")
 print(data.frame(design = rr$design,
                  stored = sprintf("%.2f (%.2f)", rr$mean_beta_wc.full, rr$sd_beta_wc.full),
                  reduced = sprintf("%.2f (%.2f)", rr$mean_beta_wc, rr$sd_beta_wc),
@@ -139,15 +139,15 @@ print(data.frame(design = rr$design,
                  cover_reduced = 100 * rr$wald_cover_wc), row.names = FALSE)
 pct_of <- function(x) as.numeric(sub(" \\(.*", "", x))
 for (m in c("score_proc_gauss", "schoen_km", "zph_unweighted_naive")) {
-  all_z <- c(all_z, compare_pct(paste("Table 2,", m), rr["design"],
+  all_z <- c(all_z, compare_pct(paste("Table 3,", m), rr["design"],
                                 pct_of(rr[[m]]), pct_of(rr[[paste0(m, ".full")]]),
                                 R_REG, 2000))
 }
 
 ## ---------------------------------------------------------------------------
-## Table 4: two-group rows (chi-square / jackknife df / permutation)
+## Table 5: two-group rows (chi-square / jackknife df / permutation)
 ## ---------------------------------------------------------------------------
-cat("\nTable 4 designs\n")
+cat("\nTable 5 designs\n")
 for (cl in CMP_CELLS) {
   # One cell per process, as on the cluster (the seed depends on it).
   timing[cl] <- run("data-raw/wc-compare-validation/simulate.R", env = c(
@@ -160,7 +160,7 @@ for (cl in CMP_CELLS) {
                               paste0(cl, "-summary.csv")))
   vv <- merge(v_new, v_old, by = c("cell", "method"), suffixes = c("", ".full"))
   vv <- vv[vv$method %in% c("lh_hc0", "lh_jk", "lh_perm"), ]
-  all_z <- c(all_z, compare_pct(paste("Table 4,", cl), vv["method"],
+  all_z <- c(all_z, compare_pct(paste("Table 5,", cl), vv["method"],
                                 vv$reject_pct, vv$reject_pct.full, R_CMP, 5000))
 }
 

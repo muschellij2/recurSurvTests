@@ -55,6 +55,20 @@ them, and do not reintroduce the wording they replaced.
   the trace checks the Newcastle description (now 476 claims) and no longer
   claims to cover table cells; `simulations-quick.R` z uses the nested-subset
   SE sqrt(p(1 − p)(1/n − 1/N)).
+- 2026-12-24 (referee-style revision): title is now "Estimation and
+  Inference for Recurrent Gap Times in R". New Table 1 (functions) and
+  Table 8 (recommendations), so later tables shift by one (README and
+  quick script renumbered). Moved to the supplement's "Extended simulation
+  results": the Sisuma–Sankaran rerun, the Huang et al. (2011) rerun, the
+  AFT-check, two-covariate PH and first-gap studies, and the other
+  comparison tests; the main text keeps short summaries. The trace reads
+  the supplement too (lines reported as S<n>; 480 claims). Newcastle example
+  now uses `rho = 1` (frailty diagnostics reject), with `rho = 0` in the
+  text. Print-only lines were removed from visible chunks (values are in the
+  prose); setup sets `digits = 4`; no scientific notation in prose. Notation:
+  first-gap trend is eta (kappa stays kurtosis); CI coverage uses
+  "within-subject correlation", not rho. Discussion gained the
+  recommendations table, a light breadth statement and future work.
 
 **Manuscript (`vignettes/jss-manuscript.qmd`), on top of Codex's edits**
 
