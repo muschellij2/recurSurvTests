@@ -20,9 +20,10 @@ archive built from it by `replication/build-archive.sh`.
 
 ## Software
 
-- R (4.4.0 used; R ≥ 4.1 expected to work) and `recurSurvTests` 0.1.1, from
-  CRAN or the source tarball: `install.packages("recurSurvTests")`. Version
-  0.1.0 also works; see note 7.
+- R (4.4.0 used; R ≥ 4.1 expected to work) and `recurSurvTests` 0.1.1.
+  Install it from the archive root with `R CMD INSTALL .` (or, once 0.1.1 is
+  on CRAN, `install.packages("recurSurvTests")`). Version 0.1.0 from CRAN
+  also works; see note 7.
 - `replication.R`: `knitr` and `survival`. `replication.html` also needs
   `rmarkdown` and pandoc.
 - Simulations: `pkgload` (the simulation scripts load the package from

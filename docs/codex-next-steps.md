@@ -82,6 +82,16 @@ them, and do not reintroduce the wording they replaced.
   software compares estimands with reda/mets and names what the package does
   not do. README says 480 claims and that only p-value display differs from
   CRAN 0.1.0.
+- 2026-12-31 (review 3, `docs/jss-review-codex-3.md`): the archive now
+  carries `docs/zhao-validation/input-manifest.csv` and `report.md`, and the
+  supplement renders from a fresh extraction. Supplement paths sit on their
+  own sub-bullet lines; Zhao Tables 3–4 use heterogeneity panel headings in
+  place of a column so they fit the text width. Table 8 separates two-group
+  (permutation when exchangeable; rho = 1 jackknife under frailty), rho = 0
+  default, and K-group (permutation; jackknife over-rejected under frailty)
+  advice. Manuscript says the 0.1.1 source accompanies the replication
+  materials; README installs it with `R CMD INSTALL .`. K-group test is
+  described as this package's extension of Luo–Huang.
 
 **Manuscript (`vignettes/jss-manuscript.qmd`), on top of Codex's edits**
 

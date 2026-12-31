@@ -1305,11 +1305,11 @@ functions with pseudo-score tests, and \pkg{mets} provides log-rank-type
 tests for marginal means, including settings with terminal events. These
 answer ``how many events by time \(t\)'', whereas the functions here
 answer ``how long is a typical gap'' or ``which cause ends it''. The
-present package adds the Luo--Huang \(K\)-group tests with small-sample
-references, WC-weighted regression, and recurrent cause-specific
-incidence. It does not estimate mean cumulative functions or fit joint
-frailty models, for which \pkg{reda}, \pkg{mets} or \pkg{frailtypack}
-\citep{frailtypack} are better suited.
+present package adds a \(K\)-group extension of the Luo--Huang score
+test, small-sample references, WC-weighted regression, and recurrent
+cause-specific incidence. It does not estimate mean cumulative functions
+or fit joint frailty models, for which \pkg{reda}, \pkg{mets} or
+\pkg{frailtypack} \citep{frailtypack} are better suited.
 
 \section{Discussion and limitations}\label{discussion-and-limitations}
 
@@ -1356,9 +1356,10 @@ resulting advice.
 \toprule
 Situation & Suggestion\\
 \midrule
-Two or more groups, few subjects & Luo–Huang test, jackknife df reference; report the effective df and check frailty, since rho = 0 can over-reject\\
-Between-subject frailty likely & rho = 1 with the jackknife reference\\
-Groups exchangeable under the null & Studentized permutation reference (requires exchangeability)\\
+Two groups, exchangeable under the null & Studentized permutation reference, especially with few subjects per arm\\
+Two groups, frailty likely or arms unequal & rho = 1 with the jackknife df reference; report the effective df\\
+Default rho = 0 analysis & Jackknife df reference; check the effective df and frailty, since rho = 0 can over-reject\\
+Three or more groups & Permutation reference when groups are exchangeable; the jackknife over-rejected under frailty\\
 Effect shape unknown or curves may cross & Pre-specified MaxCombo; Cramér–von Mises as sensitivity analysis for late crossing; report the WC curves\\
 Groups may differ in frailty spread & Integrated rather than supremum contrasts\\
 Unequal recording windows & Compare window lengths; common-window sensitivity analysis\\
@@ -1421,9 +1422,10 @@ reference checks, and source manifests are in the technical supplement.
 
 The results in this paper were obtained using \proglang{R} 4.4.0 with
 \pkg{recurSurvTests} 0.1.1 and \pkg{survival} 3.8-3 \citep{survival}.
-\proglang{R} itself and all packages used are available from the
+\proglang{R} itself and the other packages used are available from the
 Comprehensive \proglang{R} Archive Network (CRAN) at
-\url{https://CRAN.R-project.org/}. The replication materials contain
+\url{https://CRAN.R-project.org/}; the \pkg{recurSurvTests} 0.1.1 source
+accompanies the replication materials. The replication materials contain
 three scripts. \texttt{replication.R} runs every example, writes every
 table and figure from the stored simulation summaries, and checks the
 numbers stated in the text against them, in about a minute.

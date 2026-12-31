@@ -29,6 +29,8 @@ mkdir -p "$stage"
   git ls-files DESCRIPTION NAMESPACE LICENSE NEWS.md README.md R man data inst tests
   git ls-files data-raw | grep -vE '\.rds$|^data-raw/slurm-logs/'
   echo docs/zhao-validation/comparison.csv
+  echo docs/zhao-validation/input-manifest.csv
+  echo docs/zhao-validation/report.md
   git ls-files vignettes/jss-manuscript.qmd vignettes/jss-supplement.qmd \
     vignettes/references.bib vignettes/manuscript-helpers.R vignettes/_extensions
   git ls-files --cached --others --exclude-standard replication
