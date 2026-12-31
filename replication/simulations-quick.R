@@ -12,7 +12,7 @@
 # N full replicates. Table 6 (crossing effects, about 20 core-seconds per dataset)
 # is left to `bash replication/run-simulations.sh crossing`.
 #
-# Run time: about 26 minutes on 4 cores (Intel i9-9980HK laptop).
+# Run time: about 16 minutes on 4 cores (Intel i9-9980HK laptop).
 #
 # Run from the root of the recurSurvTests source repository:
 #   Rscript replication/simulations-quick.R [cores] [scale]

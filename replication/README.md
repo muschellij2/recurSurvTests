@@ -13,15 +13,16 @@ archive built from it by `replication/build-archive.sh`.
 |---|---|---|
 | `replication.R` | The single replication script. Runs every code example in the paper, writes Figures 1–2 to `replication/output/`, prints Tables 1–8 and the numbers computed in the text, then checks the numbers stated in the text against the stored simulation results, and ends with `sessionInfo()`. | about 1 minute |
 | `replication.html` | Output of `replication.R` (made with `knitr::spin` via `rmarkdown::render`), for comparison with the paper. | |
-| `simulations-quick.R` | Reduced rerun of the simulations behind Tables 3, 5 and 7 with fewer replicates, compared with the stored full runs in Monte Carlo standard errors. | about 26 minutes on 4 cores |
+| `simulations-quick.R` | Reduced rerun of the simulations behind Tables 3, 5 and 7 with fewer replicates, compared with the stored full runs in Monte Carlo standard errors. | about 16 minutes on 4 cores |
 | `run-simulations.sh` | The full simulations, one named study at a time, with the exact settings that produced the stored results. | many core-hours; see below |
 | `make-replication-script.R` | Regenerates `replication.R` from the manuscript source (`knitr::purl`). | seconds |
 | `build-archive.sh` | Builds the replication archive (scripts and summary results, without raw replicate files). | seconds |
 
 ## Software
 
-- R (4.4.0 used; R ≥ 4.1 expected to work) and `recurSurvTests` 0.1.0, from
-  CRAN or the source tarball: `install.packages("recurSurvTests")`.
+- R (4.4.0 used; R ≥ 4.1 expected to work) and `recurSurvTests` 0.1.1, from
+  CRAN or the source tarball: `install.packages("recurSurvTests")`. Version
+  0.1.0 also works; see note 7.
 - `replication.R`: `knitr` and `survival`. `replication.html` also needs
   `rmarkdown` and pandoc.
 - Simulations: `pkgload` (the simulation scripts load the package from
@@ -46,7 +47,7 @@ in `data-raw/`. The final step (`data-raw/trace-manuscript-numbers.R`)
 checks all 480 numerical claims in the manuscript and supplement against those summaries and
 the example output; it prints "All claims match their sources" on success.
 
-## 2. Reduced simulations (about 26 minutes on 4 cores)
+## 2. Reduced simulations (about 16 minutes on 4 cores)
 
 ```sh
 Rscript replication/simulations-quick.R 4      # 4 cores
@@ -145,8 +146,8 @@ once per Slurm task and depend on the task split in `run-simulations.sh`.
    summaries the paper uses.
 6. Figure 2 reports wall-clock times on the laptop above; other machines
    give different times.
-7. The paper was rendered with the development version, whose print methods
-   show p-values below 0.001 as `<0.001`. recurSurvTests 0.1.0 prints the
+7. The paper was rendered with recurSurvTests 0.1.1, whose print methods
+   show p-values below 0.001 as `<0.001`. Version 0.1.0 prints the
    same values in R's default format (for example, `2.08e-13` in the AFT
    example). The numerical results are the same; only the display differs.
 
