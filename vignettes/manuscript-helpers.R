@@ -3,6 +3,20 @@ manuscript_zhao <- function(root, input = Sys.getenv("ZHAO_RESULTS_DIR", "data-r
   if (!grepl("^(/|[A-Za-z]:)", input)) input <- file.path(root, input)
   reference <- file.path(root, "data-raw/zhao-2020-published-tables.csv")
   files <- sort(list.files(input, pattern = "^zhao-2020-table-simulations.*[.]rds$", full.names = TRUE))
+  # The per-task .rds files are not tracked. Without them, the default input
+  # falls back to the tracked summary docs/zhao-validation/comparison.csv,
+  # written by data-raw/zhao-2020-validation-report.R from the same 120 files
+  # (their MD5 sums are in docs/zhao-validation/input-manifest.csv).
+  summary_csv <- file.path(root, "docs/zhao-validation/comparison.csv")
+  use_summary <- !length(files) && identical(Sys.getenv("ZHAO_RESULTS_DIR"), "") &&
+    identical(input, file.path(root, "data-raw/zhao-2020-table-simulations")) &&
+    file.exists(summary_csv)
+  if (use_summary) {
+    d <- read.csv(summary_csv, stringsAsFactors = FALSE)
+    attr(d, "input_manifest") <- read.csv(file.path(root, "docs/zhao-validation/input-manifest.csv"),
+      stringsAsFactors = FALSE)[c("file", "md5")]
+    return(d)
+  }
   if (length(files)) {
     env <- new.env(parent = globalenv())
     sys.source(file.path(root, "data-raw/zhao-2020-validation-report.R"), envir = env)

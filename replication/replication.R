@@ -460,15 +460,15 @@ rec_tab <- data.frame(
                 "Several nights per subject",
                 "Covariate effects",
                 "Cause of the gap-ending event"),
-  Suggestion = c("Luo–Huang test, jackknife df reference; report the effective df",
+  Suggestion = c("Luo–Huang test, jackknife df reference; report the effective df and check frailty, since rho = 0 can over-reject",
                  "rho = 1 with the jackknife reference",
-                 "Studentized permutation reference",
-                 "Pre-specified MaxCombo; report the WC curves",
+                 "Studentized permutation reference (requires exchangeability)",
+                 "Pre-specified MaxCombo; Cramér–von Mises as sensitivity analysis for late crossing; report the WC curves",
                  "Integrated rather than supremum contrasts",
                  "Compare window lengths; common-window sensitivity analysis",
                  "Keep all nights in one subject history",
                  "WC-weighted Cox or AFT with checks; compare first-gap fits",
-                 "ss_rcif() with shared weighting; pre-specify tau"))
+                 "ss_rcif() with shared weighting; for the equal-cause test, pre-specify tau"))
 print_table(rec_tab, booktabs = TRUE, linesep = "",
              align = if (knitr::is_latex_output()) paste0(">{\\raggedright\\arraybackslash}p{", c("5.6", "9"), "cm}"))
 

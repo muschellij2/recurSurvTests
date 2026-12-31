@@ -39,10 +39,11 @@ Rscript replication/replication.R
 Rscript -e 'rmarkdown::render("replication/replication.R", knit_root_dir = getwd())'
 ```
 
-Code examples use fixed seeds and reproduce the printed output exactly.
+Code examples use fixed seeds and reproduce the numerical results; printed
+p-value formatting depends on the installed package version (note 7).
 Tables 3–7 and Figure 2 are built from stored summaries of the simulations
 in `data-raw/`. The final step (`data-raw/trace-manuscript-numbers.R`)
-checks all 473 numerical claims in the text against those summaries and
+checks all 480 numerical claims in the manuscript and supplement against those summaries and
 the example output; it prints "All claims match their sources" on success.
 
 ## 2. Reduced simulations (about 26 minutes on 4 cores)
@@ -147,7 +148,7 @@ once per Slurm task and depend on the task split in `run-simulations.sh`.
 7. The paper was rendered with the development version, whose print methods
    show p-values below 0.001 as `<0.001`. recurSurvTests 0.1.0 prints the
    same values in R's default format (for example, `2.08e-13` in the AFT
-   example); every number is identical.
+   example). The numerical results are the same; only the display differs.
 
 ## Manuscript
 

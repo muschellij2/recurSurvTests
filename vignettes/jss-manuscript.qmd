@@ -1047,12 +1047,21 @@ arms ($\alpha = 1$) left the size at 5.3%–6.0%.
 
 ## Related software
 
-[survrec]{.pkg} provides WC and PSH estimators [@survrec].
-[newTestSurvRec]{.pkg} provides recurrent-curve tests, but its
-`Dif.Surv.Rec()` pathway uses a PSH-style fit and event-time
-variance rather than Zhao's WC subject residuals [@newtestsurvrec].
-[reda]{.pkg} [@reda] and [mets]{.pkg} [@mets] address calendar-time mean cumulative
-functions. Their tests complement the gap-time and RCIF functions here.
+[survrec]{.pkg} provides WC and PSH estimators [@survrec]; the supplement
+compares our curves with it. [newTestSurvRec]{.pkg} adds two-sample
+recurrent-curve tests, but its `Dif.Surv.Rec()` pathway uses a PSH-style
+fit and event-time variance rather than WC subject residuals
+[@newtestsurvrec]. [reda]{.pkg} [@reda] and [mets]{.pkg} [@mets] address a
+different estimand, the calendar-time mean cumulative function:
+`reda::mcfDiff()` compares mean functions with pseudo-score tests, and
+[mets]{.pkg} provides log-rank-type tests for marginal means, including
+settings with terminal events. These answer "how many events by time $t$",
+whereas the functions here answer "how long is a typical gap" or "which
+cause ends it". The present package adds the Luo–Huang $K$-group tests
+with small-sample references, WC-weighted regression, and recurrent
+cause-specific incidence. It does not estimate mean cumulative functions
+or fit joint frailty models, for which [reda]{.pkg}, [mets]{.pkg} or
+[frailtypack]{.pkg} [@frailtypack] are better suited.
 
 ## Discussion and limitations
 
@@ -1068,7 +1077,8 @@ frailty-dependent terminal-event designs did not show this excess, but a
 death hazard depending on the current gap was not simulated. Joint models of recurrent and terminal
 events [@liu2004] address this, at the cost of a frailty model.
 
-Unequal recording windows matter only together with drift. In a
+In our decomposition, unequal recording windows increased rejection only
+when combined with time-of-night drift. In a
 separate 1,000-dataset decomposition with the same conditional gap
 generator in both arms, unequal windows plus time-of-night drift led the
 chi-square reference to reject 42.5% (Monte Carlo SE 1.56 percentage
@@ -1089,6 +1099,7 @@ observation windows. @tbl-recommendations collects the resulting advice.
 
 ```{r}
 #| label: tbl-recommendations
+#| tbl-pos: "H"
 #| tbl-cap: "Suggested analyses, based on the simulations reported here."
 #| echo: false
 rec_tab <- data.frame(
@@ -1101,40 +1112,41 @@ rec_tab <- data.frame(
                 "Several nights per subject",
                 "Covariate effects",
                 "Cause of the gap-ending event"),
-  Suggestion = c("Luo–Huang test, jackknife df reference; report the effective df",
+  Suggestion = c("Luo–Huang test, jackknife df reference; report the effective df and check frailty, since rho = 0 can over-reject",
                  "rho = 1 with the jackknife reference",
-                 "Studentized permutation reference",
-                 "Pre-specified MaxCombo; report the WC curves",
+                 "Studentized permutation reference (requires exchangeability)",
+                 "Pre-specified MaxCombo; Cramér–von Mises as sensitivity analysis for late crossing; report the WC curves",
                  "Integrated rather than supremum contrasts",
                  "Compare window lengths; common-window sensitivity analysis",
                  "Keep all nights in one subject history",
                  "WC-weighted Cox or AFT with checks; compare first-gap fits",
-                 "ss_rcif() with shared weighting; pre-specify tau"))
+                 "ss_rcif() with shared weighting; for the equal-cause test, pre-specify tau"))
 knitr::kable(rec_tab, booktabs = TRUE, linesep = "",
              align = if (knitr::is_latex_output()) paste0(">{\\raggedright\\arraybackslash}p{", c("5.6", "9"), "cm}"))
 ```
 
-Taken together, the simulations cover more designs than the method papers
-the package builds on, including PSG-shaped generators, frailty and
-observation-window departures, dropout and terminal events, and reruns of
-published designs, and every study can be rerun from the replication
-materials. Two published simulation results did not reproduce: the power
+Beyond reruns of selected published designs, our studies examine
+PSG-shaped gaps, frailty and observation-window departures, and informative
+dropout and terminal events, which complement the designs in the
+source papers. The replication materials provide the drivers, seeds and stored
+summaries; full reruns require the computing resources described in their
+README. Two published simulation results did not reproduce: the power
 in Table 3 of @zhao2020 and in Table 1 of @sisuma2022 (technical
 supplement). Both may reflect design details the papers leave open. The
 Newcastle example uses data-defined windows and pooled diagnoses.
 
 Several extensions would build on this work. First, terminal events and
 dropout that depend on the current gap call for weighting or joint
-modelling combined with subject-level WC weights. Second, the WC
-estimators assume baseline covariates; time-varying covariates such as
+modelling combined with subject-level WC weights. Second, the WC-weighted
+regression functions here use baseline covariates; time-varying covariates such as
 time of night or the preceding sleep stage would need a conditional or
 weighted formulation. Third, the `rho = 0` references remain liberal under
 frailty with few subjects, so other small-sample corrections, such as a
 studentized wild bootstrap over subjects, deserve study. Fourth, extending
 the RCIF input to record the origin state of each bout would allow
 state-specific recurrent competing-risk analyses of sleep architecture.
-Fifth, simulation-based sample-size calculations could reuse the package's
-generators. Finally, large sleep cohorts with thousands of nights would test
+Fifth, simulation-based sample-size calculations could reuse the replication
+generators. Finally, sleep cohorts with thousands of subjects and many recorded gaps would test
 the computational scaling of the permutation references, whose cost grows
 roughly quadratically in subject count.
 

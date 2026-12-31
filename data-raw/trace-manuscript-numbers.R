@@ -1252,7 +1252,7 @@ add("1.3 percentage points). The latter analysis", "1.3",
 
 res <- do.call(rbind, claims)
 res$problem <- !res$match | !res$tracked
-cat(sprintf("Checked %d claims (%d distinct manuscript lines).\n", nrow(res),
+cat(sprintf("Checked %d claims (%d distinct source lines across the manuscript and supplement).\n", nrow(res),
             length(unique(unlist(strsplit(na.omit(res$line), ","))))))
 if (any(!res$tracked)) {
   cat("\nSources not tracked by git:\n")

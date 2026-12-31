@@ -1294,13 +1294,22 @@ both arms (\(\alpha = 1\)) left the size at 5.3\%--6.0\%.
 
 \section{Related software}\label{related-software}
 
-\pkg{survrec} provides WC and PSH estimators \citep{survrec}.
-\pkg{newTestSurvRec} provides recurrent-curve tests, but its
-\texttt{Dif.Surv.Rec()} pathway uses a PSH-style fit and event-time
-variance rather than Zhao's WC subject residuals \citep{newtestsurvrec}.
-\pkg{reda} \citep{reda} and \pkg{mets} \citep{mets} address
-calendar-time mean cumulative functions. Their tests complement the
-gap-time and RCIF functions here.
+\pkg{survrec} provides WC and PSH estimators \citep{survrec}; the
+supplement compares our curves with it. \pkg{newTestSurvRec} adds
+two-sample recurrent-curve tests, but its \texttt{Dif.Surv.Rec()}
+pathway uses a PSH-style fit and event-time variance rather than WC
+subject residuals \citep{newtestsurvrec}. \pkg{reda} \citep{reda} and
+\pkg{mets} \citep{mets} address a different estimand, the calendar-time
+mean cumulative function: \texttt{reda::mcfDiff()} compares mean
+functions with pseudo-score tests, and \pkg{mets} provides log-rank-type
+tests for marginal means, including settings with terminal events. These
+answer ``how many events by time \(t\)'', whereas the functions here
+answer ``how long is a typical gap'' or ``which cause ends it''. The
+present package adds the Luo--Huang \(K\)-group tests with small-sample
+references, WC-weighted regression, and recurrent cause-specific
+incidence. It does not estimate mean cumulative functions or fit joint
+frailty models, for which \pkg{reda}, \pkg{mets} or \pkg{frailtypack}
+\citep{frailtypack} are better suited.
 
 \section{Discussion and limitations}\label{discussion-and-limitations}
 
@@ -1317,15 +1326,16 @@ death hazard depending on the current gap was not simulated. Joint
 models of recurrent and terminal events \citep{liu2004} address this, at
 the cost of a frailty model.
 
-Unequal recording windows matter only together with drift. In a separate
-1,000-dataset decomposition with the same conditional gap generator in
-both arms, unequal windows plus time-of-night drift led the chi-square
-reference to reject 42.5\% (Monte Carlo SE 1.56 percentage points);
-removing drift while retaining unequal windows gave 4.9\% (0.68), and
-equalizing windows while retaining drift gave 5.1\% (0.70). The 42.5\%
-and the 98.3\%--100\% reported with the Newcastle example come from
-different generators; both describe the observation regime, not type-I
-error under equal marginal curves.
+In our decomposition, unequal recording windows increased rejection only
+when combined with time-of-night drift. In a separate 1,000-dataset
+decomposition with the same conditional gap generator in both arms,
+unequal windows plus time-of-night drift led the chi-square reference to
+reject 42.5\% (Monte Carlo SE 1.56 percentage points); removing drift
+while retaining unequal windows gave 4.9\% (0.68), and equalizing
+windows while retaining drift gave 5.1\% (0.70). The 42.5\% and the
+98.3\%--100\% reported with the Newcastle example come from different
+generators; both describe the observation regime, not type-I error under
+equal marginal curves.
 
 The jackknife reference reduces the small-sample excess of the
 Luo--Huang test in the designs above, but \texttt{rho\ =\ 0} can still
@@ -1338,7 +1348,7 @@ and gap counts (Table~\ref{tbl-null-grid}), frailty spread, and
 observation windows. Table~\ref{tbl-recommendations} collects the
 resulting advice.
 
-\begin{table}
+\begin{table}[H]
 
 \centering{
 
@@ -1346,15 +1356,15 @@ resulting advice.
 \toprule
 Situation & Suggestion\\
 \midrule
-Two or more groups, few subjects & Luo–Huang test, jackknife df reference; report the effective df\\
+Two or more groups, few subjects & Luo–Huang test, jackknife df reference; report the effective df and check frailty, since rho = 0 can over-reject\\
 Between-subject frailty likely & rho = 1 with the jackknife reference\\
-Groups exchangeable under the null & Studentized permutation reference\\
-Effect shape unknown or curves may cross & Pre-specified MaxCombo; report the WC curves\\
+Groups exchangeable under the null & Studentized permutation reference (requires exchangeability)\\
+Effect shape unknown or curves may cross & Pre-specified MaxCombo; Cramér–von Mises as sensitivity analysis for late crossing; report the WC curves\\
 Groups may differ in frailty spread & Integrated rather than supremum contrasts\\
 Unequal recording windows & Compare window lengths; common-window sensitivity analysis\\
 Several nights per subject & Keep all nights in one subject history\\
 Covariate effects & WC-weighted Cox or AFT with checks; compare first-gap fits\\
-Cause of the gap-ending event & ss\_rcif() with shared weighting; pre-specify tau\\
+Cause of the gap-ending event & ss\_rcif() with shared weighting; for the equal-cause test, pre-specify tau\\
 \bottomrule
 \end{tabular}
 
@@ -1365,11 +1375,12 @@ simulations reported here.}
 
 \end{table}%
 
-Taken together, the simulations cover more designs than the method
-papers the package builds on, including PSG-shaped generators, frailty
-and observation-window departures, dropout and terminal events, and
-reruns of published designs, and every study can be rerun from the
-replication materials. Two published simulation results did not
+Beyond reruns of selected published designs, our studies examine
+PSG-shaped gaps, frailty and observation-window departures, and
+informative dropout and terminal events, which complement the designs in
+the source papers. The replication materials provide the drivers, seeds
+and stored summaries; full reruns require the computing resources
+described in their README. Two published simulation results did not
 reproduce: the power in Table 3 of \citet{zhao2020} and in Table 1 of
 \citet{sisuma2022} (technical supplement). Both may reflect design
 details the papers leave open. The Newcastle example uses data-defined
@@ -1377,19 +1388,19 @@ windows and pooled diagnoses.
 
 Several extensions would build on this work. First, terminal events and
 dropout that depend on the current gap call for weighting or joint
-modelling combined with subject-level WC weights. Second, the WC
-estimators assume baseline covariates; time-varying covariates such as
-time of night or the preceding sleep stage would need a conditional or
-weighted formulation. Third, the \texttt{rho\ =\ 0} references remain
-liberal under frailty with few subjects, so other small-sample
-corrections, such as a studentized wild bootstrap over subjects, deserve
-study. Fourth, extending the RCIF input to record the origin state of
-each bout would allow state-specific recurrent competing-risk analyses
-of sleep architecture. Fifth, simulation-based sample-size calculations
-could reuse the package's generators. Finally, large sleep cohorts with
-thousands of nights would test the computational scaling of the
-permutation references, whose cost grows roughly quadratically in
-subject count.
+modelling combined with subject-level WC weights. Second, the
+WC-weighted regression functions here use baseline covariates;
+time-varying covariates such as time of night or the preceding sleep
+stage would need a conditional or weighted formulation. Third, the
+\texttt{rho\ =\ 0} references remain liberal under frailty with few
+subjects, so other small-sample corrections, such as a studentized wild
+bootstrap over subjects, deserve study. Fourth, extending the RCIF input
+to record the origin state of each bout would allow state-specific
+recurrent competing-risk analyses of sleep architecture. Fifth,
+simulation-based sample-size calculations could reuse the replication
+generators. Finally, sleep cohorts with thousands of subjects and many
+recorded gaps would test the computational scaling of the permutation
+references, whose cost grows roughly quadratically in subject count.
 
 \section{Computational details}\label{computational-details}
 

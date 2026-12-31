@@ -69,6 +69,19 @@ them, and do not reintroduce the wording they replaced.
   first-gap trend is eta (kappa stays kurtosis); CI coverage uses
   "within-subject correlation", not rho. Discussion gained the
   recommendations table, a light breadth statement and future work.
+- 2026-12-30 (review 2, `docs/jss-review-codex-2.md`): with no
+  untracked Zhao task files, `manuscript_zhao()` reads the tracked
+  `docs/zhao-validation/comparison.csv` (identical to the 120 task files), and
+  the supplement stops if fewer than 120 cells are available. Zhao tables in
+  the supplement are small-font LaTeX floats (no page splits); the
+  replication-inputs table became a list (code paths overflowed). Table 8 is
+  pinned (`tbl-pos: H`) after its callout and its rows carry the frailty,
+  Cramér–von Mises, exchangeability and equal-cause-tau qualifications. The
+  breadth claim now says the studies complement the source papers' designs;
+  the window conclusion is limited to "in our decomposition"; related
+  software compares estimands with reda/mets and names what the package does
+  not do. README says 480 claims and that only p-value display differs from
+  CRAN 0.1.0.
 
 **Manuscript (`vignettes/jss-manuscript.qmd`), on top of Codex's edits**
 
