@@ -45,7 +45,7 @@ cat("\nTable 1\n")
 fun_tab <- data.frame(
   Function = c("wc_surv(), psh_surv()",
                "recurrent_surv_ci() and related",
-               "wc_logrank(), wc_logrank_k()",
+               "wc_logrank(), wc_peto_test(), wc_logrank_k()",
                "wc_maxcombo_test(), wc_curve_test(), wc_rmst_test()",
                "wc_stratified_test(), wc_trend_test()",
                "wc_tost(), wc_interval_test()",
@@ -59,7 +59,7 @@ fun_tab <- data.frame(
                "ss_rcif(), ss_rcif_equal_causes_test()"),
   Purpose = c("WC and pooled-gap survival curves",
               "Curve, quantile, restricted-mean and contrast intervals",
-              "Luo–Huang rank test, two or more groups",
+              "Luo–Huang rank test (rho = 0; rho = 1 in wc_peto_test()), two or more groups",
               "Combination, Cramér–von Mises and RMST comparisons",
               "Stratified and ordered-group comparisons",
               "Equivalence and time-interval comparisons",
@@ -452,7 +452,7 @@ print_table(grid_tab, booktabs = TRUE, linesep = "",
 cat("\nTable 8\n")
 rec_tab <- data.frame(
   Situation = c("Two groups, exchangeable under the null",
-                "Two groups, frailty plausible from the design (most sleep data)",
+                "Two groups, frailty plausible from the design",
                 "Default rho = 0 analysis",
                 "Three or more groups",
                 "Effect shape unknown or curves may cross",
@@ -462,7 +462,7 @@ rec_tab <- data.frame(
                 "Covariate effects",
                 "Cause of the gap-ending event"),
   Suggestion = c("Studentized permutation reference, especially with few subjects per arm",
-                 "Pre-specify rho = 1 with the jackknife df reference; report gap_frailty_test() as a diagnostic",
+                 "For differences in short or typical gaps, pre-specify rho = 1 (wc_peto_test()), jackknife df; for possible long-gap differences, where rho = 1 has little power, MaxCombo (exchangeable groups) or rho = 0 with a frailty check",
                  "Jackknife df reference; switch to rho = 1 if gap_frailty_test() within either arm rejects, since rho = 0 can over-reject under frailty",
                  "Permutation reference when groups are exchangeable; the jackknife over-rejected under frailty",
                  "Pre-specified MaxCombo; Cramér–von Mises as sensitivity analysis for late crossing; report the WC curves",
@@ -479,18 +479,18 @@ print_table(rec_tab, booktabs = TRUE, linesep = "",
 ## (line numbers refer to vignettes/jss-manuscript.qmd)
 ##############################################################################
 inline_numbers <- list(
-  `line 451` = nc_median(nc_wc),
-  `line 452` = nc_median(nc_pool),
-  `line 461` = signif(nc_frailty$results$p.value[[1]], 3),
-  `line 462` = signif(nc_frailty$results$p.value[[2]], 3),
-  `line 463` = sum(unique(nc[, c("id", "disorder")])$disorder == "none"),
-  `line 479` = signif(nc_jk$p.value, 3),
-  `line 480` = round(nc_jk$nu_hat, 1),
-  `line 482` = signif(nc_jk0$p.value, 3),
-  `line 492` = signif(nc_max$p.value, 3),
-  `line 503` = round(exp(coef(nc_aft)[["age"]]), 3),
-  `line 599` = signif(bl_k$p.value, 3),
-  `line 601` = floor(-log10(max(as.numeric(subset(read.csv(file.path(repo_root, "data-raw/benchmark-datasets/results.csv")), dataset == "bladder1" & grepl("max\\|wc_surv", quantity))$recurSurvTests))))
+  `line 458` = nc_median(nc_wc),
+  `line 459` = nc_median(nc_pool),
+  `line 468` = signif(nc_frailty$results$p.value[[1]], 3),
+  `line 469` = signif(nc_frailty$results$p.value[[2]], 3),
+  `line 470` = sum(unique(nc[, c("id", "disorder")])$disorder == "none"),
+  `line 486` = signif(nc_jk$p.value, 3),
+  `line 487` = round(nc_jk$nu_hat, 1),
+  `line 489` = signif(nc_jk0$p.value, 3),
+  `line 499` = signif(nc_max$p.value, 3),
+  `line 510` = round(exp(coef(nc_aft)[["age"]]), 3),
+  `line 606` = signif(bl_k$p.value, 3),
+  `line 608` = floor(-log10(max(as.numeric(subset(read.csv(file.path(repo_root, "data-raw/benchmark-datasets/results.csv")), dataset == "bladder1" & grepl("max\\|wc_surv", quantity))$recurSurvTests))))
 )
 str(inline_numbers, give.head = FALSE)
 

@@ -45,6 +45,10 @@ format:
   jss-pdf:
     pdf-engine: pdflatex
     keep-tex: true
+    include-in-header:
+      text: |
+        \usepackage{flafter}
+        \renewcommand{\floatpagefraction}{0.8}
 execute:
   echo: true
   warning: false
@@ -252,8 +256,11 @@ $\hat\nu < 20$ (`recurSurvTests.min_nu`).
 Permutation warns above 2,000 subjects
 (`recurSurvTests.perm_warn_n`). The rank tests default to `rho = 0`, the
 log-rank weight of the published Luo–Huang test, which keeps power for
-differences late in the gap-time axis; we recommend `rho = 1` when
-between-subject frailty is likely (see Simulation evidence).
+differences late in the gap-time axis. We recommend `rho = 1` when
+between-subject frailty is likely and the expected difference involves
+short or typical gaps; `wc_peto_test()` is `wc_logrank()` with that
+default. Because `rho = 1` down-weights long gaps, it has little power for
+differences confined to them (see Simulation evidence).
 `wc_coxph()` fits the WC-weighted marginal Cox model of @huang2003, the
 same $1/m_i^*$ weighting that @darlington2013 call event-weighted
 analysis. `wc_ph_test()` checks proportional hazards with the pseudo-score
@@ -270,7 +277,7 @@ default.
 fun_tab <- data.frame(
   Function = c("wc_surv(), psh_surv()",
                "recurrent_surv_ci() and related",
-               "wc_logrank(), wc_logrank_k()",
+               "wc_logrank(), wc_peto_test(), wc_logrank_k()",
                "wc_maxcombo_test(), wc_curve_test(), wc_rmst_test()",
                "wc_stratified_test(), wc_trend_test()",
                "wc_tost(), wc_interval_test()",
@@ -284,7 +291,7 @@ fun_tab <- data.frame(
                "ss_rcif(), ss_rcif_equal_causes_test()"),
   Purpose = c("WC and pooled-gap survival curves",
               "Curve, quantile, restricted-mean and contrast intervals",
-              "Luo–Huang rank test, two or more groups",
+              "Luo–Huang rank test (rho = 0; rho = 1 in wc_peto_test()), two or more groups",
               "Combination, Cramér–von Mises and RMST comparisons",
               "Stratified and ordered-group comparisons",
               "Equivalence and time-interval comparisons",
@@ -1088,6 +1095,38 @@ or fit joint frailty models, for which [reda]{.pkg}, [mets]{.pkg} or
 
 ## Discussion and limitations
 
+@tbl-recommendations collects practical suggestions drawn from the
+simulations; the rest of this section sets out their limits.
+
+```{r}
+#| label: tbl-recommendations
+#| tbl-cap: "Suggested analyses, based on the simulations reported here."
+#| echo: false
+rec_tab <- data.frame(
+  Situation = c("Two groups, exchangeable under the null",
+                "Two groups, frailty plausible from the design",
+                "Default rho = 0 analysis",
+                "Three or more groups",
+                "Effect shape unknown or curves may cross",
+                "Groups may differ in frailty spread",
+                "Unequal recording windows",
+                "Several nights per subject",
+                "Covariate effects",
+                "Cause of the gap-ending event"),
+  Suggestion = c("Studentized permutation reference, especially with few subjects per arm",
+                 "For differences in short or typical gaps, pre-specify rho = 1 (wc_peto_test()), jackknife df; for possible long-gap differences, where rho = 1 has little power, MaxCombo (exchangeable groups) or rho = 0 with a frailty check",
+                 "Jackknife df reference; switch to rho = 1 if gap_frailty_test() within either arm rejects, since rho = 0 can over-reject under frailty",
+                 "Permutation reference when groups are exchangeable; the jackknife over-rejected under frailty",
+                 "Pre-specified MaxCombo; Cramér–von Mises as sensitivity analysis for late crossing; report the WC curves",
+                 "Integrated rather than supremum contrasts",
+                 "Compare window lengths; common-window sensitivity analysis",
+                 "Keep all nights in one subject history",
+                 "WC-weighted Cox or AFT with checks; compare first-gap fits",
+                 "ss_rcif() with shared weighting; for the equal-cause test, pre-specify tau"))
+knitr::kable(rec_tab, booktabs = TRUE, linesep = "",
+             align = if (knitr::is_latex_output()) paste0(">{\\raggedright\\arraybackslash}p{", c("5.6", "9"), "cm}"))
+```
+
 The package makes the subject-weighted gap-time target and its
 comparison explicit. The original WC model assumes gaps are iid
 conditional on a baseline variable and censoring is independent of
@@ -1120,37 +1159,7 @@ jackknife held its level across the null designs we examined, and
 choosing `rho` after a within-arm frailty test also held it, although in
 our designs it gained no power over pre-specifying `rho = 1`. We mapped
 size over subject and gap counts (@tbl-null-grid), frailty spread, and
-observation windows. @tbl-recommendations collects the resulting advice.
-
-```{r}
-#| label: tbl-recommendations
-#| tbl-pos: "H"
-#| tbl-cap: "Suggested analyses, based on the simulations reported here."
-#| echo: false
-rec_tab <- data.frame(
-  Situation = c("Two groups, exchangeable under the null",
-                "Two groups, frailty plausible from the design (most sleep data)",
-                "Default rho = 0 analysis",
-                "Three or more groups",
-                "Effect shape unknown or curves may cross",
-                "Groups may differ in frailty spread",
-                "Unequal recording windows",
-                "Several nights per subject",
-                "Covariate effects",
-                "Cause of the gap-ending event"),
-  Suggestion = c("Studentized permutation reference, especially with few subjects per arm",
-                 "Pre-specify rho = 1 with the jackknife df reference; report gap_frailty_test() as a diagnostic",
-                 "Jackknife df reference; switch to rho = 1 if gap_frailty_test() within either arm rejects, since rho = 0 can over-reject under frailty",
-                 "Permutation reference when groups are exchangeable; the jackknife over-rejected under frailty",
-                 "Pre-specified MaxCombo; Cramér–von Mises as sensitivity analysis for late crossing; report the WC curves",
-                 "Integrated rather than supremum contrasts",
-                 "Compare window lengths; common-window sensitivity analysis",
-                 "Keep all nights in one subject history",
-                 "WC-weighted Cox or AFT with checks; compare first-gap fits",
-                 "ss_rcif() with shared weighting; for the equal-cause test, pre-specify tau"))
-knitr::kable(rec_tab, booktabs = TRUE, linesep = "",
-             align = if (knitr::is_latex_output()) paste0(">{\\raggedright\\arraybackslash}p{", c("5.6", "9"), "cm}"))
-```
+observation windows; these results underlie @tbl-recommendations.
 
 Beyond reruns of selected published designs, our studies examine
 PSG-shaped gaps, frailty and observation-window departures, and informative

@@ -102,6 +102,15 @@ them, and do not reintroduce the wording they replaced.
   (pre-specify rho = 1 when frailty is plausible; rho = 0 users switch if
   the within-arm test rejects), Newcastle rho = 1 described as
   pre-specified with rho = 0 as sensitivity. Trace now 508 claims.
+- 2026-12-31 (rho = 1 helper): new `wc_peto_test()` = `wc_logrank()` with
+  `rho = 1` default; `wc_logrank()` keeps `rho = 0`. Its docs state when
+  rho = 1 loses power (long-gap/tail differences, most crossing designs).
+  Table 8 frailty row now conditions rho = 1 on short or typical gap
+  differences and points to MaxCombo or rho = 0 with a frailty check for
+  long-gap differences. Table 8 moved to the start of the discussion; the
+  PDF loads `flafter` (no float before its source position) and sets
+  `\floatpagefraction` to 0.8. Newcastle example still calls
+  `wc_logrank(rho = 1)` so replication works with 0.1.0.
 
 **Manuscript (`vignettes/jss-manuscript.qmd`), on top of Codex's edits**
 

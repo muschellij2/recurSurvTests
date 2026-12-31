@@ -1,5 +1,10 @@
 # recurSurvTests 0.1.1
 
+* New `wc_peto_test()`: `wc_logrank()` with `rho = 1` (the recurrent
+  Peto-Prentice analogue) as its default, for analyses where subject frailty
+  is plausible. `wc_logrank()` keeps `rho = 0`. Its documentation explains
+  when each weight is preferable.
+
 * Print methods show p-values below 0.001 as `<0.001` and others in fixed
   notation, instead of long decimals or scientific notation. Returned
   objects are unchanged.

@@ -123,7 +123,8 @@
 #' estimate are negatively correlated; no degrees-of-freedom correction
 #' removes this. In the same simulations `rho = 1` with the jackknife held
 #' 2.4-5.8% in every null design. When frailty is likely, prefer `rho = 1`
-#' (it weights early gaps, so it has less power for late differences),
+#' ([wc_peto_test()]; it weights early gaps, so it has little power for
+#' differences confined to long gaps, where [wc_maxcombo_test()] is safer),
 #' `"permutation"` if the groups can be assumed exchangeable, or a
 #' common-window truncation ([wc_truncate_window()]).
 #'

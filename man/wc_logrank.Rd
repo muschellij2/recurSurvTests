@@ -155,7 +155,8 @@ then hold a few high-frailty subjects, so the score and its variance
 estimate are negatively correlated; no degrees-of-freedom correction
 removes this. In the same simulations \code{rho = 1} with the jackknife held
 2.4-5.8\% in every null design. When frailty is likely, prefer \code{rho = 1}
-(it weights early gaps, so it has less power for late differences),
+(\code{\link[=wc_peto_test]{wc_peto_test()}}; it weights early gaps, so it has little power for
+differences confined to long gaps, where \code{\link[=wc_maxcombo_test]{wc_maxcombo_test()}} is safer),
 \code{"permutation"} if the groups can be assumed exchangeable, or a
 common-window truncation (\code{\link[=wc_truncate_window]{wc_truncate_window()}}).
 

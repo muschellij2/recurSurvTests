@@ -104,10 +104,8 @@
 
 
 
-\usepackage{orcidlink,thumbpdf,lmodern}
-
-\newcommand{\class}[1]{`\code{#1}'}
-\newcommand{\fct}[1]{\code{#1()}}
+\usepackage{flafter}
+\renewcommand{\floatpagefraction}{0.8}
 \makeatletter
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \AtBeginDocument{%
@@ -458,11 +456,15 @@ when \(\hat\nu < 20\) (\texttt{recurSurvTests.min\_nu}). Permutation
 warns above 2,000 subjects (\texttt{recurSurvTests.perm\_warn\_n}). The
 rank tests default to \texttt{rho\ =\ 0}, the log-rank weight of the
 published Luo--Huang test, which keeps power for differences late in the
-gap-time axis; we recommend \texttt{rho\ =\ 1} when between-subject
-frailty is likely (see Simulation evidence). \texttt{wc\_coxph()} fits
-the WC-weighted marginal Cox model of \citet{huang2003}, the same
-\(1/m_i^*\) weighting that \citet{darlington2013} call event-weighted
-analysis. \texttt{wc\_ph\_test()} checks proportional hazards with the
+gap-time axis. We recommend \texttt{rho\ =\ 1} when between-subject
+frailty is likely and the expected difference involves short or typical
+gaps; \texttt{wc\_peto\_test()} is \texttt{wc\_logrank()} with that
+default. Because \texttt{rho\ =\ 1} down-weights long gaps, it has
+little power for differences confined to them (see Simulation evidence).
+\texttt{wc\_coxph()} fits the WC-weighted marginal Cox model of
+\citet{huang2003}, the same \(1/m_i^*\) weighting that
+\citet{darlington2013} call event-weighted analysis.
+\texttt{wc\_ph\_test()} checks proportional hazards with the
 pseudo-score process of \citet{huang2011check}, an extension of
 \citet{lin1993} to this model, or with a weighted Grambsch--Therneau
 test; \texttt{wc\_cox\_check()} implements the same paper's
@@ -480,7 +482,7 @@ Function & Purpose & Inference\\
 \midrule
 wc\_surv(), psh\_surv() & WC and pooled-gap survival curves & --\\
 recurrent\_surv\_ci() and related & Curve, quantile, restricted-mean and contrast intervals & Bootstrap\\
-wc\_logrank(), wc\_logrank\_k() & Luo–Huang rank test, two or more groups & Jackknife df; chi-square, permutation\\
+wc\_logrank(), wc\_peto\_test(), wc\_logrank\_k() & Luo–Huang rank test (rho = 0; rho = 1 in wc\_peto\_test()), two or more groups & Jackknife df; chi-square, permutation\\
 wc\_maxcombo\_test(), wc\_curve\_test(), wc\_rmst\_test() & Combination, Cramér–von Mises and RMST comparisons & Permutation; jackknife df\\
 wc\_stratified\_test(), wc\_trend\_test() & Stratified and ordered-group comparisons & Permutation; jackknife df\\
 wc\_tost(), wc\_interval\_test() & Equivalence and time-interval comparisons & Jackknife df; permutation\\
@@ -1336,6 +1338,37 @@ or fit joint frailty models, for which \pkg{reda}, \pkg{mets} or
 
 \section{Discussion and limitations}\label{discussion-and-limitations}
 
+Table~\ref{tbl-recommendations} collects practical suggestions drawn
+from the simulations; the rest of this section sets out their limits.
+
+\begin{table}
+
+\centering{
+
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{9cm}}
+\toprule
+Situation & Suggestion\\
+\midrule
+Two groups, exchangeable under the null & Studentized permutation reference, especially with few subjects per arm\\
+Two groups, frailty plausible from the design & For differences in short or typical gaps, pre-specify rho = 1 (wc\_peto\_test()), jackknife df; for possible long-gap differences, where rho = 1 has little power, MaxCombo (exchangeable groups) or rho = 0 with a frailty check\\
+Default rho = 0 analysis & Jackknife df reference; switch to rho = 1 if gap\_frailty\_test() within either arm rejects, since rho = 0 can over-reject under frailty\\
+Three or more groups & Permutation reference when groups are exchangeable; the jackknife over-rejected under frailty\\
+Effect shape unknown or curves may cross & Pre-specified MaxCombo; Cramér–von Mises as sensitivity analysis for late crossing; report the WC curves\\
+Groups may differ in frailty spread & Integrated rather than supremum contrasts\\
+Unequal recording windows & Compare window lengths; common-window sensitivity analysis\\
+Several nights per subject & Keep all nights in one subject history\\
+Covariate effects & WC-weighted Cox or AFT with checks; compare first-gap fits\\
+Cause of the gap-ending event & ss\_rcif() with shared weighting; for the equal-cause test, pre-specify tau\\
+\bottomrule
+\end{tabular}
+
+}
+
+\caption{\label{tbl-recommendations}Suggested analyses, based on the
+simulations reported here.}
+
+\end{table}%
+
 The package makes the subject-weighted gap-time target and its
 comparison explicit. The original WC model assumes gaps are iid
 conditional on a baseline variable and censoring is independent of both
@@ -1370,36 +1403,8 @@ level across the null designs we examined, and choosing \texttt{rho}
 after a within-arm frailty test also held it, although in our designs it
 gained no power over pre-specifying \texttt{rho\ =\ 1}. We mapped size
 over subject and gap counts (Table~\ref{tbl-null-grid}), frailty spread,
-and observation windows. Table~\ref{tbl-recommendations} collects the
-resulting advice.
-
-\begin{table}[H]
-
-\centering{
-
-\begin{tabular}{>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{9cm}}
-\toprule
-Situation & Suggestion\\
-\midrule
-Two groups, exchangeable under the null & Studentized permutation reference, especially with few subjects per arm\\
-Two groups, frailty plausible from the design (most sleep data) & Pre-specify rho = 1 with the jackknife df reference; report gap\_frailty\_test() as a diagnostic\\
-Default rho = 0 analysis & Jackknife df reference; switch to rho = 1 if gap\_frailty\_test() within either arm rejects, since rho = 0 can over-reject under frailty\\
-Three or more groups & Permutation reference when groups are exchangeable; the jackknife over-rejected under frailty\\
-Effect shape unknown or curves may cross & Pre-specified MaxCombo; Cramér–von Mises as sensitivity analysis for late crossing; report the WC curves\\
-Groups may differ in frailty spread & Integrated rather than supremum contrasts\\
-Unequal recording windows & Compare window lengths; common-window sensitivity analysis\\
-Several nights per subject & Keep all nights in one subject history\\
-Covariate effects & WC-weighted Cox or AFT with checks; compare first-gap fits\\
-Cause of the gap-ending event & ss\_rcif() with shared weighting; for the equal-cause test, pre-specify tau\\
-\bottomrule
-\end{tabular}
-
-}
-
-\caption{\label{tbl-recommendations}Suggested analyses, based on the
-simulations reported here.}
-
-\end{table}%
+and observation windows; these results underlie
+Table~\ref{tbl-recommendations}.
 
 Beyond reruns of selected published designs, our studies examine
 PSG-shaped gaps, frailty and observation-window departures, and

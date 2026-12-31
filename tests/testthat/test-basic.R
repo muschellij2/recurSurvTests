@@ -241,3 +241,20 @@ test_that("input validation catches malformed subject histories", {
   valid_dat <- data.frame(id = c(1, 1), gap = c(1, 2), status = c(1, 0))
   expect_error(wc_logrank(valid_dat, group = "arm"), "Missing group column")
 })
+
+test_that("wc_peto_test equals wc_logrank with rho = 1", {
+  dat <- data.frame(
+    id = rep(1:6, each = 3),
+    episode = rep(1:3, 6),
+    gap = c(2, 3, 4, 1, 4, 3, 2, 2, 5, 1, 3, 4, 3, 2, 6, 2, 5, 3),
+    status = rep(c(1, 1, 0), 6),
+    arm = rep(c("A", "B"), each = 9)
+  )
+  pp <- wc_peto_test(dat, group = "arm", episode = "episode")
+  lr1 <- wc_logrank(dat, group = "arm", episode = "episode", rho = 1)
+  expect_identical(pp, lr1)
+  expect_equal(pp$rho, 1)
+  pa <- wc_peto_test(dat, group = "arm", episode = "episode",
+                     inference = "asymptotic")
+  expect_identical(pa$inference, "asymptotic")
+})
