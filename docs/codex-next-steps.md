@@ -92,6 +92,16 @@ them, and do not reintroduce the wording they replaced.
   advice. Manuscript says the 0.1.1 source accompanies the replication
   materials; README installs it with `R CMD INSTALL .`. K-group test is
   described as this package's extension of Luo–Huang.
+- 2026-12-31 (choosing rho): new study `data-raw/two-stage-rho/` (laptop,
+  5 cores, 64 min). Gate = `gap_frailty_test()` within each arm, rho = 1 if
+  either overdispersion p < 0.05. Null size 3.8%–6.2% (rho = 1 always
+  3.2%–6.3%; rho = 0 always 3.7%–8.9%); a pooled gate also held size but
+  picks rho = 1 under a group effect. rho = 1 had more power than rho = 0
+  under the 1.5-fold lognormal shift, so the gate gained nothing there.
+  Manuscript: new paragraph in Sec. 5.3, discussion sentence, Table 8 rows
+  (pre-specify rho = 1 when frailty is plausible; rho = 0 users switch if
+  the within-arm test rejects), Newcastle rho = 1 described as
+  pre-specified with rho = 0 as sensitivity. Trace now 508 claims.
 
 **Manuscript (`vignettes/jss-manuscript.qmd`), on top of Codex's edits**
 

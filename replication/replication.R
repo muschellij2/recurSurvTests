@@ -452,7 +452,7 @@ print_table(grid_tab, booktabs = TRUE, linesep = "",
 cat("\nTable 8\n")
 rec_tab <- data.frame(
   Situation = c("Two groups, exchangeable under the null",
-                "Two groups, frailty likely or arms unequal",
+                "Two groups, frailty plausible from the design (most sleep data)",
                 "Default rho = 0 analysis",
                 "Three or more groups",
                 "Effect shape unknown or curves may cross",
@@ -462,8 +462,8 @@ rec_tab <- data.frame(
                 "Covariate effects",
                 "Cause of the gap-ending event"),
   Suggestion = c("Studentized permutation reference, especially with few subjects per arm",
-                 "rho = 1 with the jackknife df reference; report the effective df",
-                 "Jackknife df reference; check the effective df and frailty, since rho = 0 can over-reject",
+                 "Pre-specify rho = 1 with the jackknife df reference; report gap_frailty_test() as a diagnostic",
+                 "Jackknife df reference; switch to rho = 1 if gap_frailty_test() within either arm rejects, since rho = 0 can over-reject under frailty",
                  "Permutation reference when groups are exchangeable; the jackknife over-rejected under frailty",
                  "Pre-specified MaxCombo; Cramér–von Mises as sensitivity analysis for late crossing; report the WC curves",
                  "Integrated rather than supremum contrasts",
@@ -484,13 +484,13 @@ inline_numbers <- list(
   `line 461` = signif(nc_frailty$results$p.value[[1]], 3),
   `line 462` = signif(nc_frailty$results$p.value[[2]], 3),
   `line 463` = sum(unique(nc[, c("id", "disorder")])$disorder == "none"),
-  `line 478` = signif(nc_jk$p.value, 3),
-  `line 479` = round(nc_jk$nu_hat, 1),
-  `line 480` = signif(nc_jk0$p.value, 3),
-  `line 490` = signif(nc_max$p.value, 3),
-  `line 501` = round(exp(coef(nc_aft)[["age"]]), 3),
-  `line 597` = signif(bl_k$p.value, 3),
-  `line 599` = floor(-log10(max(as.numeric(subset(read.csv(file.path(repo_root, "data-raw/benchmark-datasets/results.csv")), dataset == "bladder1" & grepl("max\\|wc_surv", quantity))$recurSurvTests))))
+  `line 479` = signif(nc_jk$p.value, 3),
+  `line 480` = round(nc_jk$nu_hat, 1),
+  `line 482` = signif(nc_jk0$p.value, 3),
+  `line 492` = signif(nc_max$p.value, 3),
+  `line 503` = round(exp(coef(nc_aft)[["age"]]), 3),
+  `line 599` = signif(bl_k$p.value, 3),
+  `line 601` = floor(-log10(max(as.numeric(subset(read.csv(file.path(repo_root, "data-raw/benchmark-datasets/results.csv")), dataset == "bladder1" & grepl("max\\|wc_surv", quantity))$recurSurvTests))))
 )
 str(inline_numbers, give.head = FALSE)
 

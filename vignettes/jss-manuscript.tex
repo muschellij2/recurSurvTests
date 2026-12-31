@@ -673,18 +673,20 @@ R> nc_frailty <- gap_frailty_test(nc, episode = "episode", B = 999, seed = 1)
 \end{verbatim}
 
 Its overdispersion and area p-values are 0.001 and 0.003, respectively.
-The no-disorder group has 8 participants. Because both diagnostics point
-to between-subject heterogeneity, we use the \texttt{rho\ =\ 1} weight,
-which held its level under frailty in our simulations:
+The no-disorder group has 8 participants. Between-subject heterogeneity
+is expected in sleep data, so we pre-specify the \texttt{rho\ =\ 1}
+weight, which held its level with and without frailty in our
+simulations; both diagnostics agree with that choice:
 
 \begin{verbatim}
 R> nc_jk <- wc_logrank(nc, "disorder", episode = "episode", rho = 1)
 \end{verbatim}
 
 Its jackknife p-value is 0.0544 with effective degrees of freedom 15.7,
-well below the 28 subjects; the \texttt{rho\ =\ 0} version gives 0.184.
-Because the alternative is not known to be proportional, we also
-pre-specify the permutation MaxCombo comparison:
+well below the 28 subjects; the \texttt{rho\ =\ 0} version, as a
+sensitivity analysis, gives 0.184. Because the alternative is not known
+to be proportional, we also pre-specify the permutation MaxCombo
+comparison:
 
 \begin{verbatim}
 R> nc_max <- wc_maxcombo_test(nc, "disorder", episode = "episode",
@@ -1106,6 +1108,27 @@ rejection with balanced or unbalanced allocation, while permutation gave
 epochs did not worsen jackknife calibration: rejection was 4.7\%--6.1\%
 across the epoch null cells.
 
+Choosing \texttt{rho} after a frailty test kept the level. The procedure
+runs \texttt{gap\_frailty\_test()} within each arm and uses
+\texttt{rho\ =\ 1} when either overdispersion p-value is below 0.05, and
+\texttt{rho\ =\ 0} otherwise. In 1,000 null datasets per cell (frailty
+SD 0, 0.3, 0.55 or 1 in both arms with 10, 14 or 30 subjects per arm,
+and SD 1 against 0 at 14 versus 14 and 7 versus 21 subjects; 199 renewal
+draws per test), it rejected 3.8\%--6.2\% (Monte Carlo SE at most 0.8
+points), against 3.2\%--6.3\% for \texttt{rho\ =\ 1} throughout and
+3.7\%--8.9\% for \texttt{rho\ =\ 0} throughout, or 6.9\%--8.9\% with
+frailty SD 1 in either arm. It chose \texttt{rho\ =\ 1} in 9.8\%--10.5\%
+of datasets without frailty, in 64.5\%--93.5\% at SD 0.3, where
+\texttt{rho\ =\ 0} was not liberal, and in 98.8\%--100\% at SD 0.55 or
+more. Testing the pooled data instead also kept the level, but under a
+1.5-fold gap effect without frailty it chose \texttt{rho\ =\ 1} in
+22.2\%--40.0\% of datasets, because the group difference itself looks
+like heterogeneity. Under that effect (500 datasets per cell),
+\texttt{rho\ =\ 1} was more powerful than \texttt{rho\ =\ 0}
+(35.8\%--88.6\% against 31.6\%--58.4\%), so the test gained nothing over
+pre-specifying \texttt{rho\ =\ 1}. It may help when the difference lies
+in long gaps, which \texttt{rho\ =\ 1} down-weights.
+
 The stratified, ordered-trend, equivalence and time-interval comparisons
 stayed close to their nominal level under exchangeable nulls with their
 default references, while the four-group omnibus
@@ -1343,9 +1366,11 @@ over-reject with frailty even when median \(\hat\nu\) is not low.
 Permutation needs exchangeable groups for finite-sample calibration; a
 small arm with much larger frailty spread can defeat both
 \texttt{rho\ =\ 0} references. The \texttt{rho\ =\ 1} jackknife held its
-level across the null designs we examined. We mapped size over subject
-and gap counts (Table~\ref{tbl-null-grid}), frailty spread, and
-observation windows. Table~\ref{tbl-recommendations} collects the
+level across the null designs we examined, and choosing \texttt{rho}
+after a within-arm frailty test also held it, although in our designs it
+gained no power over pre-specifying \texttt{rho\ =\ 1}. We mapped size
+over subject and gap counts (Table~\ref{tbl-null-grid}), frailty spread,
+and observation windows. Table~\ref{tbl-recommendations} collects the
 resulting advice.
 
 \begin{table}[H]
@@ -1357,8 +1382,8 @@ resulting advice.
 Situation & Suggestion\\
 \midrule
 Two groups, exchangeable under the null & Studentized permutation reference, especially with few subjects per arm\\
-Two groups, frailty likely or arms unequal & rho = 1 with the jackknife df reference; report the effective df\\
-Default rho = 0 analysis & Jackknife df reference; check the effective df and frailty, since rho = 0 can over-reject\\
+Two groups, frailty plausible from the design (most sleep data) & Pre-specify rho = 1 with the jackknife df reference; report gap\_frailty\_test() as a diagnostic\\
+Default rho = 0 analysis & Jackknife df reference; switch to rho = 1 if gap\_frailty\_test() within either arm rejects, since rho = 0 can over-reject under frailty\\
 Three or more groups & Permutation reference when groups are exchangeable; the jackknife over-rejected under frailty\\
 Effect shape unknown or curves may cross & Pre-specified MaxCombo; Cramér–von Mises as sensitivity analysis for late crossing; report the WC curves\\
 Groups may differ in frailty spread & Integrated rather than supremum contrasts\\

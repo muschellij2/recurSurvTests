@@ -1063,6 +1063,61 @@ op_epoch <- op0[op0$part == 2, ]
 add_range("rejection was 4.7%–6.1% across the epoch null cells",
           "4.7", "6.1", pct(op_epoch$rej_lr0_jk), f_open)
 
+## Choosing rho after a frailty test (two-stage)
+f_two <- "data-raw/two-stage-rho/results-summary.csv"
+ts <- csv(f_two)
+ts_n <- ts[ts$type != "alt", ]; ts_a <- ts[ts$type == "alt", ]
+tsp <- function(d, p) d[d$procedure == p, ]
+w05 <- tsp(ts_n, "within_arm_05")
+add("In 1,000 null datasets per cell (frailty SD 0, 0.3, 0.55 or 1 in both", "1,000",
+    unique(ts_n$reps), f_two)
+add("arms with 10, 14 or 30 subjects per arm, and SD 1 against 0 at 14", "30",
+    max(ts_n$n_A), f_two, ok = setequal(ts_n$n_A[ts_n$type == "null"], c(10, 14, 30)) &&
+      setequal(ts_n$frail_A[ts_n$type == "null"], c(0, 0.3, 0.55, 1)))
+ts_u <- ts_n[ts_n$type == "null_unequal", ]
+add("versus 14 and 7 versus 21 subjects; 199 renewal draws per test),", "21",
+    max(ts_u$n_B), f_two,
+    ok = setequal(paste(ts_u$n_A, ts_u$n_B), c("14 14", "7 21")) &&
+      all(ts_u$frail_A == 1 & ts_u$frail_B == 0) &&
+      grepl("B_GATE <- 199L", paste(readLines("data-raw/two-stage-rho/simulate.R"), collapse = "\n"), fixed = TRUE))
+add_range("it rejected 3.8%–6.2% (Monte Carlo SE at most 0.8 points),",
+          "3.8", "6.2", pct(w05$reject), f_two)
+add("it rejected 3.8%–6.2% (Monte Carlo SE at most 0.8 points),", "0.8",
+    max(pct(ts_n$se[ts_n$procedure != "always_rho0"])), f_two,
+    ok = max(pct(ts_n$se[ts_n$procedure != "always_rho0"])) <= 0.8)
+add_range("against 3.2%–6.3% for `rho = 1` throughout and", "3.2", "6.3",
+          pct(tsp(ts_n, "always_rho1")$reject), f_two)
+add_range("3.7%–8.9% for `rho = 0` throughout, or", "3.7", "8.9",
+          pct(tsp(ts_n, "always_rho0")$reject), f_two)
+add_range("6.9%–8.9% with frailty SD 1 in either arm.", "6.9", "8.9",
+          pct(tsp(ts_n, "always_rho0")$reject[tsp(ts_n, "always_rho0")$frail_A == 1]), f_two)
+add_range("It chose `rho = 1` in 9.8%–10.5% of datasets without frailty,", "9.8", "10.5",
+          pct(w05$chose_rho1[w05$frail_A == 0]), f_two)
+add_range("in 64.5%–93.5% at SD 0.3, where `rho = 0` was not liberal,", "64.5", "93.5",
+          pct(w05$chose_rho1[w05$frail_A == 0.3]), f_two)
+add("in 64.5%–93.5% at SD 0.3, where `rho = 0` was not liberal,", "liberal",
+    max(pct(tsp(ts_n, "always_rho0")$reject[tsp(ts_n, "always_rho0")$frail_A == 0.3])),
+    f_two, ok = max(tsp(ts_n, "always_rho0")$reject[tsp(ts_n, "always_rho0")$frail_A == 0.3]) < 0.06)
+add_range("and in 98.8%–100% at SD 0.55 or more. Testing the pooled data instead", "98.8", "100",
+          pct(w05$chose_rho1[w05$frail_A >= 0.55]), f_two)
+add("also kept the level, but under a 1.5-fold gap effect without frailty it", "1.5",
+    unique(ts_a$mult_B), f_two,
+    ok = max(tsp(ts_n, "pooled_05")$reject) < 0.065 && all(ts_a$mult_B == 1.5))
+pa0 <- tsp(ts_a, "pooled_05"); pa0 <- pa0[pa0$frail_A == 0, ]
+add_range("chose `rho = 1` in 22.2%–40.0% of datasets,", "22.2", "40.0",
+          pct(pa0$chose_rho1), f_two)
+add("(500 datasets per cell), `rho = 1` was more powerful than `rho = 0`", "500",
+    unique(ts_a$reps), f_two,
+    ok = all(unique(ts_a$reps) == 500) &&
+      all(tsp(ts_a, "always_rho1")$reject >= tsp(ts_a, "always_rho0")$reject))
+add_range("(35.8%–88.6% against 31.6%–58.4%),", "35.8", "88.6",
+          pct(tsp(ts_a, "always_rho1")$reject), f_two)
+add_range("(35.8%–88.6% against 31.6%–58.4%),", "31.6", "58.4",
+          pct(tsp(ts_a, "always_rho0")$reject), f_two)
+add("so the test gained nothing over pre-specifying `rho = 1`. It may help when", "nothing",
+    max(pct(w05$reject)), f_two,
+    ok = all(tsp(ts_a, "within_arm_05")$reject <= tsp(ts_a, "always_rho1")$reject))
+
 f_other <- function(x) paste0("data-raw/other-tests-validation/results-", x,
                               "-2000-1000-199-summary.csv")
 ot <- lapply(c("stratified", "trend", "tost", "interval"),

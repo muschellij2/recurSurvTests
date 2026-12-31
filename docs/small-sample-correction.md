@@ -391,6 +391,46 @@ the section above.)
     be reduced to one night); treating nights as subjects is
     pseudo-replication.
 
+### Choosing rho after a frailty test (local run, 2026-12-31)
+
+(`data-raw/two-stage-rho/results-summary.csv`; laptop, 5 cores, 64 min.
+Generator of `data-raw/calibration-open-issues/simulate.R`: renewal
+lognormal gaps with subject frailty, both arms sharing one WC curve under the
+null. 1,000 null datasets per cell, 500 under the alternative; gate tests use
+199 renewal draws; all tests are `wc_logrank()` with the jackknife_df
+reference.)
+
+- Cells: frailty SD 0, 0.3, 0.55, 1 in both arms at 10, 14, 30 subjects per
+  arm; SD 1 vs 0 at 14v14 and 7v21; alternative mult_B = 1.5 at SD 0 and
+  0.55, 14 and 30 per arm.
+- Procedures (rejection at 5%):
+
+  | Procedure | Null | Alternative | Chose rho = 1 |
+  |---|---|---|---|
+  | Always rho = 0 | 3.7–8.9 (6.9–8.9 at SD 1) | 31.6–58.4 | – |
+  | Always rho = 1 | 3.2–6.3 | 35.8–88.6 | – |
+  | Pooled gate, p < 0.05 | 3.7–6.3 | 35.8–70.4 | 4–5 (SD 0); 22–40 under the alternative without frailty |
+  | Pooled gate, p < 0.20 | 3.4–6.3 | 35.8–81.8 | 21–22 (SD 0) |
+  | Within-arm gate, either p < 0.05 | 3.8–6.2 | 35.8–61.0 | 9.8–10.5 (SD 0); 64.5–93.5 (SD 0.3); 98.8–100 (SD ≥ 0.55) |
+  | Within-arm gate, either p < 0.20 | 3.5–6.3 | 35.8–71.2 | 37–39 (SD 0) |
+
+  Monte Carlo SE at most 0.9 points under the null.
+- Every gate kept the level. Where the gate misses frailty (SD 0.3), rho = 0
+  is not yet liberal; from SD 0.55 the gate almost always fires.
+- The pooled gate (ignoring arm) responds to the group difference itself,
+  so under an effect without frailty it switches to rho = 1 for a reason
+  unrelated to frailty. The within-arm gate does not; it is the procedure
+  reported in the manuscript.
+- Under this scale shift rho = 1 had more power than rho = 0, so no gate
+  beat "always rho = 1". The gate can only pay off when the effect sits in
+  long gaps, which rho = 1 down-weights: in the crossing study
+  (`wc-logrank-crossing`) rho = 0 had more power than rho = 1 in 12 of
+  16 crossing and delayed cells (for example 93.6% against 61.5%), and
+  rho = 1 led only in the 4 late-crossing cells, and in the Pareto-tail wake-bout study rho = 1
+  had little power. A late-effect alternative was not run with the gate.
+- Default: kept at rho = 0 (log-rank convention, power for late and tail
+  differences); rho = 1 is recommended when frailty is plausible.
+
 ### Non-exchangeable and discrete-epoch nulls (JHPCE, calibration parts 1-2, 2026-12-21)
 
 (`data-raw/calibration-open-issues/results-summary.csv`; 2,000 null and

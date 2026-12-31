@@ -45,7 +45,7 @@ Code examples use fixed seeds and reproduce the numerical results; printed
 p-value formatting depends on the installed package version (note 7).
 Tables 3–7 and Figure 2 are built from stored summaries of the simulations
 in `data-raw/`. The final step (`data-raw/trace-manuscript-numbers.R`)
-checks all 480 numerical claims in the manuscript and supplement against those summaries and
+checks all 508 numerical claims in the manuscript and supplement against those summaries and
 the example output; it prints "All claims match their sources" on success.
 
 ## 2. Reduced simulations (about 16 minutes on 4 cores)
@@ -100,6 +100,7 @@ per-task estimates (cluster logs were not kept).
 | `calibration` | Sec. 5.3 text | `calibration-open-issues/results-summary.csv`, `results-part3-summary.csv` | cluster, 39 tasks × 8 cores; part 3 laptop, 5 cores, 32 min | per replicate |
 | `other-tests` | Supplement (other comparison tests) | `other-tests-validation/results-{stratified,trend,tost,interval}-2000-1000-199-summary.csv` | cluster, 66 tasks × 8 cores | core-dependent (8) |
 | `cure` | Sec. 5.3 text | `wc-logrank-cure/results-2000-499-summary.csv` | laptop, 5 cores, 65 min | per replicate |
+| `two-stage-rho` | Sec. 5.3 text | `two-stage-rho/results-summary.csv` | laptop, 5 cores, 64 min | core-dependent (5) |
 | `dropout` | Sec. 5.3 text | `wc-dropout/results-1000-summary.csv` | laptop, 5 cores, 32 min | per replicate |
 | `dense` | Sec. 5.3 text | `dense-structures/<design>/results-1000-500-999-summary.csv` | laptop, 5 cores, 63 + 85 min; cluster, 28 tasks × 8 cores | per replicate |
 | `ci-coverage` | Sec. 5.3 text | `ci-coverage-extra/results-2000-499-summary.csv` | cluster, 12 tasks × 16 cores | per replicate |

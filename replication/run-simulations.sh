@@ -129,6 +129,9 @@ study() {
   cure)  # Cure fraction. Local, 5 cores, 65 min.
     r Rscript data-raw/wc-logrank-cure/simulate.R 2000 499 5
     ;;
+  two-stage-rho)  # Choosing rho after a frailty test. Local, 5 cores, 64 min.
+    r Rscript data-raw/two-stage-rho/simulate.R 1000 500 5
+    ;;
   dropout)  # Informative dropout. Local, 5 cores, 32 min.
     r Rscript data-raw/wc-dropout/simulate.R 1000 5
     ;;
@@ -230,7 +233,7 @@ study() {
 }
 
 ALL="regression psg k-validation k-diagnostics compare power crossing null-grid
-truncation-power calibration other-tests cure dropout dense ci-coverage tod-pilot
+truncation-power calibration other-tests cure two-stage-rho dropout dense ci-coverage tod-pilot
 frailty quantreg hlf ph-two-covariate aft-check aft-informative first-gap rcif
 metron zhao benchmark timing"
 

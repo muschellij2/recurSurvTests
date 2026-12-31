@@ -1,0 +1,21 @@
+Loading required package: colorout
+Warning message:
+package ‘testthat’ was built under R version 4.4.1 
+null_fA0_fB0_10v10_m1: 1000 reps, 2.8 min
+null_fA0_fB0_14v14_m1: 1000 reps, 2.6 min
+null_fA0_fB0_30v30_m1: 1000 reps, 4.2 min
+null_fA0.3_fB0.3_10v10_m1: 1000 reps, 3.1 min
+null_fA0.3_fB0.3_14v14_m1: 1000 reps, 3.4 min
+null_fA0.3_fB0.3_30v30_m1: 1000 reps, 5.2 min
+null_fA0.55_fB0.55_10v10_m1: 1000 reps, 2.4 min
+null_fA0.55_fB0.55_14v14_m1: 1000 reps, 2.8 min
+null_fA0.55_fB0.55_30v30_m1: 1000 reps, 4.3 min
+null_fA1_fB1_10v10_m1: 1000 reps, 3.9 min
+null_fA1_fB1_14v14_m1: 1000 reps, 5.4 min
+null_fA1_fB1_30v30_m1: 1000 reps, 10.9 min
+null_unequal_fA1_fB0_14v14_m1: 1000 reps, 4.3 min
+null_unequal_fA1_fB0_7v21_m1: 1000 reps, 3.7 min
+alt_fA0_fB0_14v14_m1.5: 500 reps, 1.5 min
+alt_fA0_fB0_30v30_m1.5: 500 reps, 2.1 min
+alt_fA0.55_fB0.55_14v14_m1.5: 500 reps, 1.7 min
+alt_fA0.55_fB0.55_30v30_m1.5: 500 reps, 2.6 min
