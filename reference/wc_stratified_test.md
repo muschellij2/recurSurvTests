@@ -111,7 +111,6 @@ dat <- data.frame(
 )
 wc_stratified_test(dat, group = "arm", strata = "site", episode = "episode",
                    inference = "asymptotic")
-#> Warning: The smallest group has 4 subjects (< 15). Analytic references can over-reject with this few subjects, especially with frailty and rho = 0; consider inference = "permutation". Set options(recurSurvTests.min_arm = 0) to silence.
 #> Stratified K-group FH-weighted WRS (Luo-Huang G_rho*-type) recurrent gap-time rank test
 #> Estimand: Wang-Chang recurrent gap-time survival, within-stratum weighted hazard contrasts
 #> Subjects: 8; inference: asymptotic

@@ -186,8 +186,6 @@ mean survival time based on pseudo-observations. <em>Lifetime Data Analysis</em>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">wc_rmst_test</span><span class="op">(</span><span class="va">dat</span>, group <span class="op">=</span> <span class="st">"arm"</span>, episode <span class="op">=</span> <span class="st">"episode"</span>, tau <span class="op">=</span> <span class="fl">4</span>,</span></span>
 <span class="r-in"><span>             inference <span class="op">=</span> <span class="st">"jackknife_df"</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The smallest group has 3 subjects (&lt; 15). Analytic references can over-reject with this few subjects, especially with frailty and rho = 0; consider inference = "permutation". Set options(recurSurvTests.min_arm = 0) to silence.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Effective degrees of freedom nu_hat = 2.31 (&lt; 20): a few subjects dominate the variance and the F/t reference can be too liberal or too conservative; consider inference = "permutation". Set options(recurSurvTests.min_nu = 0) to silence.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Wang-Chang restricted mean gap-time difference test</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Estimand: difference in per-subject restricted mean recurrent gap time up to tau (Wang-Chang)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Groups: A (reference) vs B</span>

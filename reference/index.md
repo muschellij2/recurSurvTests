@@ -112,6 +112,12 @@
   : Paired label-permutation test for Wang–Chang recurrent gap-time
   curves
 
+- [`wc_peto_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_peto_test.md)
+  :
+
+  Recurrent gap-time Peto-Prentice test (Luo-Huang `G_rho*` with
+  `rho = 1`)
+
 - [`wc_ph_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_ph_test.md)
   : Proportional-hazards checks for the Wang-Chang-weighted Cox model
 

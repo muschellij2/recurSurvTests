@@ -188,9 +188,12 @@ then hold a few high-frailty subjects, so the score and its variance
 estimate are negatively correlated; no degrees-of-freedom correction
 removes this. In the same simulations `rho = 1` with the jackknife held
 2.4-5.8% in every null design. When frailty is likely, prefer `rho = 1`
-(it weights early gaps, so it has less power for late differences),
-`"permutation"` if the groups can be assumed exchangeable, or a
-common-window truncation
+([`wc_peto_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_peto_test.md);
+it weights early gaps, so it has little power for differences confined
+to long gaps, where
+[`wc_maxcombo_test()`](https://johnmuschelli.com/recurSurvTests/reference/wc_maxcombo_test.md)
+is safer), `"permutation"` if the groups can be assumed exchangeable, or
+a common-window truncation
 ([`wc_truncate_window()`](https://johnmuschelli.com/recurSurvTests/reference/wc_truncate_window.md)).
 
 **Groups that differ in frailty spread or window length.** When the

@@ -118,7 +118,6 @@ dat <- data.frame(
 )
 wc_trend_test(dat, group = "dose", episode = "episode",
               scores = c(low = 0, mid = 1, high = 2), inference = "asymptotic")
-#> Warning: The smallest group has 3 subjects (< 15). Analytic references can over-reject with this few subjects, especially with frailty and rho = 0; consider inference = "permutation". Set options(recurSurvTests.min_arm = 0) to silence.
 #> Ordered-trend FH-weighted WRS (Luo-Huang G_rho*-type) recurrent gap-time rank test
 #> Estimand: Wang-Chang marginal recurrent gap-time survival (1-df trend in weighted hazard contrast)
 #> Subjects: 9; inference: asymptotic

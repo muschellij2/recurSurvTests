@@ -149,8 +149,6 @@ dat <- data.frame(
 )
 wc_rmst_test(dat, group = "arm", episode = "episode", tau = 4,
              inference = "jackknife_df")
-#> Warning: The smallest group has 3 subjects (< 15). Analytic references can over-reject with this few subjects, especially with frailty and rho = 0; consider inference = "permutation". Set options(recurSurvTests.min_arm = 0) to silence.
-#> Warning: Effective degrees of freedom nu_hat = 2.31 (< 20): a few subjects dominate the variance and the F/t reference can be too liberal or too conservative; consider inference = "permutation". Set options(recurSurvTests.min_nu = 0) to silence.
 #> Wang-Chang restricted mean gap-time difference test
 #> Estimand: difference in per-subject restricted mean recurrent gap time up to tau (Wang-Chang)
 #> Groups: A (reference) vs B

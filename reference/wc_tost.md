@@ -98,8 +98,6 @@ dat <- data.frame(
 )
 wc_tost(dat, group = "arm", episode = "episode", tau = 4,
         margins = c(-1, 1))
-#> Warning: The smallest group has 3 subjects (< 15). Analytic references can over-reject with this few subjects, especially with frailty and rho = 0; consider inference = "permutation". Set options(recurSurvTests.min_arm = 0) to silence.
-#> Warning: Effective degrees of freedom nu_hat = 2.31 (< 20): a few subjects dominate the variance and the F/t reference can be too liberal or too conservative; consider inference = "permutation". Set options(recurSurvTests.min_nu = 0) to silence.
 #> TOST equivalence test for the Wang-Chang restricted mean gap-time difference
 #> Estimand: difference in per-subject restricted mean recurrent gap time up to tau (Wang-Chang)
 #> Groups: A (reference) vs B
